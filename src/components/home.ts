@@ -7,6 +7,7 @@ import {
   totalMinutes,
   totalQuizQuestions,
 } from '../data';
+import { DOTNET_VERSION, MONOGAME_VERSION } from '../data/site';
 import { icon, slimeMark } from '../lib/dom';
 import { getProgress, isComplete, nextLesson } from '../lib/progress';
 
@@ -33,7 +34,13 @@ function moduleCard(module: (typeof MODULES)[number]): string {
           </li>`,
         )
         .join('')}
-      ${items.length > 4 ? `<li class="module-more">+ ${items.length - 4} autres chapitres</li>` : ''}
+      ${
+        items.length > 4
+          ? `<li class="module-more">+ ${items.length - 4} autre${items.length - 4 > 1 ? 's' : ''} chapitre${
+              items.length - 4 > 1 ? 's' : ''
+            }</li>`
+          : ''
+      }
     </ul>
     <div class="module-card-foot">
       <span>${done} / ${items.length} terminé${done > 1 ? 's' : ''}</span>
@@ -67,7 +74,7 @@ export function renderHome(): string {
           <p class="hero-eyebrow">
             <span class="status-dot"></span>
             Adaptation française du tutoriel officiel MonoGame
-            <span class="eyebrow-version"><span class="eyebrow-sep">·</span><span class="mono">3.8.6</span></span>
+            <span class="eyebrow-version"><span class="eyebrow-sep">·</span><span class="mono">${MONOGAME_VERSION}</span></span>
           </p>
           <h1>
             Apprends le C# en créant
@@ -125,8 +132,8 @@ export function renderHome(): string {
         <span>Construit avec</span>
         <div class="tech-items">
           <span class="tech-item"><span class="tech-c">C#</span> C#</span>
-          <span class="tech-item"><span class="tech-net">.NET</span> .NET 9 / 10</span>
-          <span class="tech-item"><img src="/images/monogame-logo.png" alt="" /> MonoGame 3.8.6</span>
+          <span class="tech-item"><span class="tech-net">.NET</span> .NET ${DOTNET_VERSION}</span>
+          <span class="tech-item"><img src="/images/monogame-logo.png" alt="" /> MonoGame ${MONOGAME_VERSION}</span>
           <span class="tech-item"><span class="tech-gum">G</span> Gum UI</span>
         </div>
       </div>
@@ -174,7 +181,7 @@ export function renderHome(): string {
         <div class="section-head">
           <div>
             <p class="eyebrow">Le parcours</p>
-            <h2>Quatre modules, un jeu à la fin.</h2>
+            <h2>Quatre modules, un jeu, et cinq chapitres bonus.</h2>
           </div>
           <p class="section-head-note">
             Chaque chapitre s’appuie sur le précédent. Les quiz valident les concepts, les exercices
@@ -186,6 +193,7 @@ export function renderHome(): string {
         </div>
         <div class="modules-cta">
           <a class="btn btn-secondary" href="/parcours" data-link>Explorer les ${lessons.length} chapitres ${icon('arrow-right')}</a>
+          <a class="btn btn-ghost" href="/revision" data-link>${icon('book')} Fiches de révision</a>
         </div>
       </div>
     </section>
@@ -202,7 +210,7 @@ export function renderHome(): string {
           <article class="feature-card">
             <span class="feature-icon">${icon('code')}</span>
             <h3>Du code vérifié, pas du pseudo-code</h3>
-            <p>Tous les extraits proviennent du tutoriel officiel et sont alignés sur MonoGame 3.8.6. Le code reste en C#, jamais remplacé par une approximation.</p>
+            <p>Tous les extraits proviennent du tutoriel officiel et sont alignés sur MonoGame ${MONOGAME_VERSION}. Le code reste en C#, jamais remplacé par une approximation.</p>
           </article>
           <article class="feature-card">
             <span class="feature-icon">${icon('target')}</span>
@@ -247,7 +255,7 @@ export function renderHome(): string {
           <div class="quote-tags">
             <span>Traduction française</span>
             <span>Code préservé</span>
-            <span>3.8.6</span>
+            <span>${MONOGAME_VERSION}</span>
           </div>
         </div>
       </div>

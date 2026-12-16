@@ -1,4 +1,5 @@
 import { code } from '../../content/code';
+import { DOTNET_VERSION, MONOGAME_VERSION, VERIFIED_DATE } from '../site';
 import type { Lesson } from '../types';
 
 export const demarrerLessons: Lesson[] = [
@@ -146,11 +147,11 @@ export const demarrerLessons: Lesson[] = [
           'MonoGame reprend l’API de XNA Game Studio, abandonné par Microsoft en 2013, et la fait vivre sur de nouvelles plateformes.',
       },
       {
-        question: 'Lequel de ces jeux n’a pas été réalisé avec MonoGame ?',
+        question: 'Lequel de ces jeux n’a pas été réalisé avec MonoGame dans sa version finale ?',
         options: ['Celeste', 'Stardew Valley', 'Streets of Rage 4', 'Hades'],
         correct: 3,
         explanation:
-          'Hades est développé avec le moteur maison de Supergiant Games. Celeste, Stardew Valley et Streets of Rage 4 sont des jeux MonoGame célèbres.',
+          'La version finale de Hades tourne sur le moteur maison de Supergiant Games (The Forge), après un prototype en accès anticipé sous MonoGame. Celeste, Stardew Valley et Streets of Rage 4 sont des jeux MonoGame célèbres.',
       },
       {
         question: 'Pourquoi MonoGame ne fournit-il pas d’éditeur de scènes ?',
@@ -200,11 +201,12 @@ export const demarrerLessons: Lesson[] = [
     title: 'Installer son environnement et créer le projet',
     navTitle: 'Installer son environnement',
     description:
-      'Le SDK .NET, VS Code, les modèles MonoGame 3.8.6 : installe un environnement propre et fais tourner ta première fenêtre de jeu.',
+      `Le SDK .NET ${DOTNET_VERSION}, VS Code, les modèles MonoGame ${MONOGAME_VERSION} : installe un environnement propre et fais tourner ta première fenêtre de jeu.`,
     duration: 25,
     objectives: [
-      'Installer le SDK .NET 9 ou 10 et VS Code',
-      'Installer les modèles de projet MonoGame 3.8.6',
+      `Installer le SDK .NET ${DOTNET_VERSION} et VS Code`,
+      `Installer les modèles de projet MonoGame ${MONOGAME_VERSION}`,
+      'Choisir entre le nouveau modèle monogame et le modèle classique mgdesktopgl',
       'Créer et lancer le projet DungeonSlime',
       'Comprendre le rôle des fichiers générés',
     ],
@@ -217,27 +219,27 @@ export const demarrerLessons: Lesson[] = [
         t: 'callout',
         tone: 'warn',
         title: 'Version vérifiée',
-        html: "Ce parcours est à jour pour <strong>MonoGame 3.8.6</strong> (sortie le 26 octobre 2026). Le tutoriel officiel utilise encore les paquets 3.8.4.x, mais le code de ce cours fonctionne tel quel avec 3.8.6. Le SDK .NET minimum recommandé est <strong>.NET 9</strong> ; .NET 10 est également pris en charge.",
+        html: `Ce parcours est à jour pour <strong>MonoGame ${MONOGAME_VERSION}</strong> (publiée le 4 novembre 2026, annoncée le 6 novembre). Le SDK recommandé est <strong>.NET ${DOTNET_VERSION}</strong> (LTS, supporté jusqu’en novembre 2028). .NET 9 et .NET 8 sont hors support depuis le 10 novembre 2026 : ne les utilise plus pour un nouveau projet. Le code de ce cours fonctionne tel quel avec ${MONOGAME_VERSION}.`,
       },
       { t: 'h2', text: '1. Installer le SDK .NET' },
       {
         t: 'p',
-        html: "Télécharge le SDK depuis <a href=\"https://dotnet.microsoft.com/download\" target=\"_blank\" rel=\"noreferrer\">dotnet.microsoft.com/download</a>. Prends la version <strong>x64</strong> pour Windows, même sur une machine ARM. Sur macOS Apple Silicon, MonoGame demande pour l’instant l’installation Intel et Rosetta. Sur Linux, passe par le paquet de ta distribution ou le script officiel.",
+        html: "Télécharge le SDK depuis <a href=\"https://dotnet.microsoft.com/download\" target=\"_blank\" rel=\"noreferrer\">dotnet.microsoft.com/download</a>. Prends la version <strong>x64</strong> pour Windows, ou <strong>Arm64</strong> sur une machine Windows ARM. Sur macOS Apple Silicon, prends le SDK <strong>Arm64</strong> ; sur Mac Intel, le SDK x64. N’installe qu’une seule architecture sur macOS. Sur Linux, passe par le paquet de ta distribution ou le script officiel.",
       },
       {
         t: 'code',
         lang: 'bash',
         title: 'Vérifier l’installation',
         code: `dotnet --version
-# 9.0.x ou 10.0.x
+# 10.0.x (ou plus récent)
 
 dotnet --list-sdks`,
       },
       {
         t: 'callout',
         tone: 'tip',
-        title: 'Pourquoi .NET 9 et pas .NET 8 ?',
-        html: "Le tutoriel officiel a été rédigé avec des projets <code>net8.0</code>, mais depuis MonoGame 3.8.4 la documentation recommande .NET 9 minimum. Les modèles 3.8.6 créent d’ailleurs des projets <code>net9.0</code> avec <code>RollForward</code>, ce qui permet de les exécuter sur .NET 10.",
+        title: `Pourquoi .NET ${DOTNET_VERSION} ?`,
+        html: `Le tutoriel officiel 2D a été rédigé avec des projets <code>net8.0</code>, mais MonoGame 3.8.6 recommande désormais le <strong>SDK .NET ${DOTNET_VERSION} ou plus récent</strong>. .NET 9 et .NET 8 ne reçoivent plus de mises à jour depuis le 10 novembre 2026. Le modèle classique <code>mgdesktopgl</code> cible encore <code>net9.0</code> avec <code>RollForward</code> : il se compile et s’exécute avec le SDK .NET ${DOTNET_VERSION}. Le nouveau modèle <code>monogame</code> cible directement <code>net10.0</code>.`,
       },
       { t: 'h2', text: '2. Installer VS Code et les extensions' },
       {
@@ -262,7 +264,7 @@ dotnet --list-sdks`,
       },
       {
         t: 'p',
-        html: "Cette commande installe les modèles de projet (dont <code>mgdesktopgl</code>) dans leur version la plus récente, soit 3.8.6 au moment de la rédaction. Pour vérifier ce qui est installé :",
+        html: `Cette commande installe les modèles de projet dans leur version la plus récente, soit <strong>${MONOGAME_VERSION}</strong> au moment de la rédaction. Elle inclut le nouveau modèle <code>monogame</code> (MonoGame Empty Game) et les modèles classiques comme <code>mgdesktopgl</code>. Pour vérifier ce qui est installé :`,
       },
       {
         t: 'code',
@@ -272,13 +274,13 @@ dotnet --list-sdks`,
       {
         t: 'callout',
         tone: 'info',
-        title: 'Pas de .NET 9 ?',
-        html: "Les modèles 3.8.6 ciblent <code>net9.0</code>. Si tu ne peux installer que .NET 8, tu peux modifier le <code>TargetFramework</code> du fichier <code>.csproj</code> en <code>net8.0</code> : le tutoriel officiel fonctionne ainsi. Mais .NET 9 ou 10 est désormais la voie recommandée.",
+        title: 'Deux familles de modèles',
+        html: `Depuis ${MONOGAME_VERSION}, <code>dotnet new monogame -n MonJeu --Platforms gl</code> (nom court <code>mg-emptygame</code>) crée une solution <code>net10.0</code> avec un projet par plateforme choisi (ici DesktopGL), le code dans <code>Source/</code> et un projet <strong>Content Builder</strong> (<code>Content/Builder/Builder.cs</code>). Le guide officiel « Getting Started » l’utilise. Le modèle classique <code>mgdesktopgl</code> crée un projet <code>net9.0</code> avec l’éditeur MGCB et <code>Content.mgcb</code>. Ce parcours garde le modèle classique, comme le tutoriel officiel 2D, pour rester aligné sur son code et ses chapitres ; le Content Builder est présenté au chapitre 5.`,
       },
       { t: 'h2', text: '4. Créer le projet DungeonSlime' },
       {
         t: 'p',
-        html: "Ouvre un terminal dans le dossier où tu ranges tes projets, puis crée le jeu avec le modèle <strong>Cross-Platform Desktop Application</strong> :",
+        html: "Ouvre un terminal dans le dossier où tu ranges tes projets, puis crée le jeu avec le modèle classique <strong>MonoGame Cross-Platform OpenGL Desktop Application</strong> :",
       },
       {
         t: 'code',
@@ -290,7 +292,7 @@ dotnet run`,
       },
       {
         t: 'p',
-        html: "Une fenêtre bleu corail de 800 × 480 pixels doit apparaître. C’est le clear color par défaut de MonoGame. Appuie sur <kbd>Échap</kbd> pour quitter. Si tu vois cette fenêtre, ton environnement est correct : le reste n’est plus qu’une question de code.",
+        html: "Une fenêtre bleu bleuet (<code>CornflowerBlue</code>) de 800 × 480 pixels doit apparaître. C’est la couleur d’effacement par défaut de MonoGame. Appuie sur <kbd>Échap</kbd> pour quitter. Si tu vois cette fenêtre, ton environnement est correct : le reste n’est plus qu’une question de code.",
       },
       {
         t: 'image',
@@ -304,9 +306,13 @@ dotnet run`,
         t: 'callout',
         tone: 'tip',
         title: 'Depuis VS Code',
-        html: "Tu peux aussi utiliser la palette de commandes (<kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>P</kbd>), taper <code>.NET New Project</code>, chercher <em>MonoGame Cross-Platform Desktop Application</em> et nommer le projet <code>DungeonSlime</code>. Le résultat est identique.",
+        html: "Tu peux aussi utiliser la palette de commandes (<kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>P</kbd>), taper <code>.NET New Project</code>, chercher <em>MonoGame Cross-Platform OpenGL Desktop Application</em> et nommer le projet <code>DungeonSlime</code>. Le résultat est identique. Le modèle <em>MonoGame Empty Game</em> correspond au nouveau modèle <code>monogame</code>.",
       },
       { t: 'h2', text: 'Ce que contient le projet' },
+      {
+        t: 'p',
+        html: "Le modèle classique utilisé par ce parcours génère les fichiers suivants :",
+      },
       {
         t: 'table',
         head: ['Fichier / dossier', 'Rôle'],
@@ -322,7 +328,7 @@ dotnet run`,
       {
         t: 'code',
         lang: 'xml',
-        title: 'DungeonSlime.csproj (extrait du modèle 3.8.6)',
+        title: 'DungeonSlime.csproj (extrait du modèle mgdesktopgl 3.8.6.1)',
         code: `<PropertyGroup>
   <OutputType>WinExe</OutputType>
   <TargetFramework>net9.0</TargetFramework>
@@ -332,9 +338,13 @@ dotnet run`,
 </PropertyGroup>
 
 <ItemGroup>
-  <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.*" />
-  <PackageReference Include="MonoGame.Content.Builder.Task" Version="3.8.*" />
+  <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.6.1" />
+  <PackageReference Include="MonoGame.Content.Builder.Task" Version="3.8.6.1" />
 </ItemGroup>`,
+      },
+      {
+        t: 'p',
+        html: "Le nouveau modèle <code>monogame</code> cible <code>net10.0</code> et importe <code>Content/BuildContent.targets</code> au lieu de <code>MonoGame.Content.Builder.Task</code>.",
       },
       {
         t: 'callout',
@@ -342,17 +352,17 @@ dotnet run`,
         title: 'Erreur « MGCB » ou « dotnet tool » au premier build',
         html: "Le projet embarque un manifeste d’outils locaux. S’il n’a pas été restauré, exécute <code>dotnet tool restore</code> à la racine du projet, puis relance <code>dotnet run</code>. Si tu mets à jour MonoGame, relance cette commande : le manifeste pointe vers une version précise.",
       },
-      { t: 'h2', text: 'Et le nouveau Content Builder de 3.8.6 ?' },
+      { t: 'h2', text: 'Et le nouveau Content Builder ?' },
       {
         t: 'p',
-        html: "MonoGame 3.8.6 considère le nouveau <strong>Content Builder</strong> (approche code-first) comme la méthode recommandée pour les nouveaux projets. Le tutoriel officiel et ce parcours utilisent encore l’éditeur MGCB et le fichier <code>Content.mgcb</code>, qui restent pleinement supportés et beaucoup plus simples pour débuter. Tu peux suivre tout le cours avec cette méthode ; nous signalons le Content Builder dans le chapitre dédié, pour que tu saches vers quoi migrer ensuite.",
+        html: "Depuis MonoGame 3.8.6, le <strong>Content Builder</strong> (approche code-first) est la méthode recommandée par la documentation officielle pour compiler les assets. L’éditeur MGCB et le fichier <code>Content.mgcb</code> sont désormais documentés comme <em>legacy</em>, mais restent pris en charge pour les projets existants. Ce parcours garde MGCB, comme le tutoriel officiel 2D, car il est plus simple pour débuter et que tout le code du tutoriel s’appuie dessus. Le chapitre 5 montre le Content Builder et comment migrer un projet.",
       },
       { t: 'h2', text: 'En cas de blocage' },
       {
         t: 'list',
         items: [
           "« <em>No templates found</em> » : relance <code>dotnet new install MonoGame.Templates.CSharp</code>.",
-          "« <em>The current .NET SDK does not support targeting .NET 9.0</em> » : installe .NET 9 (ou passe le projet en <code>net8.0</code>).",
+          "« <em>The current .NET SDK does not support targeting .NET 9.0</em> » : installe le SDK .NET 10 (le projet classique cible net9.0 mais se compile avec le SDK 10).",
           "L’éditeur MGCB ne s’ouvre pas : exécute <code>dotnet tool restore</code>, puis <code>dotnet mgcb-editor ./Content/Content.mgcb</code>.",
           "Le jeu ne se lance pas depuis VS Code : sélectionne le projet <code>DungeonSlime</code> comme projet de démarrage, pas la bibliothèque.",
         ],
@@ -372,11 +382,16 @@ dotnet run`,
           'Le SDK .NET contient le compilateur, le runtime et les outils CLI (dotnet new, dotnet run, dotnet publish) nécessaires pour créer et exécuter un projet C#.',
       },
       {
-        question: 'Quelle commande crée un projet MonoGame desktop ?',
-        options: ['dotnet new monogame', 'dotnet new mgdesktopgl -o DungeonSlime', 'monogame init', 'dotnet run DungeonSlime'],
-        correct: 1,
+        question: 'Quel modèle ce parcours utilise-t-il pour créer le projet DungeonSlime ?',
+        options: [
+          'mgdesktopgl (modèle classique, net9.0, MGCB)',
+          'monogame (nouveau modèle, net10.0, Content Builder)',
+          'mglib (bibliothèque de classes)',
+          'mgcb (projet de contenu)',
+        ],
+        correct: 0,
         explanation:
-          'mgdesktopgl est le nom court du modèle « MonoGame Cross-Platform Desktop Application ». -o DungeonSlime crée le projet dans un dossier du même nom.',
+          `Ce parcours suit le tutoriel officiel 2D et utilise mgdesktopgl : dotnet new mgdesktopgl -o DungeonSlime. Le modèle recommandé pour un nouveau projet en ${MONOGAME_VERSION} est dotnet new monogame -n DungeonSlime --Platforms gl (net10.0, Content Builder).`,
       },
       {
         question: 'À quoi sert le fichier Content.mgcb ?',
@@ -388,7 +403,7 @@ dotnet run`,
         ],
         correct: 1,
         explanation:
-          'Content.mgcb est le projet de contenu : il décrit les textures, sons et polices à traiter, ainsi que leurs options de compilation.',
+          'Content.mgcb est le projet de contenu du modèle classique : il décrit les textures, sons et polices à traiter, ainsi que leurs options de compilation. Le Content Builder remplace ce fichier par du code C# dans Builder.cs.',
       },
       {
         question: 'Que signifie l’erreur « MGCB editor not found » au premier lancement ?',
@@ -411,7 +426,7 @@ dotnet run`,
           "Exécute <code>dotnet --info</code>, <code>dotnet new list monogame</code> et <code>dotnet tool list</code> à la racine du projet. Note la version du SDK, la version du modèle MonoGame et celle de l’outil MGCB.",
         hint: 'La version du modèle apparaît dans dotnet new list ; celle de l’outil dans dotnet tool list.',
         solution:
-          "Exemple de sortie attendue en octobre 2026 : SDK 9.0.x (ou 10.0.x), modèle MonoGame.Application.DesktopGL.CSharp en 3.8.6, dotnet-mgcb en 3.8.6. Si le modèle affiche 3.8.4, exécute dotnet new install MonoGame.Templates.CSharp pour mettre à jour.",
+          `Exemple de sortie attendue en ${VERIFIED_DATE} : SDK ${DOTNET_VERSION}.0.x, modèle MonoGame.Application.DesktopGL.CSharp en ${MONOGAME_VERSION}, dotnet-mgcb en ${MONOGAME_VERSION}. La liste affiche aussi MonoGame.EmptyGame.CSharp (nouveau modèle monogame). Si un modèle affiche une version antérieure, exécute dotnet new install MonoGame.Templates.CSharp pour mettre à jour.`,
       },
       {
         title: 'Personnaliser la fenêtre',
@@ -436,6 +451,14 @@ Window.Title = "Dungeon Slime";`,
       {
         label: 'Chapitre 02 officiel — Getting Started',
         url: 'https://docs.monogame.net/articles/tutorials/building_2d_games/02_getting_started/index.html',
+      },
+      {
+        label: 'Guide officiel — Getting Started (3.8.6.1)',
+        url: 'https://docs.monogame.net/articles/tutorials/getting_started/index.html',
+      },
+      {
+        label: `Notes de version MonoGame ${MONOGAME_VERSION}`,
+        url: 'https://monogame.net/blog/2026-08-14-3.8.6.1-release-2026',
       },
       {
         label: 'Notes de version MonoGame 3.8.6',
@@ -556,6 +579,18 @@ Window.Title = "Dungeon Slime";`,
         tone: 'warn',
         title: 'L’erreur classique',
         html: "Supprimer <code>base.Initialize()</code> ou <code>base.Update(gameTime)</code> « pour voir ». Le premier cas empêche le chargement du contenu et du périphérique graphique ; le second empêche MonoGame de mettre à jour ses systèmes internes. Garde toujours les appels à <code>base</code>.",
+      },
+      {
+        t: 'order',
+        title: 'Remets le démarrage dans l’ordre',
+        intro: 'Utilise les flèches pour réordonner les étapes, puis vérifie ta réponse.',
+        items: [
+          'Le constructeur crée <code>GraphicsDeviceManager</code> et configure la fenêtre.',
+          '<code>Initialize()</code> prépare les systèmes et appelle <code>base.Initialize()</code>.',
+          '<code>LoadContent()</code> charge les assets et crée le <code>SpriteBatch</code>.',
+          '<code>Update()</code> lit les entrées et met à jour la logique à chaque image.',
+          '<code>Draw()</code> efface l’écran et dessine la scène.',
+        ],
       },
     ],
     quiz: [

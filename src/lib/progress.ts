@@ -1,4 +1,5 @@
 const STORAGE_KEY = 'monoquest.progress.v1';
+const NOTES_KEY = 'monoquest.notes.v1';
 
 export interface QuizResult {
   score: number;
@@ -72,10 +73,40 @@ export function completedCount(slugs: string[]): number {
 export function resetProgress(): void {
   try {
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(NOTES_KEY);
   } catch {
     // Storage may be unavailable (private mode); the UI stays functional.
   }
   window.dispatchEvent(new CustomEvent('progress:change'));
+}
+
+function readNotes(): Record<string, string> {
+  try {
+    const raw = localStorage.getItem(NOTES_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== 'object') return {};
+    return Object.fromEntries(
+      Object.entries(parsed as Record<string, unknown>).filter(([, value]) => typeof value === 'string'),
+    ) as Record<string, string>;
+  } catch {
+    return {};
+  }
+}
+
+export function getNote(slug: string): string {
+  return readNotes()[slug] ?? '';
+}
+
+export function saveNote(slug: string, text: string): void {
+  try {
+    const notes = readNotes();
+    if (text.trim().length === 0) delete notes[slug];
+    else notes[slug] = text;
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  } catch {
+    // Storage may be unavailable; the note stays in the textarea only.
+  }
 }
 
 export function nextLesson(slugs: string[]): string | null {

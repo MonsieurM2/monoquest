@@ -14,11 +14,11 @@ export const examQuestions: QuizQuestion[] = [
       'MonoGame est un framework code-first. Il fournit les briques bas niveau, mais pas d’éditeur ni d’architecture de jeu prête à l’emploi.',
   },
   {
-    question: 'Quelle commande crée un projet desktop MonoGame nommé DungeonSlime ?',
+    question: 'Quelle commande crée le projet DungeonSlime avec le modèle classique utilisé par ce parcours ?',
     options: ['dotnet new mgdesktopgl -o DungeonSlime', 'dotnet new monogame -n DungeonSlime', 'dotnet run DungeonSlime', 'mgcb new DungeonSlime'],
     correct: 0,
     explanation:
-      'mgdesktopgl est le nom court du modèle Cross-Platform Desktop Application. -o crée le dossier du projet.',
+      'mgdesktopgl est le nom court du modèle classique « MonoGame Cross-Platform OpenGL Desktop Application » (net9.0, MGCB). Le modèle recommandé pour un nouveau projet en 3.8.6.1 est dotnet new monogame -n DungeonSlime --Platforms gl (net10.0, Content Builder).',
   },
   {
     question: 'Quel est l’ordre de démarrage correct d’un jeu MonoGame ?',

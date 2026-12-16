@@ -1,5 +1,7 @@
 import { MODULES, lessons } from '../data';
 import { csharpBlocks } from '../data/csharp';
+import { commonErrors, faqItems, glossaryTerms } from '../data/glossary';
+import { expressSteps, moduleSheets } from '../data/revision';
 import type { Block } from '../data/types';
 import { escapeHtml } from '../lib/dom';
 import { fixInternalUrls, navigate } from '../router';
@@ -41,6 +43,8 @@ function blockText(blocks: Block[]): string {
           return `${block.alt} ${block.caption ?? ''}`;
         case 'gallery':
           return block.items.map((item) => `${item.alt} ${item.caption ?? ''}`).join(' ');
+        case 'order':
+          return `${block.title} ${block.intro ?? ''} ${block.items.map(plain).join(' ')}`;
         default:
           return '';
       }
@@ -77,6 +81,29 @@ const pages: SearchEntry[] = [
     url: '/ressources',
     kind: 'Page',
     meta: 'Liens utiles',
+  },
+  {
+    title: 'Fiches de révision',
+    description: 'Parcours express, points clés par module, architecture finale et quiz à revoir.',
+    url: '/revision',
+    kind: 'Page',
+    meta: 'Révision',
+    body: [
+      ...expressSteps.flatMap((step) => [step.title, step.text, step.label]),
+      ...moduleSheets.flatMap((sheet) => [sheet.title, sheet.summary, ...sheet.keyPoints, ...sheet.pitfalls, ...sheet.checklist]),
+    ].join(' '),
+  },
+  {
+    title: 'Glossaire et FAQ',
+    description: 'Le vocabulaire du cours, les questions fréquentes et les erreurs à éviter.',
+    url: '/glossaire',
+    kind: 'Page',
+    meta: 'Aide-mémoire',
+    body: [
+      ...glossaryTerms.flatMap((item) => [item.term, item.definition]),
+      ...faqItems.flatMap((item) => [item.question, item.answer]),
+      ...commonErrors.flatMap((item) => [item.symptom, item.cause, item.fix]),
+    ].join(' '),
   },
 ];
 

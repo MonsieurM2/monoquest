@@ -3,6 +3,7 @@ import { demarrerLessons } from './modules/demarrer';
 import { fondationsLessons } from './modules/fondations';
 import { gameplayLessons } from './modules/gameplay';
 import { proLessons } from './modules/pro';
+import { bonusLessons } from './modules/bonus';
 
 export { MODULES };
 export type { Lesson, ModuleId };
@@ -12,6 +13,7 @@ export const lessons: Lesson[] = [
   ...fondationsLessons,
   ...gameplayLessons,
   ...proLessons,
+  ...bonusLessons,
 ].sort((a, b) => a.chapter - b.chapter);
 
 export const lessonSlugs = lessons.map((lesson) => lesson.slug);

@@ -1,7 +1,7 @@
 import { MODULES, getModule, lessonNeighbours, lessonSlugs, lessonsByModule } from '../data';
 import type { Lesson } from '../data/types';
 import { formatMinutes, icon } from '../lib/dom';
-import { completedCount, isComplete, markComplete, setLastLesson } from '../lib/progress';
+import { completedCount, getNote, isComplete, markComplete, saveNote, setLastLesson } from '../lib/progress';
 import { highlightCode, renderBlocks } from './blocks';
 import { renderQuiz, setupQuiz } from './quiz';
 
@@ -96,7 +96,15 @@ function renderExercises(lesson: Lesson): string {
 }
 
 function renderSources(lesson: Lesson): string {
-  if (!lesson.sources?.length) return '';
+  const issueUrl = `https://github.com/MonsieurM2/monoquest/issues/new?title=${encodeURIComponent(
+    `Erreur dans le chapitre ${lesson.chapter} : ${lesson.title}`,
+  )}&body=${encodeURIComponent(`Chapitre : /cours/${lesson.slug}\n\nDécris l’erreur ou la suggestion :\n`)}`;
+  const report = `<a href="${issueUrl}" target="_blank" rel="noreferrer">Signaler une erreur dans ce chapitre ${icon('external')}</a>`;
+  if (!lesson.sources?.length) {
+    return `<div class="lesson-sources">
+      <p class="sources-note">${report}</p>
+    </div>`;
+  }
   return `<div class="lesson-sources">
     <p class="sources-label">Sources et pour aller plus loin</p>
     <ul>${lesson.sources
@@ -105,8 +113,21 @@ function renderSources(lesson: Lesson): string {
           `<li><a href="${source.url}" target="_blank" rel="noreferrer">${source.label} ${icon('external')}</a></li>`,
       )
       .join('')}</ul>
-    <p class="sources-note">Traduction et adaptation française : MonoQuest. Les extraits de code sont parfois abrégés pour la lecture ; les fichiers complets sont ceux du tutoriel officiel.</p>
+    <p class="sources-note">Traduction et adaptation française : MonoQuest. Les extraits de code sont parfois abrégés pour la lecture ; les fichiers complets sont ceux du tutoriel officiel. ${report}</p>
   </div>`;
+}
+
+function renderNotes(): string {
+  return `<section class="lesson-notes" aria-labelledby="notes-title">
+    <div class="lesson-notes-head">
+      <div>
+        <p class="eyebrow">Notes personnelles</p>
+        <h2 id="notes-title">Tes notes sur ce chapitre</h2>
+      </div>
+      <span class="notes-status" data-notes-status aria-live="polite"></span>
+    </div>
+    <textarea class="notes-input" data-notes-input rows="4" placeholder="Questions, idées, erreurs rencontrées… Enregistré dans ce navigateur." aria-labelledby="notes-title"></textarea>
+  </section>`;
 }
 
 function renderPager(lesson: Lesson): string {
@@ -163,6 +184,7 @@ export function renderLesson(lesson: Lesson): string {
 
         <div class="lesson-badges">
           <span class="badge badge-accent">Chapitre ${String(lesson.chapter).padStart(2, '0')}</span>
+          ${lesson.bonus ? '<span class="badge badge-bonus">Bonus</span>' : ''}
           <span class="badge">${icon('clock')} ${formatMinutes(lesson.duration)}</span>
           <span class="badge">${icon('book')} ${index} / ${lessonSlugs.length}</span>
         </div>
@@ -210,6 +232,7 @@ export function renderLesson(lesson: Lesson): string {
         </button>
       </div>
 
+      ${renderNotes()}
       ${renderPager(lesson)}
     </div>
 
@@ -254,6 +277,49 @@ export function setupLesson(lesson: Lesson): () => void {
   window.addEventListener('scroll', updateReading, { passive: true, signal });
   window.addEventListener('resize', updateReading, { passive: true, signal });
   updateReading();
+
+  const notesInput = document.querySelector<HTMLTextAreaElement>('[data-notes-input]');
+  const notesStatus = document.querySelector<HTMLElement>('[data-notes-status]');
+  if (notesInput) {
+    notesInput.value = getNote(lesson.slug);
+    let notesTimer: number | undefined;
+    let statusTimer: number | undefined;
+    let notesDirty = false;
+
+    const flushNotes = (): void => {
+      if (!notesDirty) return;
+      window.clearTimeout(notesTimer);
+      saveNote(lesson.slug, notesInput.value);
+      notesDirty = false;
+    };
+
+    notesInput.addEventListener(
+      'input',
+      () => {
+        notesDirty = true;
+        window.clearTimeout(notesTimer);
+        notesTimer = window.setTimeout(() => {
+          flushNotes();
+          if (notesStatus) {
+            notesStatus.textContent = 'Enregistré';
+            window.clearTimeout(statusTimer);
+            statusTimer = window.setTimeout(() => {
+              notesStatus.textContent = '';
+            }, 1800);
+          }
+        }, 350);
+      },
+      { signal },
+    );
+
+    // Ne jamais perdre une note en cours d’écriture si l’on change de page.
+    window.addEventListener('pagehide', flushNotes, { signal });
+    controller.signal.addEventListener('abort', () => {
+      window.clearTimeout(notesTimer);
+      window.clearTimeout(statusTimer);
+      flushNotes();
+    });
+  }
 
   const completeButton = document.querySelector<HTMLButtonElement>('[data-complete]');
   const completionCard = document.querySelector<HTMLElement>('[data-completion]');

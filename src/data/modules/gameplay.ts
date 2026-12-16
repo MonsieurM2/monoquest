@@ -1193,6 +1193,17 @@ private static void TransitionScene()
         title: 'Une scène = un écran',
         html: "Ne crée pas une scène par entité. Les entités (slime, chauve-souris, UI) vivent dans une scène de jeu. La scène gère l’écran, pas chaque objet.",
       },
+      {
+        t: 'order',
+        title: 'Remets une transition de scène dans l’ordre',
+        intro: 'Comment passe-t-on de <code>TitleScene</code> à <code>GameScene</code> sans casser la boucle de jeu ?',
+        items: [
+          '<code>ChangeScene()</code> mémorise la scène suivante sans changer la scène active.',
+          'À l’image suivante, <code>Core.Update</code> appelle <code>TransitionScene()</code>.',
+          'L’ancienne scène est libérée (<code>Dispose</code>, déchargement du contenu).',
+          'La nouvelle scène devient active et <code>Initialize()</code> déclenche <code>LoadContent()</code>.',
+        ],
+      },
     ],
     quiz: [
       {

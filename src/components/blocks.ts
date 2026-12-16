@@ -65,6 +65,29 @@ export interface TocEntry {
   text: string;
 }
 
+function hashString(value: string): number {
+  let hash = 2166136261;
+  for (let index = 0; index < value.length; index += 1) {
+    hash ^= value.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+function shuffledIndices(items: string[]): number[] {
+  const indices = items.map((_, index) => index);
+  indices.sort((a, b) => hashString(`${items[a]}:${a}`) - hashString(`${items[b]}:${b}`));
+  if (indices.every((value, index) => value === index)) {
+    const first = indices.shift();
+    if (first !== undefined) indices.push(first);
+  }
+  return indices;
+}
+
+function plainText(html: string): string {
+  return html.replace(/<[^>]*>/g, '');
+}
+
 export function renderBlocks(blocks: Block[]): { html: string; toc: TocEntry[] } {
   const toc: TocEntry[] = [];
   const usedIds = new Set<string>();
@@ -146,6 +169,38 @@ export function renderBlocks(blocks: Block[]): { html: string; toc: TocEntry[] }
           return `<blockquote class="prose-quote"><p>${block.html}</p>${
             block.author ? `<cite>${escapeHtml(block.author)}</cite>` : ''
           }</blockquote>`;
+
+        case 'order': {
+          const order = shuffledIndices(block.items);
+          return `<div class="order-block" data-order data-order-initial="${order.join(',')}">
+            <div class="order-head">
+              <p class="order-title">${icon('list')} ${escapeHtml(block.title)}</p>
+              ${block.intro ? `<p class="order-intro">${block.intro}</p>` : ''}
+            </div>
+            <ol class="order-list">
+              ${order
+                .map(
+                  (itemIndex, position) => `<li class="order-row" data-order-row="${itemIndex}">
+                    <span class="order-text">${block.items[itemIndex]}</span>
+                    <span class="order-controls">
+                      <button class="order-move" type="button" data-order-up aria-label="Monter : ${escapeHtml(
+                        plainText(block.items[itemIndex]),
+                      )}" ${position === 0 ? 'disabled' : ''}>↑</button>
+                      <button class="order-move" type="button" data-order-down aria-label="Descendre : ${escapeHtml(
+                        plainText(block.items[itemIndex]),
+                      )}" ${position === order.length - 1 ? 'disabled' : ''}>↓</button>
+                    </span>
+                  </li>`,
+                )
+                .join('')}
+            </ol>
+            <div class="order-actions">
+              <button class="btn btn-secondary btn-sm" type="button" data-order-check>Vérifier l’ordre</button>
+              <button class="order-reset" type="button" data-order-reset>Mélanger à nouveau</button>
+            </div>
+            <p class="order-feedback" data-order-feedback role="status" hidden></p>
+          </div>`;
+        }
 
         default:
           return '';

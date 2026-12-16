@@ -1,3 +1,4 @@
+import { DOTNET_VERSION } from '../data/site';
 import { icon } from '../lib/dom';
 
 interface Resource {
@@ -29,13 +30,19 @@ const official: Resource[] = [
   {
     title: 'MonoGame.Samples',
     description: 'Des projets complets et commentés, dont le code source de Dungeon Slime chapitre par chapitre.',
-    url: 'https://github.com/MonoGame/MonoGame.Samples/tree/3.8.4/Tutorials/learn-monogame-2d',
+    url: 'https://github.com/MonoGame/MonoGame.Samples/tree/3.8.5/Tutorials/learn-monogame-2d',
     tag: 'Code',
   },
   {
-    title: 'Content Builder (3.8.6)',
-    description: 'La nouvelle approche code-first du pipeline de contenu, recommandée pour les nouveaux projets.',
-    url: 'https://docs.monogame.net/articles/getting_started/content_pipeline/index.html',
+    title: 'Getting Started',
+    description: `Le guide officiel de démarrage : .NET ${DOTNET_VERSION}, nouveau modèle monogame, Content Builder et premier jeu.`,
+    url: 'https://docs.monogame.net/articles/tutorials/getting_started/index.html',
+    tag: 'Guide',
+  },
+  {
+    title: 'Content Builder',
+    description: 'La nouvelle approche code-first du pipeline de contenu, recommandée pour les nouveaux projets depuis MonoGame 3.8.6.',
+    url: 'https://docs.monogame.net/articles/getting_started/content_pipeline/content_builder/index.html',
     tag: 'Pipeline',
   },
   {
@@ -43,6 +50,18 @@ const official: Resource[] = [
     description: 'La bibliothèque d’interface utilisée dans les derniers chapitres, avec sa documentation complète.',
     url: 'https://docs.flatredball.com/gum/code/about',
     tag: 'UI',
+  },
+  {
+    title: 'Sauvegarde des données',
+    description: 'Le guide officiel de StorageDevice et StorageContainer, l’API de sauvegarde réintroduite dans MonoGame 3.8.6.',
+    url: 'https://docs.monogame.net/articles/getting_started/saving_game_data.html',
+    tag: 'Guide',
+  },
+  {
+    title: 'Playlist vidéo officielle',
+    description: 'Les vidéos du tutoriel officiel Building 2D Games with MonoGame, chapitre par chapitre.',
+    url: 'https://www.youtube.com/playlist?list=PLTWJSIs82sS0frBJKbk7bU5h9cse9KnNC',
+    tag: 'Vidéo',
   },
 ];
 
@@ -156,9 +175,9 @@ const community: Resource[] = [
     tag: 'C#',
   },
   {
-    title: 'MonoGame University',
-    description: 'Les sessions live et rediffusions de la communauté MonoGame.',
-    url: 'https://www.youtube.com/@MonoGameFoundation',
+    title: 'Chaîne YouTube MonoGame',
+    description: 'Les sessions live, tutoriels et rediffusions de la MonoGame Foundation.',
+    url: 'https://www.youtube.com/@MonoGame',
     tag: 'Vidéo',
   },
 ];

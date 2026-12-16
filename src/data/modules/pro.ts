@@ -54,7 +54,7 @@ export const proLessons: Lesson[] = [
       },
       {
         t: 'p',
-        html: "La version utilisée par le tutoriel officiel est <code>2026.5.8.1</code>. Vérifie les notes de Gum si tu montes de version : l’espace de noms et l’initialisation ont évolué récemment (<code>MonoGameGum</code>, <code>GumService.Default</code>).",
+        html: "La version utilisée par le tutoriel officiel est <code>2026.5.8.1</code>. La dernière stable de Gum est <code>2026.10.1.1</code> (1er octobre 2026). Depuis Gum 2026 June, l’espace de noms <code>MonoGameGum</code> est unifié dans <code>Gum</code> : avec une version récente, remplace <code>using MonoGameGum;</code> par <code>using Gum;</code>. L’ancien <code>GumService</code> compile encore avec un avertissement, mais certains types comme <code>WindowZoomMode</code> ou les entrées (<code>Gum.Input</code>) ont changé. En restant sur <code>2026.5.8.1</code>, le code ci-dessous fonctionne tel quel.",
       },
       { t: 'h2', text: 'Initialiser Gum dans Game1' },
       {
@@ -168,7 +168,7 @@ _optionsPanel.AddChild(musicSlider);`,
       { t: 'h2', text: 'Personnaliser l’apparence' },
       {
         t: 'p',
-        html: "Gum fournit des visuels par défaut fonctionnels, mais génériques. Le chapitre 21 les remplace par des contrôles dessinés dans l’atlas du jeu : boutons animés, sliders sur mesure, police bitmap. Le principe reste le même : on crée des classes qui dérivent des contrôles Gum et on surcharge leur rendu.",
+        html: "Gum fournit des visuels par défaut fonctionnels, mais génériques. Le chapitre 21 du tutoriel officiel les remplace par des contrôles dessinés dans l’atlas du jeu : boutons animés, sliders sur mesure, police bitmap. Le principe reste le même : on crée des classes qui dérivent des contrôles Gum et on surcharge leur rendu.",
       },
       {
         t: 'code',
@@ -961,7 +961,7 @@ float4 MainPS(VertexShaderOutput input) : COLOR
         t: 'callout',
         tone: 'info',
         title: 'Version et chemins',
-        html: "Les exemples utilisent <code>net9.0</code>, la cible des modèles MonoGame 3.8.6. Si ton projet cible <code>net8.0</code> ou <code>net10.0</code>, adapte le chemin de sortie. Le dossier <code>Content</code> doit toujours accompagner l’exécutable.",
+        html: "Les exemples utilisent <code>net10.0</code>. Le modèle classique <code>mgdesktopgl</code> cible encore <code>net9.0</code>, qui n’est plus supporté depuis le 10 novembre 2026 : avant de publier, remplace <code>net9.0</code> par <code>net10.0</code> dans le <code>TargetFramework</code> de ton <code>.csproj</code> (ou crée ton projet avec le modèle <code>monogame</code>, déjà en <code>net10.0</code>). Le dossier <code>Content</code> doit toujours accompagner l’exécutable.",
       },
       { t: 'h2', text: 'Publier pour Windows' },
       {
@@ -973,7 +973,7 @@ float4 MainPS(VertexShaderOutput input) : COLOR
   -p:TieredCompilation=false \
   --self-contained
 
-# Sortie : bin/Release/net9.0/win-x64/publish/`,
+# Sortie : bin/Release/net10.0/win-x64/publish/`,
       },
       {
         t: 'p',
@@ -1003,13 +1003,17 @@ dotnet publish -c Release -r osx-arm64 -p:PublishReadyToRun=false -p:TieredCompi
   -p:TieredCompilation=false \
   --self-contained
 
-chmod +x bin/Release/net9.0/linux-x64/publish/DungeonSlime
+chmod +x bin/Release/net10.0/linux-x64/publish/DungeonSlime
 tar -czf DungeonSlime-linux-x64.tar.gz \
-  -C bin/Release/net9.0/linux-x64/publish/ .`,
+  -C bin/Release/net10.0/linux-x64/publish/ .`,
       },
       {
         t: 'p',
         html: "Le bit exécutable n’est pas toujours conservé dans une archive ZIP. Fournis un <code>.tar.gz</code> ou indique <code>chmod +x DungeonSlime</code> dans les instructions.",
+      },
+      {
+        t: 'p',
+        html: "Avec le nouveau modèle <code>monogame</code>, chaque plateforme a son projet dans <code>Platforms/</code> : publie le projet de la plateforme visée (par exemple <code>Platforms/DesktopGL</code>) avec les mêmes options.",
       },
       { t: 'h2', text: 'Les paramètres qui comptent' },
       {
@@ -1086,6 +1090,18 @@ tar -czf DungeonSlime-linux-x64.tar.gz \
         tone: 'tip',
         title: 'Le mot de la fin',
         html: "La différence entre un développeur de jeux et une personne qui suit des tutoriels, c’est un jeu terminé et publié. Tu viens de faire le plus dur. Continue.",
+      },
+      {
+        t: 'order',
+        title: 'Remets la publication dans l’ordre',
+        intro: 'De la commande de publication jusqu’à la page itch.io, remets les étapes dans le bon ordre.',
+        items: [
+          'Publier en Release avec <code>--self-contained</code> pour la plateforme visée.',
+          'Vérifier que le dossier <code>publish</code> contient l’exécutable, les DLL et <code>Content/</code>.',
+          'Créer l’archive ZIP ou TAR.GZ de tout le dossier <code>publish</code>.',
+          'Tester l’archive sur une machine sans SDK .NET.',
+          'Créer la page itch.io et envoyer une archive par plateforme.',
+        ],
       },
     ],
     quiz: [

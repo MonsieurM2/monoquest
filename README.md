@@ -2,25 +2,28 @@
 
 Site d'apprentissage du **C#** et de **MonoGame** pour débutant total, en français.
 Le fil rouge est la construction de *Dungeon Slime*, le jeu 2D du tutoriel officiel
-MonoGame, revisité en 20 chapitres avec quiz et exercices.
+MonoGame, revisité en 25 chapitres avec quiz et exercices.
 
-**Version vérifiée :** MonoGame 3.8.6 (26 octobre 2026), .NET 9 / 10.
+**Version vérifiée :** MonoGame 3.8.6.1 (4 novembre 2026), .NET 10.
 
 ## Contenu
 
-- **20 chapitres** répartis en 4 modules : Démarrer, Fondations, Un jeu vivant, Vers la production.
-- **82 questions de quiz** avec explication après chaque réponse.
-- **Des exercices optionnels** avec solutions repliables à chaque chapitre.
+- **25 chapitres** répartis en 5 modules : Démarrer, Les fondations, Un jeu vivant, Le jeu complet et Pour aller plus loin (5 chapitres bonus : sauvegarde, débogage, tests, backends, accessibilité).
+- **102 questions de quiz** avec explication après chaque réponse.
+- **Des exercices optionnels** avec solutions repliables à chaque chapitre, dont des exercices interactifs « remettre dans l’ordre ».
+- **Des fiches de révision** (parcours express, fiches par module, architecture finale, quiz à revoir), un **glossaire**, une **FAQ** et un dépannage des erreurs fréquentes.
+- **Des notes personnelles** par chapitre, enregistrées dans le navigateur.
 - **Un guide C#** pour les prérequis du langage.
 - **Un quiz final de 20 questions** et une page de ressources.
-- Progression, scores et chapitre en cours sauvegardés dans le navigateur.
+- Progression, scores, notes et chapitre en cours sauvegardés dans le navigateur.
 - Recherche plein cours (`Ctrl`/`Cmd` + `K`), thème clair papier et émeraude, responsive.
 - En ligne : [monsieurm2.github.io/monoquest](https://monsieurm2.github.io/monoquest/).
 
-Le code C# des chapitres reprend celui du dépôt officiel
-[`MonoGame/MonoGame-Samples`](https://github.com/MonoGame/MonoGame-Samples)
-(`Tutorials/learn-monogame-2d`), sans modification, avec les commentaires et
-explications traduits.
+Le code C# des chapitres 1 à 20 reprend celui du dépôt officiel
+[`MonoGame/MonoGame.Samples`](https://github.com/MonoGame/MonoGame.Samples)
+(`Tutorials/learn-monogame-2d`), avec les commentaires et explications traduits.
+Les cinq chapitres bonus proposent des exemples originaux (sauvegarde, débogage,
+tests, backends, accessibilité).
 
 ## Stack
 
@@ -42,13 +45,15 @@ npm run preview    # prévisualiser le build
 
 ```
 src/
-  components/   rendu des pages (accueil, parcours, leçon, quiz, ressources…)
+  components/   rendu des pages (accueil, parcours, leçon, quiz, ressources,
+                révision, glossaire…)
   content/code/ extraits de code C# du tutoriel officiel
-  data/         contenu pédagogique : modules, chapitres, quiz, exercices
-  lib/          utilitaires (DOM, progression locale)
+  data/         contenu pédagogique : modules, chapitres (dont bonus.ts),
+                quiz, exercices, révision, glossaire, constantes de version
+  lib/          utilitaires (DOM, progression locale, notes personnelles)
   styles/       design system et styles des pages
   main.ts       point d'entrée et routeur
-public/images/  captures et schémas du tutoriel
+public/images/  captures, schémas et architecture-finale.svg
 ```
 
 ## Déploiement
@@ -71,5 +76,7 @@ GITHUB_REPOSITORY=utilisateur/monogame npm run build
 ## Sources
 
 - [Tutoriel officiel MonoGame — Building 2D games](https://docs.monogame.net/articles/tutorials/building_2d_games/index.html)
+- [Guide officiel — Getting Started](https://docs.monogame.net/articles/tutorials/getting_started/index.html)
+- [Notes de version MonoGame 3.8.6.1](https://monogame.net/blog/2026-08-14-3.8.6.1-release-2026)
 - [Notes de version MonoGame 3.8.6](https://monogame.net/blog/2026-10-26-3.8.6-release-2026/)
 - [Documentation MonoGame](https://docs.monogame.net/)

@@ -15,6 +15,7 @@ function lessonCard(lesson: Lesson, resumeSlug: string | null): string {
     <span class="lesson-card-body">
       <span class="lesson-card-top">
         ${statusFor(lesson, resumeSlug)}
+        ${lesson.bonus ? '<span class="badge badge-bonus">Bonus</span>' : ''}
         <span class="lesson-card-meta">${icon('clock')} ${formatMinutes(lesson.duration)}</span>
       </span>
       <strong class="lesson-card-title">${lesson.title}</strong>
@@ -115,6 +116,8 @@ export function renderCourse(): string {
         <div>
           <a class="text-link" href="/cours/monogame" data-link>Commencer par MonoGame ${icon('arrow-right')}</a>
           <a class="text-link" href="/bases-csharp" data-link>Réviser C# d’abord ${icon('arrow-right')}</a>
+          <a class="text-link" href="/revision" data-link>Fiches de révision ${icon('arrow-right')}</a>
+          <a class="text-link" href="/glossaire" data-link>Glossaire et FAQ ${icon('arrow-right')}</a>
         </div>
       </div>
     </div>

@@ -1,4 +1,5 @@
 import { lessons } from '../data';
+import { MONOGAME_VERSION, VERIFIED_DATE } from '../data/site';
 import { icon, slimeMark } from '../lib/dom';
 import { completedCount, getProgress, nextLesson } from '../lib/progress';
 import type { Route } from '../router';
@@ -74,7 +75,7 @@ export function renderFooter(): string {
           <span class="brand-word">Mono<span>Quest</span></span>
         </a>
         <p>Apprendre le C# et MonoGame en construisant un vrai jeu 2D, pas à pas.</p>
-        <p class="footer-version"><span class="status-dot"></span> Vérifié pour MonoGame 3.8.6 · octobre 2026</p>
+        <p class="footer-version"><span class="status-dot"></span> Vérifié pour MonoGame ${MONOGAME_VERSION} · ${VERIFIED_DATE}</p>
       </div>
 
       <div class="footer-col">
@@ -88,6 +89,8 @@ export function renderFooter(): string {
       <div class="footer-col">
         <h3>Pratiquer</h3>
         <a href="/quiz-final" data-link>Quiz final</a>
+        <a href="/revision" data-link>Fiches de révision</a>
+        <a href="/glossaire" data-link>Glossaire et FAQ</a>
         <a href="/cours/gameplay-final" data-link>Le jeu complet</a>
         <a href="/ressources" data-link>Ressources</a>
         <a href="https://docs.monogame.net/articles/tutorials/building_2d_games/index.html" target="_blank" rel="noreferrer">Tutoriel officiel ${icon('external')}</a>

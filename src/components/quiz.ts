@@ -43,6 +43,8 @@ export function setupQuiz(root: ParentNode, questions: QuizQuestion[], id: strin
   const track = quiz.querySelector<HTMLElement>('[data-quiz-track]');
   if (!content || !track) return;
 
+  let activeQuestions = [...questions];
+
   const state: QuizState = {
     index: 0,
     selected: null,
@@ -52,11 +54,29 @@ export function setupQuiz(root: ParentNode, questions: QuizQuestion[], id: strin
   };
 
   const score = (): number =>
-    questions.reduce((total, question, index) => total + (state.answers[index] === question.correct ? 1 : 0), 0);
+    activeQuestions.reduce(
+      (total, question, index) => total + (state.answers[index] === question.correct ? 1 : 0),
+      0,
+    );
+
+  const wrongCount = (): number =>
+    activeQuestions.filter((question, index) => state.answers[index] !== question.correct).length;
+
+  const resetQuiz = (): void => {
+    state.index = 0;
+    state.selected = null;
+    state.locked = false;
+    state.answers = [];
+    state.finished = false;
+    renderQuestion();
+  };
 
   const renderResult = (): void => {
     const result = score();
-    const percent = Math.round((result / questions.length) * 100);
+    const total = activeQuestions.length;
+    const percent = Math.round((result / total) * 100);
+    const wrong = wrongCount();
+    const isFullQuiz = total === questions.length;
     const message =
       percent === 100
         ? 'Sans faute. Tu peux passer au chapitre suivant.'
@@ -70,16 +90,21 @@ export function setupQuiz(root: ParentNode, questions: QuizQuestion[], id: strin
       <div class="score-ring" style="--score:${percent}"><span>${percent}<small>%</small></span></div>
       <div class="quiz-result-copy">
         <p class="quiz-meta">Résultat</p>
-        <h3>${result} / ${questions.length} bonnes réponses</h3>
+        <h3>${result} / ${total} bonnes réponses</h3>
         <p>${message}</p>
         <div class="quiz-result-actions">
+          ${
+            isFullQuiz && wrong > 0
+              ? `<button class="btn btn-primary btn-sm" type="button" data-quiz-retry-wrong>Refaire mes erreurs (${wrong})</button>`
+              : ''
+          }
           <button class="btn btn-secondary btn-sm" type="button" data-quiz-retry>Recommencer</button>
         </div>
       </div>
     </div>
     <details class="quiz-review">
       <summary>Revoir les réponses</summary>
-      <ol>${questions
+      <ol>${activeQuestions
         .map((question, index) => {
           const correct = state.answers[index] === question.correct;
           return `<li class="${correct ? 'is-correct' : 'is-wrong'}">
@@ -95,14 +120,14 @@ export function setupQuiz(root: ParentNode, questions: QuizQuestion[], id: strin
   };
 
   const renderQuestion = (): void => {
-    const question = questions[state.index];
+    const question = activeQuestions[state.index];
     if (!question) return;
 
-    const progress = (state.index / questions.length) * 100;
+    const progress = (state.index / activeQuestions.length) * 100;
     track.style.width = `${progress}%`;
 
     content.innerHTML = `<div class="quiz-question-wrap">
-      <p class="quiz-meta">Question ${state.index + 1} sur ${questions.length}</p>
+      <p class="quiz-meta">Question ${state.index + 1} sur ${activeQuestions.length}</p>
       <h3 class="quiz-question">${escapeHtml(question.question)}</h3>
       ${question.code ? renderCode({ code: question.code, compact: true }) : ''}
       <div class="quiz-options" role="group" aria-label="Choisis une réponse">
@@ -141,7 +166,7 @@ export function setupQuiz(root: ParentNode, questions: QuizQuestion[], id: strin
         }>
           ${
             state.locked
-              ? state.index === questions.length - 1
+              ? state.index === activeQuestions.length - 1
                 ? 'Voir mon score'
                 : 'Question suivante'
               : 'Valider ma réponse'
@@ -154,7 +179,7 @@ export function setupQuiz(root: ParentNode, questions: QuizQuestion[], id: strin
   quiz.addEventListener('keydown', (event) => {
     if (state.locked || state.finished) return;
     const optionIndex = Number(event.key) - 1;
-    const question = questions[state.index];
+    const question = activeQuestions[state.index];
     if (!question || !Number.isInteger(optionIndex) || optionIndex < 0 || optionIndex >= question.options.length) return;
     event.preventDefault();
     state.selected = optionIndex;
@@ -187,7 +212,7 @@ export function setupQuiz(root: ParentNode, questions: QuizQuestion[], id: strin
         return;
       }
 
-      if (state.index < questions.length - 1) {
+      if (state.index < activeQuestions.length - 1) {
         state.index += 1;
         state.selected = null;
         state.locked = false;
@@ -195,19 +220,25 @@ export function setupQuiz(root: ParentNode, questions: QuizQuestion[], id: strin
       } else {
         state.finished = true;
         const result = score();
-        recordQuiz(id, result, questions.length);
+        if (activeQuestions.length === questions.length) {
+          recordQuiz(id, result, questions.length);
+        }
         renderResult();
       }
       return;
     }
 
+    if (target.closest('[data-quiz-retry-wrong]')) {
+      const wrong = activeQuestions.filter((question, index) => state.answers[index] !== question.correct);
+      if (wrong.length === 0) return;
+      activeQuestions = wrong;
+      resetQuiz();
+      return;
+    }
+
     if (target.closest('[data-quiz-retry]')) {
-      state.index = 0;
-      state.selected = null;
-      state.locked = false;
-      state.answers = [];
-      state.finished = false;
-      renderQuestion();
+      activeQuestions = [...questions];
+      resetQuiz();
     }
   });
 

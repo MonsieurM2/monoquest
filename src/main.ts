@@ -10,13 +10,16 @@ import './styles/refresh.css';
 import { renderCourse, setupCourse } from './components/course';
 import { renderCsharp, setupCsharp } from './components/csharp';
 import { renderExam, setupExam } from './components/exam';
+import { renderGlossary } from './components/glossary';
 import { renderHome } from './components/home';
 import { renderApp, renderFooter, updateHeader } from './components/layout';
 import { renderLesson, setupLesson } from './components/lesson';
 import { renderNotFound } from './components/notfound';
 import { renderResources } from './components/resources';
+import { renderRevision } from './components/revision';
 import { renderSearch, setupSearch } from './components/search';
-import { getLesson } from './data';
+import { getLesson, lessons } from './data';
+import { MONOGAME_VERSION } from './data/site';
 import { fixInternalUrls, initLinks, parseRoute, type Route } from './router';
 
 const app = document.querySelector<HTMLElement>('#app');
@@ -43,8 +46,7 @@ function renderRoute(): void {
   const route = currentRoute;
 
   let title = 'MonoQuest — Apprendre le C# et MonoGame en créant un jeu';
-  let description =
-    'Apprends le C# et MonoGame en construisant Dungeon Slime, un jeu 2D complet. Cours en français, quiz et exercices, vérifié pour MonoGame 3.8.6.';
+  let description = `Apprends le C# et MonoGame en construisant Dungeon Slime, un jeu 2D complet. Cours en français, quiz et exercices, vérifié pour MonoGame ${MONOGAME_VERSION}.`;
 
   switch (route.name) {
     case 'home': {
@@ -55,8 +57,7 @@ function renderRoute(): void {
       view.innerHTML = renderCourse();
       cleanup = setupCourse();
       title = 'Le parcours complet — MonoQuest';
-      description =
-        '20 chapitres pour apprendre MonoGame et le C# en construisant un jeu 2D complet, avec quiz et exercices.';
+      description = `${lessons.length} chapitres pour apprendre MonoGame et le C# en construisant un jeu 2D complet, avec quiz, exercices et fiches de révision.`;
       break;
     }
     case 'lesson': {
@@ -92,6 +93,20 @@ function renderRoute(): void {
       title = 'Ressources — MonoQuest';
       description =
         'Documentation MonoGame, outils, assets libres, communautés et ressources pour continuer après le parcours.';
+      break;
+    }
+    case 'revision': {
+      view.innerHTML = renderRevision();
+      title = 'Fiches de révision — MonoQuest';
+      description =
+        'Parcours express, points clés par module, architecture finale et quiz à revoir pour réviser MonoGame avant le quiz final.';
+      break;
+    }
+    case 'glossary': {
+      view.innerHTML = renderGlossary();
+      title = 'Glossaire et FAQ — MonoQuest';
+      description =
+        'Glossaire du vocabulaire MonoGame et C#, questions fréquentes et erreurs courantes avec leur correction.';
       break;
     }
     case 'notfound': {
@@ -187,6 +202,85 @@ function setupChrome(): void {
       if (label) label.textContent = original;
       button.classList.remove('is-copied');
     }, 1600);
+  });
+
+  // Exercices interactifs « remettre dans l’ordre ».
+  document.addEventListener('click', (event) => {
+    const target = event.target as Element;
+    const block = target.closest<HTMLElement>('[data-order]');
+    if (!block) return;
+
+    const list = block.querySelector<HTMLElement>('.order-list');
+    const feedback = block.querySelector<HTMLElement>('[data-order-feedback]');
+    if (!list) return;
+
+    const showFeedback = (message: string, state: 'correct' | 'wrong' | null): void => {
+      if (!feedback) return;
+      feedback.hidden = message.length === 0;
+      feedback.textContent = message;
+      feedback.classList.toggle('is-correct', state === 'correct');
+      feedback.classList.toggle('is-wrong', state === 'wrong');
+    };
+
+    const syncButtons = (): void => {
+      const rows = Array.from(list.querySelectorAll<HTMLElement>('.order-row'));
+      rows.forEach((item, index) => {
+        const up = item.querySelector<HTMLButtonElement>('[data-order-up]');
+        const down = item.querySelector<HTMLButtonElement>('[data-order-down]');
+        if (up) up.disabled = index === 0;
+        if (down) down.disabled = index === rows.length - 1;
+      });
+    };
+
+    const row = target.closest<HTMLElement>('.order-row');
+
+    if (target.closest('[data-order-up]') && row) {
+      const previous = row.previousElementSibling;
+      if (!previous) return;
+      list.insertBefore(row, previous);
+      syncButtons();
+      block.classList.remove('is-solved');
+      showFeedback('', null);
+      return;
+    }
+
+    if (target.closest('[data-order-down]') && row) {
+      const next = row.nextElementSibling;
+      if (!next) return;
+      list.insertBefore(next, row);
+      syncButtons();
+      block.classList.remove('is-solved');
+      showFeedback('', null);
+      return;
+    }
+
+    if (target.closest('[data-order-check]')) {
+      const rows = Array.from(list.querySelectorAll<HTMLElement>('.order-row'));
+      const current = rows.map((item) => Number(item.dataset.orderRow));
+      const correct = current.every((value, index) => value === index);
+      block.classList.toggle('is-solved', correct);
+      showFeedback(
+        correct
+          ? 'Bravo, l’ordre est correct.'
+          : 'Pas encore : replace les étapes dans le bon ordre, puis vérifie à nouveau.',
+        correct ? 'correct' : 'wrong',
+      );
+      return;
+    }
+
+    if (target.closest('[data-order-reset]')) {
+      const initial = (block.dataset.orderInitial ?? '').split(',').map(Number);
+      const rows = new Map(
+        Array.from(list.querySelectorAll<HTMLElement>('.order-row')).map((item) => [Number(item.dataset.orderRow), item]),
+      );
+      initial.forEach((index) => {
+        const item = rows.get(index);
+        if (item) list.appendChild(item);
+      });
+      syncButtons();
+      block.classList.remove('is-solved');
+      showFeedback('', null);
+    }
   });
 }
 

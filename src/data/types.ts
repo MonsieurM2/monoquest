@@ -11,7 +11,8 @@ export type Block =
   | { t: 'table'; head: string[]; rows: string[][] }
   | { t: 'image'; src: string; alt: string; caption?: string; wide?: boolean; light?: boolean }
   | { t: 'gallery'; items: { src: string; alt: string; caption?: string }[] }
-  | { t: 'quote'; html: string; author?: string };
+  | { t: 'quote'; html: string; author?: string }
+  | { t: 'order'; title: string; intro?: string; items: string[] };
 
 export interface QuizQuestion {
   question: string;
@@ -51,7 +52,7 @@ export interface Lesson {
   bonus?: boolean;
 }
 
-export type ModuleId = 'demarrer' | 'fondations' | 'gameplay' | 'pro';
+export type ModuleId = 'demarrer' | 'fondations' | 'gameplay' | 'pro' | 'bonus';
 
 export interface CourseModule {
   id: ModuleId;
@@ -89,5 +90,12 @@ export const MODULES: CourseModule[] = [
     title: 'Le jeu complet',
     description: 'Interface, mécaniques du serpent, finition, shaders et publication.',
     accent: 'rose',
+  },
+  {
+    id: 'bonus',
+    number: '05',
+    title: 'Pour aller plus loin',
+    description: 'Cinq chapitres bonus : sauvegarde, débogage, tests, nouveaux backends et accessibilité.',
+    accent: 'sky',
   },
 ];

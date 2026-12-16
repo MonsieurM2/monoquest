@@ -76,7 +76,7 @@ dotnet mgcb-editor ./Content/Content.mgcb`,
           },
           {
             title: 'Compiler',
-            html: "Enregistre, puis lance le jeu ou construis le projet. Le fichier <code>.xnb</code> généré est copié dans <code>bin/Debug/net9.0/Content/images/</code>. C’est cet asset compilé que ton jeu chargera.",
+            html: "Enregistre, puis lance le jeu ou construis le projet. Le fichier <code>.xnb</code> généré est copié dans <code>bin/Debug/net9.0/Content/images/</code> (ou <code>net10.0</code> avec le nouveau modèle <code>monogame</code>). C’est cet asset compilé que ton jeu chargera.",
           },
         ],
       },
@@ -127,14 +127,25 @@ protected override void Draw(GameTime gameTime)
         title: 'Les erreurs classiques',
         html: "« <em>Content file not found</em> » : le chemin ou le nom est faux, ou l’asset n’a pas été ajouté au <code>.mgcb</code>. « <em>Could not load asset</em> » : le fichier compilé est absent du dossier de sortie ; nettoie et reconstruis. Ne mets jamais l’extension <code>.png</code> dans <code>Content.Load</code>.",
       },
-      { t: 'h2', text: 'Et le nouveau Content Builder de 3.8.6 ?' },
+      { t: 'h2', text: 'Le Content Builder, la méthode recommandée' },
       {
         t: 'p',
-        html: "MonoGame 3.8.6 recommande le <strong>Content Builder</strong> pour les nouveaux projets : une approche code-first où tu décris la compilation dans un projet C# dédié, sans éditeur graphique. Le tutoriel officiel conserve l’éditeur MGCB, qui reste supporté et plus simple pour apprendre. Retiens surtout le principe : les assets sont compilés avant l’exécution, pas chargés à l’aveugle depuis le disque.",
+        html: "Depuis MonoGame 3.8.6, le <strong>Content Builder</strong> est la méthode recommandée par la documentation officielle : une approche code-first où tu décris la compilation dans un projet C# dédié (<code>Content/Builder/Builder.cs</code>), sans éditeur graphique. Le nouveau modèle <code>monogame</code> l’inclut par défaut. L’éditeur MGCB et <code>Content.mgcb</code> restent pris en charge pour les projets existants, et ce parcours les utilise comme le tutoriel officiel 2D. Retiens surtout le principe : les assets sont compilés avant l’exécution, pas chargés à l’aveugle depuis le disque. Pour passer un projet MGCB au Content Builder, suis le <a href=\"https://docs.monogame.net/articles/getting_started/content_pipeline/content_builder/migrating_from_mgcb.html\" target=\"_blank\" rel=\"noreferrer\">guide de migration officiel</a>.",
       },
       {
         t: 'p',
         html: "Dans le prochain chapitre, tu utilises ce logo pour explorer tous les paramètres de <code>SpriteBatch.Draw</code> : rotation, échelle, origine, teinte et découpe.",
+      },
+      {
+        t: 'order',
+        title: 'Remets le parcours d’un asset dans l’ordre',
+        intro: 'Du fichier PNG jusqu’au pixel à l’écran, remets les étapes dans le bon ordre.',
+        items: [
+          'Ajouter le fichier PNG dans <code>Content/images</code> avec l’éditeur MGCB.',
+          'Compiler le projet : le pipeline génère le fichier <code>.xnb</code>.',
+          'Charger l’asset avec <code>Content.Load&lt;Texture2D&gt;("images/logo")</code>.',
+          'Dessiner la texture entre <code>SpriteBatch.Begin()</code> et <code>End()</code>.',
+        ],
       },
     ],
     quiz: [
@@ -227,6 +238,10 @@ protected override void Draw(GameTime gameTime)
       {
         label: 'Documentation du Content Pipeline',
         url: 'https://docs.monogame.net/articles/getting_started/content_pipeline/index.html',
+      },
+      {
+        label: 'Guide du Content Builder',
+        url: 'https://docs.monogame.net/articles/getting_started/content_pipeline/content_builder/index.html',
       },
     ],
   },
@@ -1305,7 +1320,7 @@ _slime.Color = _slimeColor;`,
           "<code>MouseInfo</code> : position, boutons, molette, avec le même suivi d’état.",
           "<code>GamePadInfo</code> : boutons, sticks, gâchettes, vibration, avec une deadzone.",
           "<code>InputManager</code> : un keyboard, un mouse, un tableau de quatre gamepads, et une méthode <code>Update</code>.",
-          "<code>GameController</code> (chapitre 22) : traduit les entrées en actions du jeu (<code>MoveUp</code>, <code>Pause</code>…).",
+          "<code>GameController</code> (chapitre 22 du tutoriel officiel) : traduit les entrées en actions du jeu (<code>MoveUp</code>, <code>Pause</code>…).",
         ],
       },
       {

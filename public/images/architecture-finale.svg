@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" width="1200" height="700" role="img" aria-labelledby="title desc">
+  <title id="title">Architecture finale de Dungeon Slime</title>
+  <desc id="desc">Game1 crée le noyau Core, qui pilote les scènes et les services. Les scènes utilisent les entités du jeu et les services. Le pipeline de contenu compile les assets en fichiers .xnb chargés par Content.Load. SaveSystem écrit la sauvegarde.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10Z" fill="#616d80"/>
+    </marker>
+    <style>
+      .t { font-family: Inter, 'Segoe UI', Arial, sans-serif; fill: #1a2230; }
+      .muted { fill: #616d80; }
+      .mono { font-family: 'JetBrains Mono', Consolas, monospace; }
+      .box { fill: #f8f3e8; stroke: #c8bda6; stroke-width: 1.5; }
+      .inner { fill: #fffdf7; stroke: #ded5c3; stroke-width: 1.5; }
+      .line { stroke: #616d80; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .label { font-size: 12px; fill: #616d80; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="700" rx="20" fill="#fffdf7" stroke="#ded5c3" stroke-width="1.5"/>
+
+  <text class="t" x="48" y="52" font-size="26" font-weight="700">Architecture finale de Dungeon Slime</text>
+  <text class="t muted" x="48" y="78" font-size="15">Un point d’entrée, un noyau, des scènes et des services spécialisés.</text>
+
+  <!-- Row 1 -->
+  <rect class="box" x="48" y="108" width="250" height="88" rx="12"/>
+  <text class="t" x="68" y="140" font-size="18" font-weight="700">Game1</text>
+  <text class="t muted" x="68" y="162" font-size="13">Initialize · LoadContent</text>
+  <text class="t muted" x="68" y="181" font-size="13">Update · Draw</text>
+
+  <rect x="360" y="100" width="480" height="104" rx="12" fill="#0b6b53"/>
+  <text x="384" y="136" font-size="20" font-weight="700" fill="#ffffff" font-family="Inter, 'Segoe UI', Arial, sans-serif">Core (singleton)</text>
+  <text x="384" y="161" font-size="14" fill="#d7efe7" font-family="Inter, 'Segoe UI', Arial, sans-serif">GraphicsDevice · SpriteBatch</text>
+  <text x="384" y="182" font-size="14" fill="#d7efe7" font-family="Inter, 'Segoe UI', Arial, sans-serif">AudioController · InputManager · scènes</text>
+
+  <path class="line" d="M298 152 H352"/>
+
+  <!-- Row 2: Scenes -->
+  <rect class="box" x="48" y="252" width="320" height="256" rx="12"/>
+  <text class="t" x="68" y="282" font-size="17" font-weight="700" fill="#0b6b53">Scènes · interface Scene</text>
+  <rect class="inner" x="68" y="300" width="280" height="46" rx="8"/>
+  <text class="t" x="84" y="329" font-size="15" font-weight="600">TitleScene</text>
+  <rect class="inner" x="68" y="358" width="280" height="46" rx="8"/>
+  <text class="t" x="84" y="387" font-size="15" font-weight="600">GameScene</text>
+  <rect class="inner" x="68" y="416" width="280" height="46" rx="8"/>
+  <text class="t" x="84" y="445" font-size="15" font-weight="600">Pause / Game Over (Gum)</text>
+
+  <!-- Row 2: Entities -->
+  <rect class="box" x="430" y="252" width="320" height="256" rx="12"/>
+  <text class="t" x="450" y="282" font-size="17" font-weight="700" fill="#b04d68">Entités du jeu</text>
+  <rect class="inner" x="450" y="296" width="280" height="42" rx="8"/>
+  <text class="t" x="466" y="323" font-size="15" font-weight="600">Slime</text>
+  <rect class="inner" x="450" y="346" width="280" height="42" rx="8"/>
+  <text class="t" x="466" y="373" font-size="15" font-weight="600">Bat</text>
+  <rect class="inner" x="450" y="396" width="280" height="42" rx="8"/>
+  <text class="t" x="466" y="423" font-size="15" font-weight="600">Tilemap</text>
+  <rect class="inner" x="450" y="446" width="280" height="42" rx="8"/>
+  <text class="t" x="466" y="473" font-size="15" font-weight="600">Particules</text>
+
+  <!-- Row 2: Services -->
+  <rect class="box" x="800" y="252" width="352" height="256" rx="12"/>
+  <text class="t" x="820" y="282" font-size="17" font-weight="700" fill="#2f6f9e">Services</text>
+  <rect class="inner" x="820" y="296" width="312" height="36" rx="8"/>
+  <text class="t" x="836" y="319" font-size="14" font-weight="600">InputManager</text>
+  <rect class="inner" x="820" y="338" width="312" height="36" rx="8"/>
+  <text class="t" x="836" y="361" font-size="14" font-weight="600">AudioController</text>
+  <rect class="inner" x="820" y="380" width="312" height="36" rx="8"/>
+  <text class="t" x="836" y="403" font-size="14" font-weight="600">Gum UI</text>
+  <rect class="inner" x="820" y="422" width="312" height="36" rx="8"/>
+  <text class="t" x="836" y="445" font-size="14" font-weight="600">ContentManager · Content.Load</text>
+  <rect class="inner" x="820" y="464" width="312" height="36" rx="8"/>
+  <text class="t" x="836" y="487" font-size="14" font-weight="600">SaveSystem</text>
+
+  <!-- Arrows row 1 to row 2 -->
+  <path class="line" d="M480 204 L208 252"/>
+  <path class="line" d="M720 204 L976 252"/>
+  <path class="line" d="M368 380 H422"/>
+  <text class="t label" x="374" y="370">utilise</text>
+
+  <!-- Row 3 -->
+  <rect class="box" x="48" y="552" width="320" height="100" rx="12"/>
+  <text class="t" x="68" y="582" font-size="16" font-weight="700">Pipeline de contenu</text>
+  <text class="t muted" x="68" y="605" font-size="13">MGCB (classique) · Content Builder</text>
+  <text class="t muted" x="68" y="625" font-size="13">compile avant l’exécution</text>
+
+  <rect class="box" x="430" y="552" width="320" height="100" rx="12"/>
+  <text class="t" x="450" y="582" font-size="16" font-weight="700">Contenu compilé</text>
+  <text class="t muted mono" x="450" y="605" font-size="13">Content/ : fichiers .xnb</text>
+  <text class="t muted" x="450" y="625" font-size="13">images · audio · polices · effets</text>
+
+  <rect class="box" x="800" y="552" width="352" height="100" rx="12"/>
+  <text class="t" x="820" y="582" font-size="16" font-weight="700">Sauvegarde</text>
+  <text class="t muted" x="820" y="605" font-size="13">save.json (desktop)</text>
+  <text class="t muted" x="820" y="625" font-size="13">StorageContainer (backends natifs)</text>
+
+  <path class="line" d="M368 602 H422"/>
+  <path class="line" d="M880 508 L700 552"/>
+  <text class="t label" x="760" y="524">charge</text>
+  <path class="line" d="M976 500 V544"/>
+
+  <text class="t muted" x="600" y="680" font-size="12" text-anchor="middle">Source/ partagé · Platforms/ par backend · Content/ compilé</text>
+</svg>
