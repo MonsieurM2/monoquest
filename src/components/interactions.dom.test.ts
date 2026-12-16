@@ -1,0 +1,206 @@
+// @vitest-environment jsdom
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { getAllLesson } from '../data/all';
+import type { QuizQuestion } from '../data/types';
+import { applyRouteMeta } from '../lib/document-meta';
+import { setupOrderExercises } from '../lib/order';
+import { renderBlocks } from './blocks';
+import { renderLesson, setupLesson } from './lesson';
+import { renderQuiz, setupQuiz } from './quiz';
+
+const questions: QuizQuestion[] = [
+  {
+    question: 'Question une ?',
+    options: ['Un', 'Deux', 'Trois'],
+    correct: 1,
+    explanation: 'Deux est la bonne réponse.',
+  },
+  {
+    question: 'Question deux ?',
+    options: ['A', 'B'],
+    correct: 0,
+    explanation: 'A est la bonne réponse.',
+  },
+];
+
+beforeAll(() => {
+  setupOrderExercises();
+});
+
+let lessonCleanup: (() => void) | null = null;
+
+afterEach(() => {
+  lessonCleanup?.();
+  lessonCleanup = null;
+  document.body.innerHTML = '';
+  document.head.querySelector('link[rel="canonical"]')?.remove();
+  localStorage.clear();
+});
+
+describe('quiz au clavier', () => {
+  it('sélectionne une réponse avec un chiffre, puis la valide avec Entrée', () => {
+    document.body.innerHTML = `<div id="quiz">${renderQuiz(questions, 'dom-test')}</div>`;
+    const root = document.querySelector<HTMLElement>('#quiz')!;
+    setupQuiz(root, questions, 'dom-test');
+
+    const quiz = root.querySelector<HTMLElement>('[data-quiz]')!;
+    quiz.dispatchEvent(new KeyboardEvent('keydown', { key: '2', bubbles: true }));
+
+    const selected = quiz.querySelector<HTMLButtonElement>('.quiz-option.is-selected');
+    expect(selected).not.toBeNull();
+    expect(selected?.dataset.quizOption).toBe('1');
+    expect(document.activeElement).toBe(selected);
+
+    selected!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+
+    const feedback = quiz.querySelector<HTMLElement>('[data-quiz-feedback]')!;
+    expect(feedback.hidden).toBe(false);
+    expect(feedback.textContent).toContain('Bonne réponse.');
+    expect(quiz.querySelectorAll<HTMLButtonElement>('[data-quiz-option]')[1]!.disabled).toBe(true);
+
+    const action = quiz.querySelector<HTMLButtonElement>('[data-quiz-action]')!;
+    expect(action.textContent).toContain('Question suivante');
+    expect(document.activeElement).toBe(action);
+  });
+});
+
+describe('sommaire mobile du chapitre', () => {
+  it('affiche le voile, ferme au clic extérieur et à Échap en rendant le focus', () => {
+    const lesson = getAllLesson('sauvegarde')!;
+    document.body.innerHTML = renderLesson(lesson);
+    lessonCleanup = setupLesson(lesson);
+
+    const toggle = document.querySelector<HTMLButtonElement>('[data-rail-toggle]')!;
+    const rail = document.querySelector<HTMLElement>('[data-course-rail]')!;
+    const overlay = document.querySelector<HTMLElement>('[data-rail-overlay]')!;
+    const closeButton = rail.querySelector<HTMLButtonElement>('[data-rail-close]')!;
+
+    expect(overlay.hasAttribute('hidden')).toBe(true);
+
+    toggle.click();
+    expect(rail.classList.contains('is-open')).toBe(true);
+    expect(overlay.hasAttribute('hidden')).toBe(false);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(document.activeElement).toBe(closeButton);
+
+    overlay.click();
+    expect(rail.classList.contains('is-open')).toBe(false);
+    expect(overlay.hasAttribute('hidden')).toBe(true);
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(toggle);
+
+    toggle.click();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(rail.classList.contains('is-open')).toBe(false);
+    expect(overlay.hasAttribute('hidden')).toBe(true);
+    expect(document.activeElement).toBe(toggle);
+  });
+});
+
+describe('exercice à remettre dans l’ordre', () => {
+  it('déplace une étape, annonce sa position, vérifie et réinitialise', () => {
+    const { html } = renderBlocks([{ t: 'order', title: 'Remets dans l’ordre', items: ['Un', 'Deux', 'Trois'] }]);
+    document.body.innerHTML = `<div id="contenu">${html}</div>`;
+
+    const block = document.querySelector<HTMLElement>('[data-order]')!;
+    const list = block.querySelector<HTMLElement>('.order-list')!;
+    const status = block.querySelector<HTMLElement>('[data-order-status]')!;
+    const feedback = block.querySelector<HTMLElement>('[data-order-feedback]')!;
+    const rows = (): HTMLElement[] => Array.from(list.querySelectorAll<HTMLElement>('.order-row'));
+
+    const first = rows()[0]!;
+    first.querySelector<HTMLButtonElement>('[data-order-down]')!.click();
+    expect(rows()[1]).toBe(first);
+    expect(status.textContent).toContain('position 2');
+    expect(rows()[0]!.querySelector<HTMLButtonElement>('[data-order-up]')!.disabled).toBe(true);
+    expect(rows()[2]!.querySelector<HTMLButtonElement>('[data-order-down]')!.disabled).toBe(true);
+
+    rows()
+      .sort((a, b) => Number(a.dataset.orderRow) - Number(b.dataset.orderRow))
+      .forEach((row) => {
+        list.appendChild(row);
+      });
+    block.querySelector<HTMLButtonElement>('[data-order-check]')!.click();
+    expect(feedback.hidden).toBe(false);
+    expect(feedback.textContent).toContain('Bravo');
+    expect(block.classList.contains('is-solved')).toBe(true);
+
+    const initial = (block.dataset.orderInitial ?? '').split(',').map(Number);
+    block.querySelector<HTMLButtonElement>('[data-order-reset]')!.click();
+    expect(rows().map((row) => Number(row.dataset.orderRow))).toEqual(initial);
+    expect(status.textContent).toContain('Ordre mélangé');
+    expect(feedback.hidden).toBe(true);
+  });
+});
+
+describe('métadonnées dynamiques', () => {
+  it('retire le canonical sur une page inconnue et le rétablit sur une page valide', () => {
+    const canonical = (): HTMLLinkElement | null =>
+      document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+
+    applyRouteMeta({ name: 'course' });
+    expect(canonical()?.getAttribute('href')).toContain('/parcours/');
+
+    applyRouteMeta({ name: 'notfound', path: '/inconnu' });
+    expect(canonical()).toBeNull();
+
+    applyRouteMeta({ name: 'home' });
+    expect(canonical()?.getAttribute('href')).toBeTruthy();
+  });
+});
+
+describe('annonces et focus du quiz', () => {
+  it('annonce sélection, validation et résultat dans une région live stable', () => {
+    document.body.innerHTML = `<div id="quiz">${renderQuiz(questions, 'live-test')}</div>`;
+    const root = document.querySelector<HTMLElement>('#quiz')!;
+    setupQuiz(root, questions, 'live-test');
+
+    const quiz = root.querySelector<HTMLElement>('[data-quiz]')!;
+    const live = quiz.querySelector<HTMLElement>('[data-quiz-live]')!;
+    const liveNode = live;
+    expect(live.getAttribute('role')).toBe('status');
+    expect(live.getAttribute('aria-live')).toBe('polite');
+
+    quiz.dispatchEvent(new KeyboardEvent('keydown', { key: '2', bubbles: true }));
+    expect(live.textContent).toContain('Option 2 sélectionnée');
+    expect(document.activeElement?.getAttribute('data-quiz-option')).toBe('1');
+
+    const selected = quiz.querySelector<HTMLButtonElement>('[data-quiz-option="1"]')!;
+    selected.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(live.textContent).toContain('Bonne réponse.');
+    expect(quiz.querySelector('[data-quiz-live]')).toBe(liveNode);
+
+    quiz.querySelector<HTMLButtonElement>('[data-quiz-action]')!.click();
+    expect(live.textContent).toContain('Question 2 sur 2');
+    expect(document.activeElement?.classList.contains('quiz-question')).toBe(true);
+
+    quiz.dispatchEvent(new KeyboardEvent('keydown', { key: '1', bubbles: true }));
+    quiz
+      .querySelector<HTMLButtonElement>('[data-quiz-option="0"]')!
+      .dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    quiz.querySelector<HTMLButtonElement>('[data-quiz-action]')!.click();
+
+    expect(live.textContent).toContain('Quiz terminé.');
+    expect(live.textContent).toContain('2 bonnes réponses sur 2');
+    expect(quiz.querySelector('[data-quiz-live]')).toBe(liveNode);
+    const heading = quiz.querySelector<HTMLElement>('[data-quiz-result-heading]')!;
+    expect(document.activeElement).toBe(heading);
+  });
+});
+
+describe('métadonnées enrichies', () => {
+  it('met à jour l’image OG, ses dimensions et le JSON-LD', () => {
+    applyRouteMeta({ name: 'lesson', slug: 'sauvegarde' });
+    expect(document.head.querySelector('meta[property="og:image"]')?.getAttribute('content')).toContain(
+      '/og/sauvegarde.png',
+    );
+    expect(document.head.querySelector('meta[property="og:image:width"]')?.getAttribute('content')).toBe('1200');
+    expect(document.head.querySelector('meta[property="og:image:height"]')?.getAttribute('content')).toBe('630');
+    expect(document.head.querySelector('meta[name="twitter:title"]')?.getAttribute('content')).toContain('Sauvegarder');
+    const jsonLd = document.head.querySelector('script[type="application/ld+json"]')?.textContent ?? '';
+    expect(JSON.parse(jsonLd)['@type']).toBe('LearningResource');
+
+    applyRouteMeta({ name: 'notfound', path: '/x' });
+    expect(document.head.querySelector('script[type="application/ld+json"]')).toBeNull();
+  });
+});

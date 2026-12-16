@@ -52,6 +52,21 @@ export interface Lesson {
   bonus?: boolean;
 }
 
+// Version allégée d'un chapitre, utilisée par l'accueil, le parcours et les
+// métadonnées SEO. Le contenu complet reste dans des chunks chargés à la demande.
+export interface LessonMeta {
+  slug: string;
+  chapter: number;
+  module: ModuleId;
+  title: string;
+  navTitle: string;
+  description: string;
+  duration: number;
+  bonus: boolean;
+  quizCount: number;
+  exerciseCount: number;
+}
+
 export type ModuleId = 'demarrer' | 'fondations' | 'gameplay' | 'pro' | 'bonus';
 
 export interface CourseModule {

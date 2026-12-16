@@ -19,102 +19,122 @@ export interface CommonError {
 export const glossaryTerms: GlossaryTerm[] = [
   {
     term: 'Asset',
-    definition: 'Ressource externe utilisée par le jeu : image, son, police, effet. Elle est compilée par le pipeline de contenu avant d’être chargée.',
+    definition:
+      'Ressource externe utilisée par le jeu : image, son, police, effet. Elle est compilée par le pipeline de contenu avant d’être chargée.',
     slug: 'content-pipeline',
   },
   {
     term: 'Atlas de textures',
-    definition: 'Une seule grande image qui regroupe plusieurs sprites. Il réduit les changements de texture et améliore les performances.',
+    definition:
+      'Une seule grande image qui regroupe plusieurs sprites. Il réduit les changements de texture et améliore les performances.',
     slug: 'atlas',
   },
   {
     term: 'Backend',
-    definition: 'Implémentation concrète du rendu et du son pour une plateforme : DesktopGL, DesktopGL4, DesktopVK, WindowsDX12, etc.',
+    definition:
+      'Implémentation concrète du rendu et du son pour une plateforme : DesktopGL, DesktopGL4, DesktopVK, WindowsDX12, etc.',
     slug: 'plateformes',
   },
   {
     term: 'Boucle de jeu',
-    definition: 'Cycle répété qui met à jour la logique (Update) puis dessine l’écran (Draw), généralement 60 fois par seconde.',
+    definition:
+      'Cycle répété qui met à jour la logique (Update) puis dessine l’écran (Draw), généralement 60 fois par seconde.',
     slug: 'game1',
   },
   {
     term: 'Content Builder',
-    definition: 'Nouvelle approche code-first du pipeline de contenu, recommandée depuis MonoGame 3.8.6. Les assets sont déclarés dans Content/Builder/Builder.cs.',
+    definition:
+      'Nouvelle approche code-first du pipeline de contenu, recommandée depuis MonoGame 3.8.6. Les assets sont déclarés dans Content/Builder/Builder.cs.',
     slug: 'content-pipeline',
   },
   {
     term: 'Content Pipeline',
-    definition: 'Chaîne d’outils qui transforme les fichiers bruts (PNG, WAV, OGG, FX…) en fichiers compilés .xnb optimisés pour le jeu.',
+    definition:
+      'Chaîne d’outils qui transforme les fichiers bruts (PNG, WAV, OGG, FX…) en fichiers compilés .xnb optimisés pour le jeu.',
     slug: 'content-pipeline',
   },
   {
     term: 'ContentManager',
-    definition: 'Objet accessible via Content dans Game1, qui charge les assets compilés avec Content.Load<T>("chemin/sans/extension").',
+    definition:
+      'Objet accessible via Content dans Game1, qui charge les assets compilés avec Content.Load<T>("chemin/sans/extension").',
     slug: 'content-pipeline',
   },
   {
     term: 'DeltaTime',
-    definition: 'Temps écoulé depuis l’image précédente, lu dans gameTime.ElapsedGameTime. Il rend les déplacements indépendants de la fréquence d’images.',
+    definition:
+      'Temps écoulé depuis l’image précédente, lu dans gameTime.ElapsedGameTime. Il rend les déplacements indépendants de la fréquence d’images.',
     slug: 'game1',
   },
   {
     term: 'Draw',
-    definition: 'Méthode de Game appelée à chaque image pour effacer l’écran et dessiner la scène. Elle ne doit pas modifier la logique du jeu.',
+    definition:
+      'Méthode de Game appelée à chaque image pour effacer l’écran et dessiner la scène. Elle ne doit pas modifier la logique du jeu.',
     slug: 'game1',
   },
   {
     term: 'Game1',
-    definition: 'Classe principale du projet, qui hérite de Game. Elle contient Initialize, LoadContent, Update et Draw.',
+    definition:
+      'Classe principale du projet, qui hérite de Game. Elle contient Initialize, LoadContent, Update et Draw.',
     slug: 'game1',
   },
   {
     term: 'GameTime',
-    definition: 'Objet passé à Update et Draw qui contient le temps total écoulé et le temps écoulé depuis l’image précédente.',
+    definition:
+      'Objet passé à Update et Draw qui contient le temps total écoulé et le temps écoulé depuis l’image précédente.',
     slug: 'game1',
   },
   {
     term: 'GraphicsDevice',
-    definition: 'Représentation du GPU et de la cible de rendu. GraphicsDevice.Clear(Color.CornflowerBlue) efface l’écran.',
+    definition:
+      'Représentation du GPU et de la cible de rendu. GraphicsDevice.Clear(Color.CornflowerBlue) efface l’écran.',
     slug: 'game1',
   },
   {
     term: 'Gum',
-    definition: 'Bibliothèque d’interface pour MonoGame : panneaux, boutons, sliders, disposition et navigation clavier/manette.',
+    definition:
+      'Bibliothèque d’interface pour MonoGame : panneaux, boutons, sliders, disposition et navigation clavier/manette.',
     slug: 'interface',
   },
   {
     term: 'InputManager',
-    definition: 'Classe du cours qui centralise l’état du clavier, de la souris et de la manette (IsKeyDown, WasKeyJustPressed, LeftThumbStick…). GameController transforme ces entrées en actions de jeu.',
+    definition:
+      'Classe du cours qui centralise l’état du clavier, de la souris et de la manette (IsKeyDown, WasKeyJustPressed, LeftThumbStick…). GameController transforme ces entrées en actions de jeu.',
     slug: 'input-manager',
   },
   {
     term: 'MGCB',
-    definition: 'MonoGame Content Builder : l’outil et l’éditeur historique du pipeline de contenu, piloté par le fichier Content.mgcb.',
+    definition:
+      'MonoGame Content Builder : l’outil et l’éditeur historique du pipeline de contenu, piloté par le fichier Content.mgcb.',
     slug: 'content-pipeline',
   },
   {
     term: 'MonoGame',
-    definition: 'Framework open source en C# pour créer des jeux 2D et 3D sur Windows, macOS, Linux, mobile et consoles.',
+    definition:
+      'Framework open source en C# pour créer des jeux 2D et 3D sur Windows, macOS, Linux, mobile et consoles.',
     slug: 'monogame',
   },
   {
     term: 'NuGet',
-    definition: 'Gestionnaire de paquets .NET. Les bibliothèques comme MonoGame.Framework.DesktopGL ou Gum.MonoGame s’installent avec dotnet add package.',
+    definition:
+      'Gestionnaire de paquets .NET. Les bibliothèques comme MonoGame.Framework.DesktopGL ou Gum.MonoGame s’installent avec dotnet add package.',
     slug: 'installation',
   },
   {
     term: 'Pixel shader',
-    definition: 'Programme exécuté pour chaque fragment d’image, qui calcule la couleur finale. Écrit en HLSL dans un fichier .fx.',
+    definition:
+      'Programme exécuté pour chaque fragment d’image, qui calcule la couleur finale. Écrit en HLSL dans un fichier .fx.',
     slug: 'shaders',
   },
   {
     term: 'RenderTarget2D',
-    definition: 'Texture dans laquelle on peut dessiner hors écran, puis réutiliser comme image (décor fixe, effet, mini-carte).',
+    definition:
+      'Texture dans laquelle on peut dessiner hors écran, puis réutiliser comme image (décor fixe, effet, mini-carte).',
     slug: 'debogage',
   },
   {
     term: 'Scene',
-    definition: 'Écran ou état du jeu (titre, jeu, pause, game over) avec son propre chargement, sa mise à jour et son rendu.',
+    definition:
+      'Écran ou état du jeu (titre, jeu, pause, game over) avec son propre chargement, sa mise à jour et son rendu.',
     slug: 'scenes',
   },
   {
@@ -124,37 +144,44 @@ export const glossaryTerms: GlossaryTerm[] = [
   },
   {
     term: 'SpriteFont',
-    definition: 'Police compilée par le pipeline de contenu, utilisée avec SpriteBatch.DrawString pour afficher du texte.',
+    definition:
+      'Police compilée par le pipeline de contenu, utilisée avec SpriteBatch.DrawString pour afficher du texte.',
     slug: 'texte',
   },
   {
     term: 'StorageContainer',
-    definition: 'API de sauvegarde réintroduite dans MonoGame 3.8.6 (preview), disponible sur les backends natifs. Elle regroupe les fichiers et valide l’écriture avec Commit().',
+    definition:
+      'API de sauvegarde réintroduite dans MonoGame 3.8.6 (preview), disponible sur les backends natifs. Elle regroupe les fichiers et valide l’écriture avec Commit().',
     slug: 'sauvegarde',
   },
   {
     term: 'Texture2D',
-    definition: 'Image chargée en mémoire GPU, dessinée avec SpriteBatch.Draw. On la charge via Content.Load<Texture2D>.',
+    definition:
+      'Image chargée en mémoire GPU, dessinée avec SpriteBatch.Draw. On la charge via Content.Load<Texture2D>.',
     slug: 'textures',
   },
   {
     term: 'Tilemap',
-    definition: 'Carte composée de tuiles disposées sur une grille, souvent construite à partir d’un atlas et d’un éditeur comme Tiled.',
+    definition:
+      'Carte composée de tuiles disposées sur une grille, souvent construite à partir d’un atlas et d’un éditeur comme Tiled.',
     slug: 'tilemaps',
   },
   {
     term: 'Update',
-    definition: 'Méthode de Game appelée à chaque image pour lire les entrées, déplacer les objets et résoudre les collisions.',
+    definition:
+      'Méthode de Game appelée à chaque image pour lire les entrées, déplacer les objets et résoudre les collisions.',
     slug: 'game1',
   },
   {
     term: 'XNB',
-    definition: 'Format de fichier compilé produit par le pipeline de contenu. Le jeu charge ces fichiers, pas les images ou sons d’origine.',
+    definition:
+      'Format de fichier compilé produit par le pipeline de contenu. Le jeu charge ces fichiers, pas les images ou sons d’origine.',
     slug: 'content-pipeline',
   },
   {
     term: '.NET',
-    definition: 'Plateforme d’exécution et SDK utilisés par MonoGame. Le parcours recommande .NET 10 (LTS), supporté jusqu’en novembre 2028.',
+    definition:
+      'Plateforme d’exécution et SDK utilisés par MonoGame. Le parcours recommande .NET 10 (LTS), supporté jusqu’en novembre 2028.',
     slug: 'installation',
   },
 ];
@@ -215,7 +242,8 @@ export const faqItems: FaqItem[] = [
 export const commonErrors: CommonError[] = [
   {
     symptom: 'ContentLoadException ou FileNotFoundException au lancement',
-    cause: 'Le chemin passé à Content.Load est faux, contient l’extension, ou l’asset n’a pas été ajouté au projet de contenu.',
+    cause:
+      'Le chemin passé à Content.Load est faux, contient l’extension, ou l’asset n’a pas été ajouté au projet de contenu.',
     fix: 'Écris le chemin sans Content ni extension (ex. "images/slime"), ajoute le fichier dans Content.mgcb (ou Builder.cs), puis reconstruis.',
     slug: 'content-pipeline',
   },
@@ -239,7 +267,8 @@ export const commonErrors: CommonError[] = [
   },
   {
     symptom: 'Le jeu publié ne trouve pas son contenu',
-    cause: 'Le dossier Content compilé n’a pas été copié dans l’archive ou l’exécutable est lancé depuis un autre dossier.',
+    cause:
+      'Le dossier Content compilé n’a pas été copié dans l’archive ou l’exécutable est lancé depuis un autre dossier.',
     fix: 'Copie tout le dossier publish (exécutable, DLL, Content) et lance l’exécutable depuis son propre dossier.',
     slug: 'publication',
   },

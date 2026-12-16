@@ -15,7 +15,12 @@ export const examQuestions: QuizQuestion[] = [
   },
   {
     question: 'Quelle commande crée le projet DungeonSlime avec le modèle classique utilisé par ce parcours ?',
-    options: ['dotnet new mgdesktopgl -o DungeonSlime', 'dotnet new monogame -n DungeonSlime', 'dotnet run DungeonSlime', 'mgcb new DungeonSlime'],
+    options: [
+      'dotnet new mgdesktopgl -o DungeonSlime',
+      'dotnet new monogame -n DungeonSlime',
+      'dotnet run DungeonSlime',
+      'mgcb new DungeonSlime',
+    ],
     correct: 0,
     explanation:
       'mgdesktopgl est le nom court du modèle classique « MonoGame Cross-Platform OpenGL Desktop Application » (net9.0, MGCB). Le modèle recommandé pour un nouveau projet en 3.8.6.1 est dotnet new monogame -n DungeonSlime --Platforms gl (net10.0, Content Builder).',
@@ -197,7 +202,12 @@ export const examQuestions: QuizQuestion[] = [
   },
   {
     question: 'Quel SamplerState privilégier pour un pixel art net ?',
-    options: ['SamplerState.LinearClamp', 'SamplerState.PointClamp', 'SamplerState.AnisotropicClamp', 'SamplerState.LinearWrap'],
+    options: [
+      'SamplerState.LinearClamp',
+      'SamplerState.PointClamp',
+      'SamplerState.AnisotropicClamp',
+      'SamplerState.LinearWrap',
+    ],
     correct: 1,
     explanation:
       'PointClamp utilise le texel le plus proche sans interpolation, ce qui conserve des bords nets. Linear adoucirait le pixel art.',

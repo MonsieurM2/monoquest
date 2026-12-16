@@ -1,14 +1,15 @@
 import {
-  MODULES,
   lessonSlugs,
   lessons,
   lessonsByModule,
+  MODULES,
   totalExercises,
   totalMinutes,
   totalQuizQuestions,
 } from '../data';
 import { DOTNET_VERSION, MONOGAME_VERSION } from '../data/site';
 import { icon, slimeMark } from '../lib/dom';
+import { renderPicture } from '../lib/images';
 import { getProgress, isComplete, nextLesson } from '../lib/progress';
 
 function moduleCard(module: (typeof MODULES)[number]): string {
@@ -108,7 +109,7 @@ export function renderHome(): string {
               <span class="window-title">Dungeon Slime</span>
               <span class="window-tag">MonoGame</span>
             </div>
-            <img src="/images/dungeon-slime-title.png" alt="" />
+            ${renderPicture({ src: '/images/dungeon-slime-title.png', alt: '', loading: 'eager', fetchpriority: 'high' })}
             <div class="game-window-foot">
               <span><i class="foot-dot"></i> 60 FPS</span>
               <span>1280 × 720</span>
@@ -133,7 +134,7 @@ export function renderHome(): string {
         <div class="tech-items">
           <span class="tech-item"><span class="tech-c">C#</span> C#</span>
           <span class="tech-item"><span class="tech-net">.NET</span> .NET ${DOTNET_VERSION}</span>
-          <span class="tech-item"><img src="/images/monogame-logo.png" alt="" /> MonoGame ${MONOGAME_VERSION}</span>
+          <span class="tech-item">${renderPicture({ src: '/images/monogame-logo.png', alt: '' })} MonoGame ${MONOGAME_VERSION}</span>
           <span class="tech-item"><span class="tech-gum">G</span> Gum UI</span>
         </div>
       </div>
@@ -160,7 +161,7 @@ export function renderHome(): string {
         </div>
         <div class="split-visual">
           <div class="screenshot-frame">
-            <img src="/images/dungeon-slime-game.png" alt="Dungeon Slime en jeu : un slime bleu dans un donjon" loading="lazy" />
+            ${renderPicture({ src: '/images/dungeon-slime-game.png', alt: 'Dungeon Slime en jeu : un slime bleu dans un donjon' })}
             <div class="screenshot-badge">Gameplay · 2D</div>
           </div>
           <div class="code-float">

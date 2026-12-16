@@ -5,6 +5,11 @@ dist/
 # Outils locaux (GitHub CLI portable, etc.)
 .tools/
 
+# Rapports de tests et d’audits
+playwright-report/
+test-results/
+.lighthouseci/
+
 # Divers
 .DS_Store
 Thumbs.db

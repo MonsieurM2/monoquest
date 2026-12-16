@@ -18,6 +18,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Récupérer le dépôt
         uses: actions/checkout@v7
@@ -25,11 +26,17 @@ jobs:
       - name: Installer Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Installer les dépendances
         run: npm ci
+
+      - name: Linter et vérifier les types
+        run: npm run lint && npm run typecheck
+
+      - name: Vérifier les tests
+        run: npm test
 
       - name: Construire le site
         run: npm run build
@@ -45,6 +52,7 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

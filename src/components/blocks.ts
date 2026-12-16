@@ -5,6 +5,7 @@ import glsl from 'highlight.js/lib/languages/glsl';
 import xml from 'highlight.js/lib/languages/xml';
 import type { Block, Tone } from '../data/types';
 import { escapeHtml, icon, slugify } from '../lib/dom';
+import { renderPicture } from '../lib/images';
 
 hljs.registerLanguage('csharp', csharp);
 hljs.registerLanguage('bash', bash);
@@ -26,12 +27,7 @@ export function highlightCode(source: string, language = 'csharp'): string {
   return escapeHtml(source);
 }
 
-export function renderCode(options: {
-  code: string;
-  lang?: string;
-  title?: string;
-  compact?: boolean;
-}): string {
+export function renderCode(options: { code: string; lang?: string; title?: string; compact?: boolean }): string {
   const lang = options.lang ?? 'csharp';
   const label = languageLabels[lang] ?? lang;
   return `<div class="code-block${options.compact ? ' is-compact' : ''}">
@@ -42,7 +38,7 @@ export function renderCode(options: {
         ${icon('copy')}<span>Copier</span>
       </button>
     </div>
-    <pre><code class="hljs language-${lang}">${highlightCode(options.code, lang)}</code></pre>
+    <pre tabindex="0" aria-label="Code ${escapeHtml(label)}"><code class="hljs language-${lang}">${highlightCode(options.code, lang)}</code></pre>
   </div>`;
 }
 
@@ -142,7 +138,9 @@ export function renderBlocks(blocks: Block[]): { html: string; toc: TocEntry[] }
             .join('')}</ol>`;
 
         case 'table':
-          return `<div class="table-wrap"><table class="prose-table">
+          return `<div class="table-wrap" tabindex="0" role="region" aria-label="Tableau : ${escapeHtml(
+            block.head.join(' · '),
+          )} — utilise les flèches horizontales pour faire défiler"><table class="prose-table">
             <thead><tr>${block.head.map((cell) => `<th>${cell}</th>`).join('')}</tr></thead>
             <tbody>${block.rows
               .map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join('')}</tr>`)
@@ -151,7 +149,7 @@ export function renderBlocks(blocks: Block[]): { html: string; toc: TocEntry[] }
 
         case 'image':
           return `<figure class="prose-figure${block.wide ? ' is-wide' : ''}${block.light ? ' is-light' : ''}">
-            <img src="${block.src}" alt="${escapeHtml(block.alt)}" loading="lazy" />
+            ${renderPicture({ src: block.src, alt: block.alt })}
             ${block.caption ? `<figcaption>${block.caption}</figcaption>` : ''}
           </figure>`;
 
@@ -159,7 +157,7 @@ export function renderBlocks(blocks: Block[]): { html: string; toc: TocEntry[] }
           return `<div class="prose-gallery">${block.items
             .map(
               (item) => `<figure class="prose-figure">
-                <img src="${item.src}" alt="${escapeHtml(item.alt)}" loading="lazy" />
+                ${renderPicture({ src: item.src, alt: item.alt })}
                 ${item.caption ? `<figcaption>${item.caption}</figcaption>` : ''}
               </figure>`,
             )
@@ -177,7 +175,7 @@ export function renderBlocks(blocks: Block[]): { html: string; toc: TocEntry[] }
               <p class="order-title">${icon('list')} ${escapeHtml(block.title)}</p>
               ${block.intro ? `<p class="order-intro">${block.intro}</p>` : ''}
             </div>
-            <ol class="order-list">
+            <ol class="order-list" aria-label="${escapeHtml(block.title)}">
               ${order
                 .map(
                   (itemIndex, position) => `<li class="order-row" data-order-row="${itemIndex}">
@@ -198,6 +196,7 @@ export function renderBlocks(blocks: Block[]): { html: string; toc: TocEntry[] }
               <button class="btn btn-secondary btn-sm" type="button" data-order-check>Vérifier l’ordre</button>
               <button class="order-reset" type="button" data-order-reset>Mélanger à nouveau</button>
             </div>
+            <p class="sr-only" data-order-status role="status" aria-live="polite"></p>
             <p class="order-feedback" data-order-feedback role="status" hidden></p>
           </div>`;
         }

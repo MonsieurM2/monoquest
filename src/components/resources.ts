@@ -41,7 +41,8 @@ const official: Resource[] = [
   },
   {
     title: 'Content Builder',
-    description: 'La nouvelle approche code-first du pipeline de contenu, recommandée pour les nouveaux projets depuis MonoGame 3.8.6.',
+    description:
+      'La nouvelle approche code-first du pipeline de contenu, recommandée pour les nouveaux projets depuis MonoGame 3.8.6.',
     url: 'https://docs.monogame.net/articles/getting_started/content_pipeline/content_builder/index.html',
     tag: 'Pipeline',
   },
@@ -53,7 +54,8 @@ const official: Resource[] = [
   },
   {
     title: 'Sauvegarde des données',
-    description: 'Le guide officiel de StorageDevice et StorageContainer, l’API de sauvegarde réintroduite dans MonoGame 3.8.6.',
+    description:
+      'Le guide officiel de StorageDevice et StorageContainer, l’API de sauvegarde réintroduite dans MonoGame 3.8.6.',
     url: 'https://docs.monogame.net/articles/getting_started/saving_game_data.html',
     tag: 'Guide',
   },

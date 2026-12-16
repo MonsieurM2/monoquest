@@ -1,11 +1,13 @@
-import { MODULES, getModule, lessonNeighbours, lessonSlugs, lessonsByModule } from '../data';
-import type { Lesson } from '../data/types';
-import { formatMinutes, icon } from '../lib/dom';
+import { getModule, lessonNeighbours, lessonSlugs, lessonsByModule, MODULES } from '../data';
+import type { Lesson, LessonMeta } from '../data/types';
+import { elementFromHash, escapeHtml, formatMinutes, icon } from '../lib/dom';
+import { issueUrl } from '../lib/links';
 import { completedCount, getNote, isComplete, markComplete, saveNote, setLastLesson } from '../lib/progress';
+import { setupTocHighlight } from '../lib/toc';
 import { highlightCode, renderBlocks } from './blocks';
 import { renderQuiz, setupQuiz } from './quiz';
 
-function railLink(lesson: Lesson, currentSlug: string): string {
+function railLink(lesson: LessonMeta, currentSlug: string): string {
   const complete = isComplete(lesson.slug);
   const current = lesson.slug === currentSlug;
   return `<a class="rail-link${current ? ' is-current' : ''}${complete ? ' is-complete' : ''}" href="/cours/${
@@ -16,15 +18,17 @@ function railLink(lesson: Lesson, currentSlug: string): string {
   </a>`;
 }
 
-function renderRail(lesson: Lesson): string {
+function renderRail(lesson: { slug: string; title: string }): string {
   const total = lessonSlugs.length;
   const done = completedCount(lessonSlugs);
 
-  return `<aside class="course-rail" data-course-rail aria-label="Sommaire du cours">
+  return `<aside class="course-rail" id="course-rail" data-course-rail aria-labelledby="rail-heading">
     <div class="rail-top">
       <button class="rail-close" type="button" data-rail-close aria-label="Fermer le sommaire du cours">${icon('close')}</button>
       <p class="rail-kicker">Parcours</p>
+      <h2 class="rail-heading" id="rail-heading">Sommaire du cours</h2>
       <a class="rail-title" href="/parcours" data-link>Dungeon Slime</a>
+      <p class="rail-current">Chapitre en cours : <strong>${escapeHtml(lesson.title)}</strong></p>
       <div class="rail-progress" aria-hidden="true"><span style="width:${(done / total) * 100}%"></span></div>
       <p class="rail-count"><span data-rail-count>${done}</span> / ${total} chapitres</p>
     </div>
@@ -96,10 +100,11 @@ function renderExercises(lesson: Lesson): string {
 }
 
 function renderSources(lesson: Lesson): string {
-  const issueUrl = `https://github.com/MonsieurM2/monoquest/issues/new?title=${encodeURIComponent(
+  const reportUrl = issueUrl(
     `Erreur dans le chapitre ${lesson.chapter} : ${lesson.title}`,
-  )}&body=${encodeURIComponent(`Chapitre : /cours/${lesson.slug}\n\nDécris l’erreur ou la suggestion :\n`)}`;
-  const report = `<a href="${issueUrl}" target="_blank" rel="noreferrer">Signaler une erreur dans ce chapitre ${icon('external')}</a>`;
+    `Chapitre : /cours/${lesson.slug}\n\nDécris l’erreur ou la suggestion :\n`,
+  );
+  const report = `<a href="${reportUrl}" target="_blank" rel="noreferrer">Signaler une erreur dans ce chapitre ${icon('external')}</a>`;
   if (!lesson.sources?.length) {
     return `<div class="lesson-sources">
       <p class="sources-note">${report}</p>
@@ -126,7 +131,8 @@ function renderNotes(): string {
       </div>
       <span class="notes-status" data-notes-status aria-live="polite"></span>
     </div>
-    <textarea class="notes-input" data-notes-input rows="4" placeholder="Questions, idées, erreurs rencontrées… Enregistré dans ce navigateur." aria-labelledby="notes-title"></textarea>
+    <p class="sr-only" id="notes-help">Tes notes sont enregistrées automatiquement dans ce navigateur pendant que tu écris.</p>
+    <textarea class="notes-input" data-notes-input rows="4" placeholder="Questions, idées, erreurs rencontrées… Enregistré dans ce navigateur." aria-labelledby="notes-title" aria-describedby="notes-help"></textarea>
   </section>`;
 }
 
@@ -168,7 +174,7 @@ export function renderLesson(lesson: Lesson): string {
 
   return `<div class="reading-progress" data-reading-progress aria-hidden="true"><span></span></div>
   <div class="lesson-layout">
-    <button class="rail-mobile-toggle" type="button" data-rail-toggle aria-expanded="false">
+    <button class="rail-mobile-toggle" type="button" data-rail-toggle aria-expanded="false" aria-controls="course-rail">
       ${icon('list')} Sommaire du cours
     </button>
     <div class="rail-overlay" data-rail-overlay hidden></div>
@@ -208,11 +214,7 @@ export function renderLesson(lesson: Lesson): string {
         ${html}
       </article>
 
-      ${
-        lesson.quiz.length
-          ? `<div id="quiz">${renderQuiz(lesson.quiz, `lesson-${lesson.slug}`)}</div>`
-          : ''
-      }
+      ${lesson.quiz.length ? `<div id="quiz">${renderQuiz(lesson.quiz, `lesson-${lesson.slug}`)}</div>` : ''}
 
       ${renderExercises(lesson)}
       ${renderSources(lesson)}
@@ -244,7 +246,7 @@ export function renderLesson(lesson: Lesson): string {
               ${tocEntries
                 .map(
                   (entry, i) =>
-                    `<a class="toc-link${i === 0 ? ' is-active' : ''}" href="#${entry.id}" data-toc-link="${entry.id}">${entry.text}</a>`,
+                    `<a class="toc-link${i === 0 ? ' is-active' : ''}" href="#${entry.id}" data-toc-link="${entry.id}"${i === 0 ? ' aria-current="location"' : ''}>${entry.text}</a>`,
                 )
                 .join('')}
             </nav>`
@@ -359,37 +361,19 @@ export function setupLesson(lesson: Lesson): () => void {
   );
 
   // Active table of contents entry.
-  const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
-  const sections = tocLinks
-    .map((link) => document.getElementById(link.dataset.tocLink ?? ''))
-    .filter((section): section is HTMLElement => section !== null);
-
-  if ('IntersectionObserver' in window && sections.length > 0) {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-        if (!visible) return;
-        tocLinks.forEach((link) => {
-          link.classList.toggle('is-active', link.dataset.tocLink === visible.target.id);
-        });
-      },
-      { rootMargin: '-96px 0px -68% 0px', threshold: 0 },
-    );
-    sections.forEach((section) => observer.observe(section));
-    controller.signal.addEventListener('abort', () => observer.disconnect());
-  }
+  setupTocHighlight(signal);
 
   // Mobile course rail.
   const railToggle = document.querySelector<HTMLButtonElement>('[data-rail-toggle]');
   const rail = document.querySelector<HTMLElement>('[data-course-rail]');
   const overlay = document.querySelector<HTMLElement>('[data-rail-overlay]');
 
-  const closeRail = (): void => {
+  const closeRail = (restoreFocus = false): void => {
+    const wasOpen = rail?.classList.contains('is-open') ?? false;
     rail?.classList.remove('is-open');
-    overlay?.classList.add('hidden');
+    overlay?.setAttribute('hidden', '');
     railToggle?.setAttribute('aria-expanded', 'false');
+    if (restoreFocus && wasOpen) railToggle?.focus();
   };
 
   railToggle?.addEventListener(
@@ -397,20 +381,24 @@ export function setupLesson(lesson: Lesson): () => void {
     () => {
       const open = !rail?.classList.contains('is-open');
       rail?.classList.toggle('is-open', open);
-      overlay?.classList.toggle('hidden', !open);
+      if (open) overlay?.removeAttribute('hidden');
+      else overlay?.setAttribute('hidden', '');
       railToggle.setAttribute('aria-expanded', String(open));
+      if (open) rail?.querySelector<HTMLElement>('[data-rail-close]')?.focus();
     },
     { signal },
   );
 
-  overlay?.addEventListener('click', closeRail, { signal });
-  rail?.querySelector('[data-rail-close]')?.addEventListener('click', closeRail, { signal });
-  rail?.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeRail, { signal }));
+  overlay?.addEventListener('click', () => closeRail(true), { signal });
+  rail?.querySelector('[data-rail-close]')?.addEventListener('click', () => closeRail(true), { signal });
+  rail?.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', () => closeRail(), { signal });
+  });
 
   document.addEventListener(
     'keydown',
     (event) => {
-      if (event.key === 'Escape') closeRail();
+      if (event.key === 'Escape' && rail?.classList.contains('is-open')) closeRail(true);
     },
     { signal },
   );
@@ -425,7 +413,7 @@ export function setupLesson(lesson: Lesson): () => void {
 
   const hash = window.location.hash;
   if (hash) {
-    window.setTimeout(() => document.querySelector(hash)?.scrollIntoView({ block: 'start' }), 60);
+    window.setTimeout(() => elementFromHash(hash)?.scrollIntoView({ block: 'start' }), 60);
   }
 
   return () => controller.abort();

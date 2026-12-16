@@ -1,0 +1,108 @@
+{
+  "/images/architecture-finale.svg": {
+    "width": 1200,
+    "height": 700
+  },
+  "/images/atlas.png": {
+    "width": 64,
+    "height": 64,
+    "avif": "/images/atlas.avif",
+    "webp": "/images/atlas.webp"
+  },
+  "/images/background-pattern.png": {
+    "width": 164,
+    "height": 164,
+    "avif": "/images/background-pattern.avif",
+    "webp": "/images/background-pattern.webp"
+  },
+  "/images/bat-animation-example.gif": {
+    "width": 360,
+    "height": 360
+  },
+  "/images/celeste.png": {
+    "width": 1280,
+    "height": 720,
+    "avif": "/images/celeste.avif",
+    "webp": "/images/celeste.webp"
+  },
+  "/images/content-pipeline-workflow-full.svg": {
+    "width": 1105,
+    "height": 2169
+  },
+  "/images/dungeon-slime-game.png": {
+    "width": 1284,
+    "height": 767,
+    "avif": "/images/dungeon-slime-game.avif",
+    "webp": "/images/dungeon-slime-game.webp"
+  },
+  "/images/dungeon-slime-title.png": {
+    "width": 1284,
+    "height": 767,
+    "avif": "/images/dungeon-slime-title.avif",
+    "webp": "/images/dungeon-slime-title.webp"
+  },
+  "/images/gum-atlas.png": {
+    "width": 512,
+    "height": 512,
+    "avif": "/images/gum-atlas.avif",
+    "webp": "/images/gum-atlas.webp"
+  },
+  "/images/logo-rotated-centered.png": {
+    "width": 1282,
+    "height": 752,
+    "avif": "/images/logo-rotated-centered.avif",
+    "webp": "/images/logo-rotated-centered.webp"
+  },
+  "/images/logo-texture-regions.png": {
+    "width": 790,
+    "height": 210,
+    "avif": "/images/logo-texture-regions.avif",
+    "webp": "/images/logo-texture-regions.webp"
+  },
+  "/images/monogame-lifecycle.svg": {
+    "width": 789,
+    "height": 533
+  },
+  "/images/monogame-logo.png": {
+    "width": 608,
+    "height": 128,
+    "avif": "/images/monogame-logo.avif",
+    "webp": "/images/monogame-logo.webp"
+  },
+  "/images/pong-atlas.png": {
+    "width": 576,
+    "height": 288,
+    "avif": "/images/pong-atlas.avif",
+    "webp": "/images/pong-atlas.webp"
+  },
+  "/images/shader-pipeline.png": {
+    "width": 868,
+    "height": 372,
+    "avif": "/images/shader-pipeline.avif",
+    "webp": "/images/shader-pipeline.webp"
+  },
+  "/images/slime-and-bat-rendered.png": {
+    "width": 1284,
+    "height": 767,
+    "avif": "/images/slime-and-bat-rendered.avif",
+    "webp": "/images/slime-and-bat-rendered.webp"
+  },
+  "/images/stardew-valley.png": {
+    "width": 1280,
+    "height": 720,
+    "avif": "/images/stardew-valley.avif",
+    "webp": "/images/stardew-valley.webp"
+  },
+  "/images/tileset-to-tilemap-example.png": {
+    "width": 800,
+    "height": 480,
+    "avif": "/images/tileset-to-tilemap-example.avif",
+    "webp": "/images/tileset-to-tilemap-example.webp"
+  },
+  "/images/title-unstyled.png": {
+    "width": 1282,
+    "height": 752,
+    "avif": "/images/title-unstyled.avif",
+    "webp": "/images/title-unstyled.webp"
+  }
+}

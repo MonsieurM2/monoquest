@@ -140,8 +140,7 @@ export function renderRevision(): string {
           <p class="section-head-note">Un point d’entrée, un noyau, des scènes et des services spécialisés. C’est la structure que tu construis au fil du parcours.</p>
         </div>
         <figure class="architecture-figure">
-          <img src="/images/architecture-finale.svg" alt="Schéma de l’architecture de Dungeon Slime : Game1, Core, scènes, entités, services, pipeline de contenu et sauvegarde" loading="lazy" />
-          <figcaption>
+          <img src="/images/architecture-finale.svg" width="1200" height="700" alt="Schéma de l’architecture de Dungeon Slime : Game1, Core, scènes, entités, services, pipeline de contenu et sauvegarde" loading="lazy" decoding="async" />          <figcaption>
             Le code partagé vit dans <code>MonoGameLibrary</code> et <code>DungeonSlime</code>. Les scènes orchestrent les entités et les services ;
             le contenu compilé est chargé par <code>Content.Load</code>. Voir les chapitres
             <a href="/cours/game1" data-link>03</a>, <a href="/cours/scenes" data-link>15</a> et <a href="/cours/interface" data-link>17</a>.
@@ -175,4 +174,3 @@ export function renderRevision(): string {
     </div>
   </div>`;
 }
-

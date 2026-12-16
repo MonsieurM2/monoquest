@@ -1,0 +1,64 @@
+name: Vérification
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v7
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Linter et format (Biome)
+        run: npm run lint
+
+      - name: Vérifier les types
+        run: npm run typecheck
+
+      - name: Tests unitaires (Vitest)
+        run: npm test
+
+      - name: Construire le site pré-rendu
+        run: npm run build
+
+      - name: Vérifier les liens externes
+        run: npm run check:links
+
+      - name: Installer Chromium pour Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Tests de bout en bout et accessibilité (axe)
+        run: npm run test:e2e
+
+      - name: Reconstruire pour Lighthouse (base racine)
+        run: npm run build
+        env:
+          SITE_BASE: '/'
+
+      - name: Budget Lighthouse CI
+        run: npm run lighthouse
+
+      - name: Téléverser les rapports en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: rapports-e2e
+          path: |
+            playwright-report/
+            .lighthouseci/
+          if-no-files-found: ignore

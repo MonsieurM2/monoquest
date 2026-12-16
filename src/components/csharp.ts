@@ -1,5 +1,6 @@
 import { csharpBlocks, csharpQuiz } from '../data/csharp';
 import { icon } from '../lib/dom';
+import { setupTocHighlight } from '../lib/toc';
 import { renderBlocks } from './blocks';
 import { renderQuiz, setupQuiz } from './quiz';
 
@@ -49,10 +50,10 @@ export function renderCsharp(): string {
           ${toc
             .map(
               (entry, index) =>
-                `<a class="toc-link${index === 0 ? ' is-active' : ''}" href="#${entry.id}" data-csharp-toc="${entry.id}">${entry.text}</a>`,
+                `<a class="toc-link${index === 0 ? ' is-active' : ''}" href="#${entry.id}" data-toc-link="${entry.id}">${entry.text}</a>`,
             )
             .join('')}
-          <a class="toc-link" href="#quiz" data-csharp-toc="quiz">Quiz express</a>
+          <a class="toc-link" href="#quiz" data-toc-link="quiz">Quiz express</a>
         </nav>
         <div class="aside-card">
           <span class="aside-card-icon">${icon('info')}</span>
@@ -67,26 +68,6 @@ export function renderCsharp(): string {
 export function setupCsharp(): () => void {
   setupQuiz(document, csharpQuiz, 'guide-csharp');
   const controller = new AbortController();
-
-  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-csharp-toc]'));
-  const sections = links
-    .map((link) => document.getElementById(link.dataset.csharpToc ?? ''))
-    .filter((section): section is HTMLElement => section !== null);
-
-  if ('IntersectionObserver' in window && sections.length) {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-        if (!visible) return;
-        links.forEach((link) => link.classList.toggle('is-active', link.dataset.csharpToc === visible.target.id));
-      },
-      { rootMargin: '-96px 0px -68% 0px', threshold: 0 },
-    );
-    sections.forEach((section) => observer.observe(section));
-    controller.signal.addEventListener('abort', () => observer.disconnect());
-  }
-
+  setupTocHighlight(controller.signal);
   return () => controller.abort();
 }

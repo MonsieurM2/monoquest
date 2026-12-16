@@ -1,19 +1,21 @@
+import { elementFromHash } from './lib/dom';
+
 // GitHub Pages sert le site sous /<nom-du-depot>/ : toutes les URLs internes
 // doivent donc être préfixées par la base fournie par Vite.
 const RAW_BASE = import.meta.env.BASE_URL || '/';
 export const BASE = RAW_BASE === '/' ? '' : RAW_BASE.replace(/\/$/, '');
 
-export function stripBase(pathname: string): string {
-  if (!BASE) return pathname;
-  if (pathname === BASE) return '/';
-  if (pathname.startsWith(`${BASE}/`)) return pathname.slice(BASE.length);
+export function stripBase(pathname: string, base = BASE): string {
+  if (!base) return pathname;
+  if (pathname === base) return '/';
+  if (pathname.startsWith(`${base}/`)) return pathname.slice(base.length);
   return pathname;
 }
 
-export function withBase(path: string): string {
-  if (!BASE || !path.startsWith('/') || path.startsWith('//')) return path;
-  if (path === BASE || path.startsWith(`${BASE}/`)) return path;
-  return `${BASE}${path}`;
+export function withBase(path: string, base = BASE): string {
+  if (!base || !path.startsWith('/') || path.startsWith('//')) return path;
+  if (path === base || path.startsWith(`${base}/`)) return path;
+  return `${base}${path}`;
 }
 
 export type Route =
@@ -27,8 +29,8 @@ export type Route =
   | { name: 'glossary' }
   | { name: 'notfound'; path: string };
 
-export function parseRoute(pathname = window.location.pathname): Route {
-  const path = stripBase(pathname).replace(/\/+$/, '') || '/';
+export function parseRoute(pathname = window.location.pathname, base = BASE): Route {
+  const path = stripBase(pathname, base).replace(/\/+$/, '') || '/';
 
   if (path === '/') return { name: 'home' };
   if (path === '/parcours') return { name: 'course' };
@@ -70,7 +72,7 @@ export function initLinks(): void {
 
     const url = new URL(href, window.location.origin);
     if (url.pathname === window.location.pathname && url.hash) {
-      document.querySelector(url.hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      elementFromHash(url.hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
     }
 
@@ -84,18 +86,24 @@ export function currentPath(): string {
 
 // Réécrit les liens et images écrits en absolu (/parcours, /images/...) pour
 // qu'ils pointent vers la bonne base. Sans effet en développement (base « / »).
-export function fixInternalUrls(root: ParentNode): void {
-  if (!BASE) return;
+export function fixInternalUrls(root: ParentNode, base = BASE): void {
+  if (!base) return;
 
   root.querySelectorAll<HTMLAnchorElement>('a[href^="/"]').forEach((anchor) => {
     const href = anchor.getAttribute('href');
     if (!href || href.startsWith('//')) return;
-    anchor.setAttribute('href', withBase(href));
+    anchor.setAttribute('href', withBase(href, base));
   });
 
   root.querySelectorAll<HTMLImageElement>('img[src^="/"]').forEach((image) => {
     const src = image.getAttribute('src');
     if (!src || src.startsWith('//')) return;
-    image.setAttribute('src', withBase(src));
+    image.setAttribute('src', withBase(src, base));
+  });
+
+  root.querySelectorAll<HTMLSourceElement>('source[srcset^="/"]').forEach((source) => {
+    const srcset = source.getAttribute('srcset');
+    if (!srcset || srcset.startsWith('//')) return;
+    source.setAttribute('srcset', withBase(srcset, base));
   });
 }

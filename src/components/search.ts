@@ -1,56 +1,10 @@
-import { MODULES, lessons } from '../data';
+import { loadAllLessons, MODULES } from '../data';
 import { csharpBlocks } from '../data/csharp';
 import { commonErrors, faqItems, glossaryTerms } from '../data/glossary';
 import { expressSteps, moduleSheets } from '../data/revision';
-import type { Block } from '../data/types';
 import { escapeHtml } from '../lib/dom';
+import { blockText, type SearchEntry, searchEntries } from '../lib/search';
 import { fixInternalUrls, navigate } from '../router';
-
-interface SearchEntry {
-  title: string;
-  description: string;
-  url: string;
-  kind: string;
-  meta: string;
-  body?: string;
-}
-
-function plain(html: string): string {
-  return html.replace(/<[^>]*>/g, ' ');
-}
-
-function blockText(blocks: Block[]): string {
-  return blocks
-    .map((block) => {
-      switch (block.t) {
-        case 'p':
-        case 'quote':
-          return plain(block.html);
-        case 'h2':
-        case 'h3':
-          return block.text;
-        case 'code':
-          return block.code;
-        case 'callout':
-          return `${block.title ?? ''} ${plain(block.html)}`;
-        case 'list':
-          return block.items.map(plain).join(' ');
-        case 'steps':
-          return block.items.map((item) => `${item.title} ${plain(item.html)}`).join(' ');
-        case 'table':
-          return [...block.head, ...block.rows.flat()].map(plain).join(' ');
-        case 'image':
-          return `${block.alt} ${block.caption ?? ''}`;
-        case 'gallery':
-          return block.items.map((item) => `${item.alt} ${item.caption ?? ''}`).join(' ');
-        case 'order':
-          return `${block.title} ${block.intro ?? ''} ${block.items.map(plain).join(' ')}`;
-        default:
-          return '';
-      }
-    })
-    .join(' ');
-}
 
 const pages: SearchEntry[] = [
   {
@@ -90,7 +44,13 @@ const pages: SearchEntry[] = [
     meta: 'Révision',
     body: [
       ...expressSteps.flatMap((step) => [step.title, step.text, step.label]),
-      ...moduleSheets.flatMap((sheet) => [sheet.title, sheet.summary, ...sheet.keyPoints, ...sheet.pitfalls, ...sheet.checklist]),
+      ...moduleSheets.flatMap((sheet) => [
+        sheet.title,
+        sheet.summary,
+        ...sheet.keyPoints,
+        ...sheet.pitfalls,
+        ...sheet.checklist,
+      ]),
     ].join(' '),
   },
   {
@@ -107,63 +67,38 @@ const pages: SearchEntry[] = [
   },
 ];
 
-const entries: SearchEntry[] = [
-  ...lessons.map((lesson) => ({
-    title: `${String(lesson.chapter).padStart(2, '0')} · ${lesson.title}`,
-    description: lesson.description,
-    url: `/cours/${lesson.slug}`,
-    kind: 'Chapitre',
-    meta: MODULES.find((module) => module.id === lesson.module)?.title ?? '',
-    body: [
-      blockText(lesson.blocks),
-      ...lesson.quiz.flatMap((question) => [question.question, question.explanation, ...question.options]),
-      ...lesson.exercises.flatMap((exercise) => [exercise.title, exercise.prompt, exercise.hint ?? '']),
-    ].join(' '),
-  })),
-  ...pages,
-];
-
-function normalize(value: string): string {
-  return value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase();
+async function buildEntries(): Promise<SearchEntry[]> {
+  const lessons = await loadAllLessons();
+  return [
+    ...lessons.map((lesson) => ({
+      title: `${String(lesson.chapter).padStart(2, '0')} · ${lesson.title}`,
+      description: lesson.description,
+      url: `/cours/${lesson.slug}`,
+      kind: 'Chapitre',
+      meta: MODULES.find((module) => module.id === lesson.module)?.title ?? '',
+      body: [
+        blockText(lesson.blocks),
+        ...lesson.quiz.flatMap((question) => [question.question, question.explanation, ...question.options]),
+        ...lesson.exercises.flatMap((exercise) => [exercise.title, exercise.prompt, exercise.hint ?? '']),
+      ].join(' '),
+    })),
+    ...pages,
+  ];
 }
 
-function search(query: string): SearchEntry[] {
-  const terms = normalize(query).split(/\s+/).filter(Boolean);
-  if (terms.length === 0) return entries.slice(0, 5);
-
-  return entries
-    .map((entry) => {
-      const haystack = normalize(
-        `${entry.title} ${entry.description} ${entry.meta} ${entry.kind} ${entry.body ?? ''}`,
-      );
-      const title = normalize(entry.title);
-      let score = 0;
-      for (const term of terms) {
-        if (!haystack.includes(term)) return { entry, score: -1 };
-        if (title.startsWith(term)) score += 4;
-        else if (title.includes(term)) score += 2;
-        else score += 1;
-      }
-      return { entry, score };
-    })
-    .filter((item) => item.score >= 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 8)
-    .map((item) => item.entry);
-}
-
-export function renderSearch(): string {
-  return `<dialog class="search-dialog" id="search-dialog" aria-label="Rechercher">
+function renderSearchDialog(): string {
+  return `<dialog class="search-dialog" id="search-dialog" aria-label="Rechercher dans le cours">
     <div class="search-panel">
       <div class="search-field">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-        <input type="search" id="search-input" placeholder="Rechercher un chapitre, un concept…" autocomplete="off" spellcheck="false" aria-label="Rechercher dans le cours" />
-        <button class="search-close" type="button" data-search-close aria-label="Fermer la recherche">Esc</button>
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input type="search" id="search-input" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-haspopup="listbox" placeholder="Rechercher un chapitre, un concept…" autocomplete="off" spellcheck="false" aria-label="Rechercher dans le cours" aria-controls="search-results" aria-describedby="search-status" />
+        <button class="search-close" type="button" data-search-close>Esc<span class="sr-only"> Fermer la recherche</span></button>
       </div>
-      <div class="search-results" data-search-results></div>
+      <p class="sr-only" id="search-status" data-search-count role="status" aria-live="polite"></p>
+      <div class="search-results" data-search-results>
+        <p class="search-empty" data-search-empty></p>
+        <div class="search-results-list" id="search-results" role="listbox" aria-label="Résultats de recherche"></div>
+      </div>
       <div class="search-footer">
         <span><kbd>↑</kbd><kbd>↓</kbd> naviguer</span>
         <span><kbd>Entrée</kbd> ouvrir</span>
@@ -173,96 +108,197 @@ export function renderSearch(): string {
   </dialog>`;
 }
 
-export function setupSearch(): void {
-  const dialog = document.querySelector<HTMLDialogElement>('#search-dialog');
-  const input = document.querySelector<HTMLInputElement>('#search-input');
-  const results = document.querySelector<HTMLElement>('[data-search-results]');
-  if (!dialog || !input || !results) return;
+let dialog: HTMLDialogElement | null = null;
+let input: HTMLInputElement | null = null;
+let results: HTMLElement | null = null;
+let emptyMessage: HTMLElement | null = null;
+let list: HTMLElement | null = null;
+let status: HTMLElement | null = null;
+let entries: SearchEntry[] | null = null;
+let entriesPromise: Promise<SearchEntry[]> | null = null;
+let current: SearchEntry[] = [];
+let activeIndex = 0;
+let lastFocus: HTMLElement | null = null;
+let skipRestoreFocus = false;
 
-  let activeIndex = 0;
-  let current = search('');
+function updateStatus(message: string): void {
+  if (status) status.textContent = message;
+}
 
-  const render = (): void => {
-    if (current.length === 0) {
-      results.innerHTML = `<p class="search-empty">Aucun résultat. Essaie « sprite », « collision » ou « audio ».</p>`;
-      return;
-    }
+function updateActiveDescendant(): void {
+  if (!input) return;
+  if (current.length > 0 && current[activeIndex]) {
+    input.setAttribute('aria-activedescendant', `search-result-${activeIndex}`);
+  } else {
+    input.removeAttribute('aria-activedescendant');
+  }
+}
 
-    results.innerHTML = current
-      .map(
-        (entry, index) => `<a class="search-result${index === activeIndex ? ' is-active' : ''}" href="${entry.url}" data-link data-search-result="${index}">
-          <span class="search-result-kind">${escapeHtml(entry.kind)}</span>
-          <span class="search-result-copy">
-            <strong>${escapeHtml(entry.title)}</strong>
-            <small>${escapeHtml(entry.description)}</small>
-          </span>
-          <span class="search-result-meta">${escapeHtml(entry.meta)}</span>
-        </a>`,
-      )
-      .join('');
-    fixInternalUrls(results);
-  };
+function showEmpty(message: string): void {
+  if (emptyMessage) {
+    emptyMessage.textContent = message;
+    emptyMessage.hidden = false;
+  }
+  if (list) list.innerHTML = '';
+  current = [];
+  updateActiveDescendant();
+}
 
-  const open = (): void => {
-    if (!dialog.open) dialog.showModal();
-    input.value = '';
-    activeIndex = 0;
-    current = search('');
-    render();
-    window.setTimeout(() => input.focus(), 20);
-  };
+function renderResults(): void {
+  if (!results || !list || !emptyMessage) return;
 
-  const close = (): void => {
-    if (dialog.open) dialog.close();
-  };
+  if (!entries) {
+    showEmpty('Chargement de l’index…');
+    updateStatus('Chargement de l’index de recherche.');
+    return;
+  }
 
-  document.querySelectorAll<HTMLElement>('[data-search-open]').forEach((button) => {
-    button.addEventListener('click', open);
-  });
+  if (current.length === 0) {
+    showEmpty('Aucun résultat. Essaie « sprite », « collision » ou « audio ».');
+    updateStatus('Aucun résultat.');
+    return;
+  }
+
+  emptyMessage.hidden = true;
+  emptyMessage.textContent = '';
+  const active = current[activeIndex];
+  updateStatus(
+    `${current.length} résultat${current.length > 1 ? 's' : ''} disponible${current.length > 1 ? 's' : ''}.${
+      active ? ` Sélection : ${active.title}, ${activeIndex + 1} sur ${current.length}.` : ''
+    }`,
+  );
+  list.innerHTML = current
+    .map(
+      (
+        entry,
+        index,
+      ) => `<a class="search-result${index === activeIndex ? ' is-active' : ''}" id="search-result-${index}" role="option" aria-selected="${index === activeIndex}" tabindex="-1" href="${entry.url}" data-link data-search-result="${index}">
+        <span class="search-result-kind">${escapeHtml(entry.kind)}</span>
+        <span class="search-result-copy">
+          <strong>${escapeHtml(entry.title)}</strong>
+          <small>${escapeHtml(entry.description)}</small>
+        </span>
+        <span class="search-result-meta">${escapeHtml(entry.meta)}</span>
+      </a>`,
+    )
+    .join('');
+  updateActiveDescendant();
+  fixInternalUrls(results);
+}
+
+function closeDialog(skipRestore = false): void {
+  if (!dialog?.open) return;
+  skipRestoreFocus = skipRestore;
+  dialog.close();
+}
+
+function ensureDialog(): void {
+  if (dialog) return;
+
+  document.body.insertAdjacentHTML('beforeend', renderSearchDialog());
+  dialog = document.querySelector<HTMLDialogElement>('#search-dialog');
+  input = document.querySelector<HTMLInputElement>('#search-input');
+  results = document.querySelector<HTMLElement>('[data-search-results]');
+  emptyMessage = document.querySelector<HTMLElement>('[data-search-empty]');
+  list = document.querySelector<HTMLElement>('#search-results');
+  status = document.querySelector<HTMLElement>('[data-search-count]');
+  if (!dialog || !input || !results || !emptyMessage || !list) return;
 
   dialog.addEventListener('click', (event) => {
-    if (event.target === dialog || (event.target as Element).closest('[data-search-close]')) {
-      close();
+    const target = event.target as Element;
+    if (target === dialog || target.closest('[data-search-close]')) {
+      closeDialog();
       return;
     }
-    if ((event.target as Element).closest('[data-search-result]')) {
-      close();
+    if (target.closest('[data-search-result]')) closeDialog(true);
+  });
+
+  dialog.addEventListener('close', () => {
+    const target = lastFocus;
+    lastFocus = null;
+    if (skipRestoreFocus) {
+      skipRestoreFocus = false;
+      return;
     }
+    if (target && document.contains(target)) window.setTimeout(() => target.focus(), 0);
   });
 
   input.addEventListener('input', () => {
-    current = search(input.value);
     activeIndex = 0;
-    render();
+    if (!entries) {
+      renderResults();
+      return;
+    }
+    current = searchEntries(input?.value ?? '', entries);
+    renderResults();
   });
 
   input.addEventListener('keydown', (event) => {
     if (event.key === 'ArrowDown') {
+      if (current.length === 0) return;
       event.preventDefault();
       activeIndex = Math.min(activeIndex + 1, current.length - 1);
-      render();
+      renderResults();
+      results?.querySelector('.is-active')?.scrollIntoView({ block: 'nearest' });
     } else if (event.key === 'ArrowUp') {
+      if (current.length === 0) return;
       event.preventDefault();
       activeIndex = Math.max(activeIndex - 1, 0);
-      render();
+      renderResults();
+      results?.querySelector('.is-active')?.scrollIntoView({ block: 'nearest' });
     } else if (event.key === 'Enter') {
       event.preventDefault();
       const entry = current[activeIndex];
       if (entry) {
-        close();
+        closeDialog(true);
         navigate(entry.url);
       }
     }
   });
 
-  document.addEventListener('keydown', (event) => {
-    const isMac = navigator.platform.toLowerCase().includes('mac');
-    if ((isMac ? event.metaKey : event.ctrlKey) && event.key.toLowerCase() === 'k') {
-      event.preventDefault();
-      if (dialog.open) close();
-      else open();
-    }
-  });
+  window.addEventListener('route:change', () => closeDialog(true));
+}
 
-  window.addEventListener('route:change', close);
+export async function openSearch(): Promise<void> {
+  ensureDialog();
+  if (!dialog || !input) return;
+
+  lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  if (!dialog.open) dialog.showModal();
+  input.value = '';
+  activeIndex = 0;
+  if (entries) {
+    current = searchEntries('', entries);
+    renderResults();
+  } else {
+    current = [];
+    renderResults();
+  }
+  window.setTimeout(() => input?.focus(), 20);
+
+  if (!entries && !entriesPromise) {
+    entriesPromise = buildEntries()
+      .then((loaded) => {
+        entries = loaded;
+        return loaded;
+      })
+      .catch(() => {
+        entriesPromise = null;
+        throw new Error('search-index-failed');
+      });
+  }
+
+  if (!entries && entriesPromise) {
+    try {
+      const loaded = await entriesPromise;
+      if (entries !== loaded) return;
+      if (!dialog.open) return;
+      current = searchEntries(input.value, loaded);
+      activeIndex = 0;
+      renderResults();
+    } catch {
+      showEmpty('Impossible de charger la recherche. Recharge la page et réessaie.');
+      updateStatus('La recherche n’a pas pu être chargée.');
+    }
+  }
 }

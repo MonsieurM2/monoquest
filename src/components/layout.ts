@@ -2,7 +2,7 @@ import { lessons } from '../data';
 import { MONOGAME_VERSION, VERIFIED_DATE } from '../data/site';
 import { icon, slimeMark } from '../lib/dom';
 import { completedCount, getProgress, nextLesson } from '../lib/progress';
-import type { Route } from '../router';
+import { type Route, withBase } from '../router';
 
 const navItems = [
   { href: '/parcours', label: 'Le parcours', match: 'course' },
@@ -13,7 +13,7 @@ const navItems = [
 
 function navLink(item: (typeof navItems)[number], route: Route): string {
   const active = route.name === item.match || (route.name === 'lesson' && item.match === 'course');
-  return `<a class="nav-link${active ? ' is-active' : ''}" href="${item.href}"${active ? ' aria-current="page"' : ''} data-link>${item.label}</a>`;
+  return `<a class="nav-link${active ? ' is-active' : ''}" href="${item.href}" data-nav="${item.match}"${active ? ' aria-current="page"' : ''} data-link>${item.label}</a>`;
 }
 
 export function renderHeader(route: Route): string {
@@ -26,7 +26,7 @@ export function renderHeader(route: Route): string {
   const ctaHref = resume ? `/cours/${resume}` : '/parcours';
   const ctaLabel = count > 0 ? 'Reprendre' : 'Commencer';
 
-  return `<header class="site-header" data-header>
+  return `<header class="site-header" id="haut" data-header>
     <div class="container header-inner">
       <a class="brand" href="/" data-link aria-label="MonoQuest, accueil">
         <span class="brand-mark">${slimeMark(30)}</span>
@@ -38,14 +38,14 @@ export function renderHeader(route: Route): string {
       </nav>
 
       <div class="header-actions">
-        <button class="search-trigger" type="button" data-search-open aria-label="Rechercher dans le cours">
+        <button class="search-trigger" type="button" data-search-open aria-haspopup="dialog">
           ${icon('search')}
-          <span class="search-trigger-label">Rechercher</span>
-          <kbd class="search-kbd"><span class="kbd-mod">Ctrl</span>K</kbd>
+          <span class="search-trigger-label">Rechercher</span><span class="sr-only"> dans le cours</span>
+          <kbd class="search-kbd" aria-hidden="true"><span class="kbd-mod">Ctrl</span>K</kbd>
         </button>
-        <span class="header-progress" title="${count} chapitre${count > 1 ? 's' : ''} terminé${count > 1 ? 's' : ''} sur ${lessons.length}">
-          <span class="header-progress-bar"><span style="width:${(count / lessons.length) * 100}%"></span></span>
-          <span class="header-progress-text">${count}/${lessons.length}</span>
+        <span class="header-progress" role="status" aria-label="Progression : ${count} chapitre${count > 1 ? 's' : ''} terminé${count > 1 ? 's' : ''} sur ${lessons.length}" title="${count} chapitre${count > 1 ? 's' : ''} terminé${count > 1 ? 's' : ''} sur ${lessons.length}">
+          <span class="header-progress-bar" aria-hidden="true"><span style="width:${(count / lessons.length) * 100}%"></span></span>
+          <span class="header-progress-text" aria-hidden="true">${count}/${lessons.length}</span>
         </span>
         <a class="btn btn-primary btn-sm header-cta" href="${ctaHref}" data-link>${ctaLabel} ${icon('arrow-right')}</a>
         <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Ouvrir le menu">
@@ -59,7 +59,7 @@ export function renderHeader(route: Route): string {
         ${navItems.map((item) => navLink(item, route)).join('')}
         <a class="mobile-progress" href="/parcours" data-link>
           <span>Ma progression</span>
-          <span>${count} / ${lessons.length} chapitres</span>
+          <span data-mobile-progress>${count} / ${lessons.length} chapitres</span>
         </a>
       </nav>
     </div>
@@ -108,6 +108,14 @@ export function renderFooter(): string {
     <div class="container footer-bottom">
       <p>Adaptation française non officielle du tutoriel <em>Building 2D Games with MonoGame</em> de Christopher Whitley. MonoGame est une marque de la MonoGame Foundation.</p>
       <p class="footer-mono">Fait avec du C#, des pixels et beaucoup de café.</p>
+      <div class="footer-tools">
+        <button class="contrast-toggle" type="button" data-contrast-toggle aria-pressed="false">
+          ${icon('contrast')}<span data-contrast-label>Contraste élevé</span>
+        </button>
+        <a class="back-to-top" href="#haut" data-back-to-top aria-label="Retour en haut de la page">
+          ${icon('arrow-up')}<span>Retour en haut</span>
+        </a>
+      </div>
     </div>
   </footer>`;
 }
@@ -116,6 +124,7 @@ export function renderApp(route: Route): string {
   return `${renderHeader(route)}
     <main id="contenu" tabindex="-1"></main>
     ${renderFooter()}
+    <div class="sr-only" data-route-announcer aria-live="polite" aria-atomic="true"></div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>`;
 }
 
@@ -128,9 +137,18 @@ export function updateHeader(route: Route): void {
   if (bar) bar.style.width = `${(count / lessons.length) * 100}%`;
   const text = header.querySelector<HTMLElement>('.header-progress-text');
   if (text) text.textContent = `${count}/${lessons.length}`;
+  const mobileProgress = header.querySelector<HTMLElement>('[data-mobile-progress]');
+  if (mobileProgress) mobileProgress.textContent = `${count} / ${lessons.length} chapitres`;
+  const progressLabel = `${count} chapitre${count > 1 ? 's' : ''} terminé${count > 1 ? 's' : ''} sur ${lessons.length}`;
+  const progress = header.querySelector<HTMLElement>('.header-progress');
+  if (progress) {
+    progress.setAttribute('aria-label', `Progression : ${progressLabel}`);
+    progress.setAttribute('title', progressLabel);
+  }
 
-  header.querySelectorAll<HTMLAnchorElement>('.main-nav .nav-link').forEach((link) => {
-    const matched = navItems.find((item) => item.href === link.getAttribute('href'));
+  header.querySelectorAll<HTMLAnchorElement>('.nav-link').forEach((link) => {
+    const match = link.dataset.nav;
+    const matched = navItems.find((item) => item.match === match);
     const active = matched
       ? route.name === matched.match || (route.name === 'lesson' && matched.match === 'course')
       : false;
@@ -139,22 +157,14 @@ export function updateHeader(route: Route): void {
     else link.removeAttribute('aria-current');
   });
 
-  const progress = getProgress();
+  const currentProgress = getProgress();
   const resume =
     count > 0
-      ? (progress.lastLesson ?? nextLesson(lessons.map((lesson) => lesson.slug)))
+      ? (currentProgress.lastLesson ?? nextLesson(lessons.map((lesson) => lesson.slug)))
       : nextLesson(lessons.map((lesson) => lesson.slug));
   const cta = header.querySelector<HTMLAnchorElement>('.header-cta');
   if (cta && resume) {
-    cta.href = `/cours/${resume}`;
+    cta.href = withBase(`/cours/${resume}`);
     cta.innerHTML = `${count > 0 ? 'Reprendre' : 'Commencer'} ${icon('arrow-right')}`;
   }
-}
-
-export function showToast(message: string): void {
-  const toast = document.querySelector<HTMLElement>('#toast');
-  if (!toast) return;
-  toast.textContent = message;
-  toast.classList.add('is-visible');
-  window.setTimeout(() => toast.classList.remove('is-visible'), 2200);
 }

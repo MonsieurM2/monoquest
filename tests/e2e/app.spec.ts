@@ -1,0 +1,239 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, type Page, test } from '@playwright/test';
+
+async function waitForApp(page: Page): Promise<void> {
+  // setupChrome ajoute aria-keyshortcuts après le chargement du JavaScript.
+  await expect(page.locator('[data-search-open][aria-keyshortcuts]').first()).toBeAttached();
+}
+
+async function expectNoAxeViolations(page: Page, context: string): Promise<void> {
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'])
+    .analyze();
+  const summary = results.violations
+    .map(
+      (violation) =>
+        `${violation.id} (${violation.impact}): ${violation.nodes.map((node) => node.target.join(' ')).join(', ')}`,
+    )
+    .join('\n');
+  expect(results.violations, `${context}\n${summary}`).toEqual([]);
+}
+
+test.describe('navigation et pages', () => {
+  test('parcourt accueil → parcours → chapitre → chapitre suivant', async ({ page }) => {
+    await page.goto('./');
+    await waitForApp(page);
+    await expect(page.locator('h1')).toContainText('Apprends le C#');
+    await page.getByRole('link', { name: /Voir le programme/ }).click();
+    await expect(page).toHaveURL(/\/parcours\/?$/);
+    await expect(page.locator('h1')).toContainText('De ton premier projet');
+
+    await page.locator('.lesson-card').first().click();
+    await expect(page).toHaveURL(/\/cours\/[a-z0-9-]+\/?$/);
+    await expect(page.locator('.lesson-header h1')).toBeVisible();
+    await expect(page.locator('[data-course-rail]')).toContainText('Sommaire du cours');
+
+    const slugBefore = new URL(page.url()).pathname;
+    const nextLink = page.locator('.lesson-pager a.pager-next');
+    if ((await nextLink.count()) > 0) {
+      await nextLink.first().click();
+      await expect.poll(() => new URL(page.url()).pathname).not.toBe(slugBefore);
+    }
+
+    await page.goBack();
+    await expect.poll(() => new URL(page.url()).pathname).toBe(slugBefore);
+  });
+
+  test('page 404 avec recherche et chapitres suggérés', async ({ page }) => {
+    const response = await page.goto('page-introuvable-pour-test/');
+    expect([200, 404]).toContain(response?.status());
+    await waitForApp(page);
+    await expect(page.locator('h1')).toContainText('Ce slime s’est perdu');
+    await expect(page.locator('.notfound-suggestions a')).toHaveCount(4);
+    await expect(page.locator('.notfound-suggestions')).toContainText('Chapitres suggérés');
+    await page.locator('[data-search-open]').first().click();
+    await expect(page.locator('#search-dialog')).toBeVisible();
+  });
+});
+
+test.describe('quiz', () => {
+  test('garde le focus, annonce dans la région live et termine le quiz', async ({ page }) => {
+    await page.goto('cours/sauvegarde/');
+    const quiz = page.locator('[data-quiz]');
+    await expect(quiz).toBeVisible();
+    await expect(quiz.locator('[data-quiz-option="0"]')).toBeVisible();
+    const live = quiz.locator('[data-quiz-live]');
+    await expect(live).toHaveAttribute('aria-live', 'polite');
+
+    await quiz.locator('[data-quiz-option="0"]').click();
+    await expect(quiz.locator('[data-quiz-option="0"]')).toBeFocused();
+    await expect(live).toContainText('Option 1 sélectionnée');
+
+    await quiz.locator('[data-quiz-action]').click();
+    await expect(quiz.locator('[data-quiz-action]')).toBeFocused();
+    await expect(live).toContainText(/Bonne réponse|Pas tout à fait/);
+
+    let guard = 0;
+    while ((await quiz.locator('[data-quiz-result-heading]').count()) === 0 && guard < 24) {
+      guard += 1;
+      const enabledAction = quiz.locator('[data-quiz-action]:not([disabled])');
+      if ((await enabledAction.count()) > 0) {
+        await enabledAction.click();
+        continue;
+      }
+      const option = quiz.locator('[data-quiz-option="0"]');
+      if ((await option.count()) > 0) {
+        await option.click();
+      }
+    }
+
+    const heading = quiz.locator('[data-quiz-result-heading]');
+    await expect(heading).toBeVisible();
+    await expect(heading).toBeFocused();
+    await expect(live).toContainText('Quiz terminé.');
+    await expect(live).toContainText(/bonnes réponses sur/);
+  });
+});
+
+test.describe('progression', () => {
+  test('marque un chapitre terminé et persiste après rechargement', async ({ page }) => {
+    await page.goto('cours/monogame/');
+    await waitForApp(page);
+    const complete = page.locator('[data-complete]');
+    await expect(complete).toContainText('Marquer comme terminé');
+    await complete.click();
+    await expect(complete).toContainText('Terminé');
+    await expect(page.locator('.header-progress-text')).toHaveText('1/25');
+
+    await page.reload();
+    await expect(page.locator('[data-complete]')).toContainText('Terminé');
+    await expect(page.locator('.header-progress-text')).toHaveText('1/25');
+
+    await page.goto('parcours/');
+    await expect(page.locator('.course-progress-value')).toContainText('1 / 25');
+  });
+
+  test('affiche un message si la progression est corrompue', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('monoquest.progress.v1', '{invalide');
+    });
+    await page.goto('parcours/');
+    await expect(page.locator('.progress-notice.is-warning')).toContainText('illisible ou corrompue');
+  });
+
+  test('affiche un message si la progression est vide', async ({ page }) => {
+    await page.goto('parcours/');
+    await expect(page.locator('.progress-notice')).toContainText('Ta progression est vide');
+  });
+});
+
+test.describe('recherche', () => {
+  test('liste les résultats en listbox avec aria-activedescendant et navigue avec Entrée', async ({ page }) => {
+    await page.goto('./');
+    await waitForApp(page);
+    await page.locator('[data-search-open]').first().click();
+    const dialog = page.locator('#search-dialog');
+    await expect(dialog).toBeVisible();
+    const input = page.locator('#search-input');
+    await expect(input).toBeFocused();
+    await expect(input).toHaveAttribute('role', 'combobox');
+    await expect(input).toHaveAttribute('aria-haspopup', 'listbox');
+    await expect(page.locator('#search-results')).toHaveAttribute('role', 'listbox');
+
+    await input.fill('collision');
+    const options = page.locator('#search-results [role="option"]');
+    await expect(options.first()).toBeVisible();
+    await expect(options.first()).toHaveAttribute('aria-selected', 'true');
+    const firstId = await options.first().getAttribute('id');
+    expect(firstId).toBeTruthy();
+    await expect(input).toHaveAttribute('aria-activedescendant', firstId!);
+
+    if ((await options.count()) > 1) {
+      await input.press('ArrowDown');
+      const secondId = await options.nth(1).getAttribute('id');
+      await expect(input).toHaveAttribute('aria-activedescendant', secondId!);
+      await expect(options.nth(1)).toHaveAttribute('aria-selected', 'true');
+    }
+
+    await input.fill('zzzz-introuvable');
+    await expect(page.locator('[data-search-empty]')).toBeVisible();
+    await expect(page.locator('[data-search-empty]')).not.toHaveText('');
+    await expect(input).not.toHaveAttribute('aria-activedescendant', /.+/);
+
+    await input.fill('collision');
+    await expect(options.first()).toBeVisible();
+    const urlBefore = page.url();
+    await input.press('Enter');
+    await expect(dialog).not.toBeVisible();
+    await expect.poll(() => page.url()).not.toBe(urlBefore);
+    await expect(page.locator('h1').first()).toBeVisible();
+  });
+});
+
+test.describe('mobile', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('ouvre et referme le menu mobile puis navigue', async ({ page }) => {
+    await page.goto('./');
+    await waitForApp(page);
+    const toggle = page.locator('[data-menu-toggle]');
+    await expect(toggle).toBeVisible();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('#mobile-nav')).toBeVisible();
+    await page.locator('#mobile-nav').getByRole('link', { name: 'Le parcours' }).click();
+    await expect(page).toHaveURL(/\/parcours\/?$/);
+    await expect(page.locator('#mobile-nav')).toBeHidden();
+  });
+
+  test('affiche le sommaire persistant et le referme avec Échap', async ({ page }) => {
+    await page.goto('cours/monogame/');
+    await waitForApp(page);
+    const railToggle = page.locator('[data-rail-toggle]');
+    await expect(railToggle).toBeVisible();
+    const position = await railToggle.evaluate((element) => getComputedStyle(element).position);
+    expect(position).toBe('fixed');
+    await railToggle.click();
+    await expect(page.locator('[data-course-rail]')).toHaveClass(/is-open/);
+    await expect(railToggle).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('[data-course-rail]')).not.toHaveClass(/is-open/);
+    await expect(railToggle).toBeFocused();
+  });
+});
+
+test.describe('accessibilité axe', () => {
+  const routes = ['', 'parcours/', 'cours/sauvegarde/', 'glossaire/', 'quiz-final/'];
+
+  for (const scheme of ['light', 'dark'] as const) {
+    test(`aucune violation axe en thème ${scheme}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme });
+      for (const route of routes) {
+        await page.goto(route);
+        await expect(page.locator('h1').first()).toBeVisible();
+        await expectNoAxeViolations(page, `${scheme} /${route}`);
+      }
+      await page.goto('');
+      await page.locator('[data-search-open]').first().click();
+      await expect(page.locator('#search-dialog')).toBeVisible();
+      await expectNoAxeViolations(page, `${scheme} recherche`);
+    });
+  }
+
+  test('aucune violation axe en contraste élevé', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('monoquest.contrast.v1', 'high');
+    });
+    for (const route of ['', 'cours/sauvegarde/']) {
+      await page.goto(route);
+      await expect(page.locator('html')).toHaveAttribute('data-contrast', 'high');
+      await expectNoAxeViolations(page, `contraste élevé /${route}`);
+    }
+  });
+
+  test('aucune violation axe sur la 404', async ({ page }) => {
+    await page.goto('page-absente/');
+    await expectNoAxeViolations(page, '404');
+  });
+});

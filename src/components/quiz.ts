@@ -1,6 +1,7 @@
 import type { QuizQuestion } from '../data/types';
 import { escapeHtml } from '../lib/dom';
 import { recordQuiz } from '../lib/progress';
+import { quizOutcome } from '../lib/quiz-score';
 import { renderCode } from './blocks';
 
 interface QuizOptions {
@@ -19,18 +20,17 @@ interface QuizState {
 const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
 
 export function renderQuiz(questions: QuizQuestion[], id: string, options: QuizOptions = {}): string {
-  return `<section class="quiz-card" data-quiz data-quiz-id="${escapeHtml(id)}" aria-label="${escapeHtml(
-    options.title ?? 'Quiz',
-  )}">
+  return `<section class="quiz-card" data-quiz data-quiz-id="${escapeHtml(id)}" aria-labelledby="${escapeHtml(id)}-title">
     <div class="quiz-top">
       <div>
         <p class="quiz-eyebrow">Quiz</p>
-        <h2>${escapeHtml(options.title ?? 'Vérifie tes acquis')}</h2>
+        <h2 id="${escapeHtml(id)}-title">${escapeHtml(options.title ?? 'Vérifie tes acquis')}</h2>
         ${options.intro ? `<p class="quiz-intro">${options.intro}</p>` : ''}
       </div>
       <span class="quiz-badge">${questions.length} question${questions.length > 1 ? 's' : ''}</span>
     </div>
     <div class="quiz-track" aria-hidden="true"><span data-quiz-track></span></div>
+    <p class="sr-only" data-quiz-live role="status" aria-live="polite" aria-atomic="true"></p>
     <div class="quiz-content" data-quiz-content></div>
   </section>`;
 }
@@ -41,6 +41,7 @@ export function setupQuiz(root: ParentNode, questions: QuizQuestion[], id: strin
 
   const content = quiz.querySelector<HTMLElement>('[data-quiz-content]');
   const track = quiz.querySelector<HTMLElement>('[data-quiz-track]');
+  const live = quiz.querySelector<HTMLElement>('[data-quiz-live]');
   if (!content || !track) return;
 
   let activeQuestions = [...questions];
@@ -53,14 +54,15 @@ export function setupQuiz(root: ParentNode, questions: QuizQuestion[], id: strin
     finished: false,
   };
 
-  const score = (): number =>
-    activeQuestions.reduce(
-      (total, question, index) => total + (state.answers[index] === question.correct ? 1 : 0),
-      0,
-    );
+  const outcome = () => quizOutcome(activeQuestions, state.answers);
 
-  const wrongCount = (): number =>
-    activeQuestions.filter((question, index) => state.answers[index] !== question.correct).length;
+  const announce = (message: string): void => {
+    if (live) live.textContent = message;
+  };
+
+  const focusQuizElement = (selector: string): void => {
+    content.querySelector<HTMLElement>(selector)?.focus();
+  };
 
   const resetQuiz = (): void => {
     state.index = 0;
@@ -68,14 +70,12 @@ export function setupQuiz(root: ParentNode, questions: QuizQuestion[], id: strin
     state.locked = false;
     state.answers = [];
     state.finished = false;
-    renderQuestion();
+    renderQuestion('first-option');
+    announce(`Recommencer. Question 1 sur ${activeQuestions.length}.`);
   };
 
   const renderResult = (): void => {
-    const result = score();
-    const total = activeQuestions.length;
-    const percent = Math.round((result / total) * 100);
-    const wrong = wrongCount();
+    const { score: result, total, percent, wrongCount: wrong } = outcome();
     const isFullQuiz = total === questions.length;
     const message =
       percent === 100
@@ -90,7 +90,7 @@ export function setupQuiz(root: ParentNode, questions: QuizQuestion[], id: strin
       <div class="score-ring" style="--score:${percent}"><span>${percent}<small>%</small></span></div>
       <div class="quiz-result-copy">
         <p class="quiz-meta">Résultat</p>
-        <h3>${result} / ${total} bonnes réponses</h3>
+        <h3 tabindex="-1" data-quiz-result-heading>${result} / ${total} bonnes réponses</h3>
         <p>${message}</p>
         <div class="quiz-result-actions">
           ${
@@ -117,9 +117,11 @@ export function setupQuiz(root: ParentNode, questions: QuizQuestion[], id: strin
         })
         .join('')}</ol>
     </details>`;
+    focusQuizElement('[data-quiz-result-heading]');
+    announce(`Quiz terminé. ${result} bonnes réponses sur ${total}, ${percent} pour cent. ${message}`);
   };
 
-  const renderQuestion = (): void => {
+  const renderQuestion = (focus?: 'selected' | 'action' | 'question' | 'first-option'): void => {
     const question = activeQuestions[state.index];
     if (!question) return;
 
@@ -128,7 +130,8 @@ export function setupQuiz(root: ParentNode, questions: QuizQuestion[], id: strin
 
     content.innerHTML = `<div class="quiz-question-wrap">
       <p class="quiz-meta">Question ${state.index + 1} sur ${activeQuestions.length}</p>
-      <h3 class="quiz-question">${escapeHtml(question.question)}</h3>
+      <h3 class="quiz-question" tabindex="-1">${escapeHtml(question.question)}</h3>
+      <p class="quiz-hint">Touches 1 à ${question.options.length} pour choisir, Entrée pour valider.</p>
       ${question.code ? renderCode({ code: question.code, compact: true }) : ''}
       <div class="quiz-options" role="group" aria-label="Choisis une réponse">
         ${question.options
@@ -136,24 +139,25 @@ export function setupQuiz(root: ParentNode, questions: QuizQuestion[], id: strin
             const isCorrect = state.locked && index === question.correct;
             const isWrong = state.locked && index === state.selected && index !== question.correct;
             const isSelected = !state.locked && index === state.selected;
+            const stateText = isCorrect ? 'Bonne réponse' : isWrong ? 'Réponse choisie, incorrecte' : '';
             return `<button class="quiz-option${isSelected ? ' is-selected' : ''}${isCorrect ? ' is-correct' : ''}${
               isWrong ? ' is-wrong' : ''
             }" type="button" data-quiz-option="${index}" aria-pressed="${isSelected}" aria-keyshortcuts="${
               index + 1
             }" ${state.locked ? 'disabled' : ''}>
               <span class="option-key">${letters[index] ?? index + 1}</span>
-              <span class="option-text">${escapeHtml(option)}</span>
+              <span class="option-text">${escapeHtml(option)}${
+                stateText ? `<span class="sr-only"> (${stateText})</span>` : ''
+              }</span>
               <span class="option-mark" aria-hidden="true"></span>
             </button>`;
           })
           .join('')}
       </div>
-      <div class="quiz-feedback" data-quiz-feedback role="status" ${state.locked ? '' : 'hidden'}>
+      <div class="quiz-feedback" data-quiz-feedback ${state.locked ? '' : 'hidden'}>
         ${
           state.locked
-            ? `<p class="feedback-title ${
-                state.selected === question.correct ? 'is-success' : 'is-error'
-              }">${
+            ? `<p class="feedback-title ${state.selected === question.correct ? 'is-success' : 'is-error'}">${
                 state.selected === question.correct ? 'Bonne réponse.' : 'Pas tout à fait.'
               }</p>
               <p class="feedback-text">${question.explanation}</p>`
@@ -174,17 +178,55 @@ export function setupQuiz(root: ParentNode, questions: QuizQuestion[], id: strin
         </button>
       </div>
     </div>`;
+
+    if (focus === 'selected' && state.selected !== null) {
+      focusQuizElement(`[data-quiz-option="${state.selected}"]`);
+    } else if (focus === 'action') {
+      focusQuizElement('[data-quiz-action]');
+    } else if (focus === 'question') {
+      focusQuizElement('.quiz-question');
+    } else if (focus === 'first-option') {
+      focusQuizElement('[data-quiz-option]');
+    }
+  };
+
+  const selectOption = (index: number): void => {
+    const question = activeQuestions[state.index];
+    if (!question) return;
+    state.selected = index;
+    renderQuestion('selected');
+    announce(`Option ${index + 1} sélectionnée : ${question.options[index] ?? ''}. Appuie sur Entrée pour valider.`);
+  };
+
+  const validateAnswer = (): void => {
+    const question = activeQuestions[state.index];
+    if (!question || state.selected === null || state.locked) return;
+    state.locked = true;
+    state.answers[state.index] = state.selected;
+    renderQuestion('action');
+    const correct = state.selected === question.correct;
+    announce(
+      `${
+        correct ? 'Bonne réponse.' : `Pas tout à fait. Bonne réponse : ${question.options[question.correct] ?? ''}.`
+      } ${question.explanation} Question ${state.index + 1} sur ${activeQuestions.length} validée.`,
+    );
   };
 
   quiz.addEventListener('keydown', (event) => {
     if (state.locked || state.finished) return;
+    const target = event.target as Element | null;
+    // Entrée sur une option déjà choisie valide la réponse.
+    if (event.key === 'Enter' && state.selected !== null && target?.closest('[data-quiz-option]')) {
+      event.preventDefault();
+      validateAnswer();
+      return;
+    }
     const optionIndex = Number(event.key) - 1;
     const question = activeQuestions[state.index];
-    if (!question || !Number.isInteger(optionIndex) || optionIndex < 0 || optionIndex >= question.options.length) return;
+    if (!question || !Number.isInteger(optionIndex) || optionIndex < 0 || optionIndex >= question.options.length)
+      return;
     event.preventDefault();
-    state.selected = optionIndex;
-    renderQuestion();
-    quiz.querySelector<HTMLButtonElement>(`[data-quiz-option="${optionIndex}"]`)?.focus();
+    selectOption(optionIndex);
   });
 
   content.addEventListener('click', (event) => {
@@ -193,10 +235,7 @@ export function setupQuiz(root: ParentNode, questions: QuizQuestion[], id: strin
     const option = target.closest<HTMLElement>('[data-quiz-option]');
     if (option && !state.locked) {
       const index = Number(option.dataset.quizOption);
-      if (!Number.isNaN(index)) {
-        state.selected = index;
-        renderQuestion();
-      }
+      if (!Number.isNaN(index)) selectOption(index);
       return;
     }
 
@@ -205,10 +244,7 @@ export function setupQuiz(root: ParentNode, questions: QuizQuestion[], id: strin
       if (state.finished) return;
 
       if (!state.locked) {
-        if (state.selected === null) return;
-        state.locked = true;
-        state.answers[state.index] = state.selected;
-        renderQuestion();
+        validateAnswer();
         return;
       }
 
@@ -216,12 +252,13 @@ export function setupQuiz(root: ParentNode, questions: QuizQuestion[], id: strin
         state.index += 1;
         state.selected = null;
         state.locked = false;
-        renderQuestion();
+        renderQuestion('question');
+        announce(`Question ${state.index + 1} sur ${activeQuestions.length}.`);
       } else {
         state.finished = true;
-        const result = score();
+        const { score } = outcome();
         if (activeQuestions.length === questions.length) {
-          recordQuiz(id, result, questions.length);
+          recordQuiz(id, score, questions.length);
         }
         renderResult();
       }

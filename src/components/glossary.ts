@@ -1,14 +1,13 @@
+import { getLessonMeta } from '../data';
 import { commonErrors, faqItems, glossaryTerms } from '../data/glossary';
-import { getLesson } from '../data';
 import { escapeHtml, icon, slugify } from '../lib/dom';
+import { issueUrl } from '../lib/links';
 
-const issueUrl = `https://github.com/MonsieurM2/monoquest/issues/new?title=${encodeURIComponent(
-  'Erreur ou suggestion sur MonoQuest',
-)}&body=${encodeURIComponent('Page concernée :\n\nDescription :\n')}`;
+const reportUrl = issueUrl('Erreur ou suggestion sur MonoQuest', 'Page concernée :\n\nDescription :\n');
 
 function chapterLink(slug?: string): string {
   if (!slug) return '';
-  const lesson = getLesson(slug);
+  const lesson = getLessonMeta(slug);
   if (!lesson) return '';
   return `<a class="glossary-link" href="/cours/${lesson.slug}" data-link>Chapitre ${String(lesson.chapter).padStart(2, '0')} · ${escapeHtml(lesson.navTitle)} ${icon('arrow-right')}</a>`;
 }
@@ -112,7 +111,7 @@ export function renderGlossary(): string {
           <p>Un lien cassé, une coquille, une explication floue : ouvre une issue sur GitHub. Les retours des lecteurs améliorent le parcours.</p>
         </div>
         <div class="revision-next-actions">
-          <a class="btn btn-primary" href="${issueUrl}" target="_blank" rel="noreferrer">Signaler une erreur ${icon('external')}</a>
+          <a class="btn btn-primary" href="${reportUrl}" target="_blank" rel="noreferrer">Signaler une erreur ${icon('external')}</a>
           <a class="btn btn-secondary" href="/revision" data-link>Fiches de révision</a>
           <a class="btn btn-ghost" href="/parcours" data-link>Retour au parcours</a>
         </div>

@@ -3,26 +3,71 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f5f1e8" />
-    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f1e8" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f141c" />
+    <meta name="color-scheme" content="light dark" />
     <meta
       name="description"
-      content="MonoQuest : apprends le C# et MonoGame en construisant Dungeon Slime, un jeu 2D complet. Cours en français, quiz et exercices, vérifié pour MonoGame 3.8.6.1."
+      content="MonoQuest : apprends le C# et MonoGame en construisant Dungeon Slime, un jeu 2D complet. 25 chapitres en français, quiz, exercices et fiches de révision, vérifié pour MonoGame 3.8.6.1."
     />
+    <meta name="robots" content="index,follow" />
+    <meta name="author" content="MonoQuest" />
+    <link rel="canonical" href="https://monsieurm2.github.io/monoquest/" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_FR" />
     <meta property="og:site_name" content="MonoQuest" />
     <meta property="og:title" content="MonoQuest — Apprendre le C# et MonoGame en créant un jeu" />
     <meta
       property="og:description"
-      content="Un parcours guidé de 20 chapitres pour apprendre le C# et MonoGame en construisant Dungeon Slime, avec quiz et exercices."
+      content="Un parcours guidé de 25 chapitres pour apprendre le C# et MonoGame en construisant Dungeon Slime, avec quiz, exercices et fiches de révision."
     />
     <meta property="og:url" content="https://monsieurm2.github.io/monoquest/" />
     <meta property="og:image" content="https://monsieurm2.github.io/monoquest/images/dungeon-slime-title.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1284" />
+    <meta property="og:image:height" content="767" />
     <meta property="og:image:alt" content="L'écran-titre du jeu Dungeon Slime construit dans le parcours." />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="MonoQuest — Apprendre le C# et MonoGame en créant un jeu" />
+    <meta
+      name="twitter:description"
+      content="Un parcours guidé de 25 chapitres pour apprendre le C# et MonoGame en construisant Dungeon Slime, avec quiz et exercices."
+    />
+    <meta name="twitter:image" content="https://monsieurm2.github.io/monoquest/images/dungeon-slime-title.png" />
+    <meta name="twitter:image:alt" content="L'écran-titre du jeu Dungeon Slime construit dans le parcours." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>MonoQuest — Apprendre le C# et MonoGame en créant un jeu</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://monsieurm2.github.io/monoquest/#website",
+            "url": "https://monsieurm2.github.io/monoquest/",
+            "name": "MonoQuest",
+            "description": "Cours en français pour apprendre le C# et MonoGame en construisant Dungeon Slime, un jeu 2D complet.",
+            "inLanguage": "fr"
+          },
+          {
+            "@type": "Course",
+            "@id": "https://monsieurm2.github.io/monoquest/#cours",
+            "name": "Apprendre le C# et MonoGame en créant Dungeon Slime",
+            "description": "Parcours guidé de 25 chapitres pour apprendre le C# et MonoGame en construisant un jeu 2D complet, avec quiz, exercices et fiches de révision.",
+            "url": "https://monsieurm2.github.io/monoquest/",
+            "inLanguage": "fr",
+            "isAccessibleForFree": true,
+            "teaches": ["C#", "MonoGame", "Développement de jeux 2D"],
+            "provider": {
+              "@type": "Organization",
+              "name": "MonoQuest",
+              "url": "https://monsieurm2.github.io/monoquest/"
+            },
+            "isBasedOn": "https://docs.monogame.net/articles/tutorials/building_2d_games/index.html"
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#contenu">Aller au contenu</a>

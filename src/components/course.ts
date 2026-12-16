@@ -1,15 +1,23 @@
-import { MODULES, lessonSlugs, lessons, lessonsByModule, totalExercises, totalMinutes, totalQuizQuestions } from '../data';
-import type { Lesson } from '../data/types';
+import {
+  lessonSlugs,
+  lessons,
+  lessonsByModule,
+  MODULES,
+  totalExercises,
+  totalMinutes,
+  totalQuizQuestions,
+} from '../data';
+import type { LessonMeta } from '../data/types';
 import { formatMinutes, icon } from '../lib/dom';
-import { completedCount, getProgress, isComplete, nextLesson, resetProgress } from '../lib/progress';
+import { completedCount, getProgress, getProgressIssue, isComplete, nextLesson, resetProgress } from '../lib/progress';
 
-function statusFor(lesson: Lesson, resumeSlug: string | null): string {
+function statusFor(lesson: LessonMeta, resumeSlug: string | null): string {
   if (isComplete(lesson.slug)) return `<span class="lesson-status is-done">${icon('check')} Terminé</span>`;
   if (lesson.slug === resumeSlug) return `<span class="lesson-status is-current">Reprendre</span>`;
   return `<span class="lesson-status">À faire</span>`;
 }
 
-function lessonCard(lesson: Lesson, resumeSlug: string | null): string {
+function lessonCard(lesson: LessonMeta, resumeSlug: string | null): string {
   return `<a class="lesson-card${isComplete(lesson.slug) ? ' is-complete' : ''}" href="/cours/${lesson.slug}" data-link>
     <span class="lesson-card-number">${String(lesson.chapter).padStart(2, '0')}</span>
     <span class="lesson-card-body">
@@ -21,7 +29,7 @@ function lessonCard(lesson: Lesson, resumeSlug: string | null): string {
       <strong class="lesson-card-title">${lesson.title}</strong>
       <span class="lesson-card-desc">${lesson.description}</span>
       <span class="lesson-card-foot">
-        <span>${lesson.quiz.length} question${lesson.quiz.length > 1 ? 's' : ''} de quiz</span>
+        <span>${lesson.quizCount} question${lesson.quizCount > 1 ? 's' : ''} de quiz</span>
         <span class="lesson-card-arrow">${icon('arrow-right')}</span>
       </span>
     </span>
@@ -30,10 +38,10 @@ function lessonCard(lesson: Lesson, resumeSlug: string | null): string {
 
 export function renderCourse(): string {
   const progress = getProgress();
+  const progressIssue = getProgressIssue();
   const done = completedCount(lessonSlugs);
   const percent = Math.round((done / lessons.length) * 100);
-  const resume =
-    done > 0 ? (progress.lastLesson ?? nextLesson(lessonSlugs)) : nextLesson(lessonSlugs);
+  const resume = done > 0 ? (progress.lastLesson ?? nextLesson(lessonSlugs)) : nextLesson(lessonSlugs);
   const resumeLesson = lessons.find((lesson) => lesson.slug === resume);
 
   return `<div class="page course-page">
@@ -46,6 +54,14 @@ export function renderCourse(): string {
           <strong>Dungeon Slime</strong> de A à Z. Suis l’ordre, ou pioche selon tes besoins — chaque chapitre
           indique ce qu’il suppose déjà connu.
         </p>
+
+        ${
+          progressIssue === 'corrupt'
+            ? `<p class="progress-notice is-warning" role="status">Ta progression enregistrée dans ce navigateur était illisible ou corrompue. Elle a été ignorée pour éviter une erreur. Tu peux repartir de zéro avec « Réinitialiser la progression » en bas de page.</p>`
+            : done === 0
+              ? `<p class="progress-notice" role="status">Ta progression est vide pour l’instant. Termine le chapitre 01 ou passe un quiz pour la voir apparaître ici. Tout reste enregistré dans ce navigateur.</p>`
+              : ''
+        }
 
         <div class="course-progress-card">
           <div class="progress-ring" style="--progress:${percent}">
