@@ -1,5 +1,6 @@
 import { getLessonMeta, lessonSlugs, lessons, totalExercises, totalQuizQuestions } from '../data';
-import { MONOGAME_VERSION, SITE_URL } from '../data/site';
+import { SITE_URL } from '../data/site';
+import { MONOGAME_VERSION } from '../data/version';
 import type { Route } from '../router';
 
 export interface RouteMeta {
@@ -82,6 +83,8 @@ export function getRoutePath(route: Route): string | null {
       return '/revision/';
     case 'glossary':
       return '/glossaire/';
+    case 'credits':
+      return '/credits/';
     case 'lesson':
       return `/cours/${route.slug}/`;
     case 'notfound':
@@ -262,6 +265,21 @@ export function getRouteMeta(route: Route): RouteMeta {
         jsonLd: webpageGraph(name, description, canonical),
       };
     }
+    case 'credits': {
+      const name = 'Crédits et licence — MonoQuest';
+      const description =
+        'Auteurs, sources et licences de MonoQuest : code et assets MonoGame.Samples sous Ms-PL et MIT, contenus originaux sous CC BY-SA 4.0, code du site sous MIT, marques de la MonoGame Foundation.';
+      const canonical = absoluteUrl('/credits/');
+      return {
+        title: name,
+        description,
+        canonical,
+        robots: 'index,follow',
+        type: 'website',
+        ...DEFAULT_IMAGE,
+        jsonLd: webpageGraph(name, description, canonical),
+      };
+    }
     case 'notfound':
       return notFoundMeta();
   }
@@ -277,6 +295,7 @@ export function getPublicPaths(): string[] {
     '/ressources/',
     '/revision/',
     '/glossaire/',
+    '/credits/',
     ...lessonSlugs.map((slug) => `/cours/${slug}/`),
   ];
 }
@@ -290,6 +309,7 @@ export function getPrerenderRoutes(): Route[] {
     { name: 'resources' },
     { name: 'revision' },
     { name: 'glossary' },
+    { name: 'credits' },
     ...lessonSlugs.map((slug): Route => ({ name: 'lesson', slug })),
   ];
 }

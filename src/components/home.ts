@@ -7,7 +7,7 @@ import {
   totalMinutes,
   totalQuizQuestions,
 } from '../data';
-import { DOTNET_VERSION, MONOGAME_VERSION } from '../data/site';
+import { DOTNET_VERSION, MONOGAME_VERSION } from '../data/version';
 import { icon, slimeMark } from '../lib/dom';
 import { renderPicture } from '../lib/images';
 import { getProgress, isComplete, nextLesson } from '../lib/progress';
@@ -73,9 +73,12 @@ export function renderHome(): string {
       <div class="container hero-grid">
         <div class="hero-copy">
           <p class="hero-eyebrow">
-            <span class="status-dot"></span>
-            Adaptation française du tutoriel officiel MonoGame
-            <span class="eyebrow-version"><span class="eyebrow-sep">·</span><span class="mono">${MONOGAME_VERSION}</span></span>
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="hero-eyebrow-text">
+              <span class="hero-eyebrow-long">Adaptation française du tutoriel officiel MonoGame</span>
+              <span class="hero-eyebrow-short">Tutoriel MonoGame adapté</span>
+            </span>
+            <span class="eyebrow-version"><span class="eyebrow-sep" aria-hidden="true">·</span><span class="mono">${MONOGAME_VERSION}</span></span>
           </p>
           <h1>
             Apprends le C# en créant

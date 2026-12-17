@@ -10,6 +10,8 @@ describe('routeur', () => {
     expect(parseRoute('/ressources', '')).toEqual({ name: 'resources' });
     expect(parseRoute('/revision', '')).toEqual({ name: 'revision' });
     expect(parseRoute('/glossaire', '')).toEqual({ name: 'glossary' });
+    expect(parseRoute('/credits', '')).toEqual({ name: 'credits' });
+    expect(parseRoute('/monoquest/credits/', '/monoquest')).toEqual({ name: 'credits' });
   });
 
   it('reconnaît les chapitres et les URLs inconnues', () => {

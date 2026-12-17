@@ -15,7 +15,40 @@ const base =
       : '/';
 const port = Number(process.env.PLAYWRIGHT_PORT ?? 4174);
 const channel = process.env.PLAYWRIGHT_CHANNEL;
+const requestedBrowsers = (process.env.PLAYWRIGHT_BROWSERS ?? 'chromium,firefox,webkit')
+  .split(',')
+  .map((name) => name.trim().toLowerCase())
+  .filter(Boolean);
 const baseURL = `http://127.0.0.1:${port}${base}`;
+const projects = [
+  ...(requestedBrowsers.includes('chromium')
+    ? [
+        {
+          name: 'chromium',
+          use: {
+            ...devices['Desktop Chrome'],
+            ...(channel ? { channel } : {}),
+          },
+        },
+      ]
+    : []),
+  ...(requestedBrowsers.includes('firefox')
+    ? [
+        {
+          name: 'firefox',
+          use: { ...devices['Desktop Firefox'] },
+        },
+      ]
+    : []),
+  ...(requestedBrowsers.includes('webkit')
+    ? [
+        {
+          name: 'webkit',
+          use: { ...devices['Desktop Safari'] },
+        },
+      ]
+    : []),
+];
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -29,15 +62,7 @@ export default defineConfig({
     baseURL,
     trace: 'retain-on-failure',
   },
-  projects: [
-    {
-      name: 'chromium',
-      use: {
-        ...devices['Desktop Chrome'],
-        ...(channel ? { channel } : {}),
-      },
-    },
-  ],
+  projects,
   webServer: {
     command: `npm run preview -- --host 127.0.0.1 --port ${port} --strictPort --bypass-lock`,
     url: baseURL,

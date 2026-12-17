@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620" role="img" aria-labelledby="titre desc">
+  <title id="titre">Un atlas de textures, plusieurs sprites</title>
+  <desc id="desc">Une seule texture contient six régions : trois frames de slime et trois frames de chauve-souris. Un rectangle source sélectionne la frame du slime à dessiner. Le GPU lie la texture une seule fois, puis dessine chaque sprite avec son rectangle source.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10Z" fill="#4f5b6e"/>
+    </marker>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fffdf7"/>
+      <stop offset="1" stop-color="#f8f3e8"/>
+    </linearGradient>
+    <style><![CDATA[
+      .title { font-family: Inter, 'Segoe UI', Arial, sans-serif; font-size: 28px; font-weight: 700; fill: #1a2230; }
+      .subtitle { font-family: Inter, 'Segoe UI', Arial, sans-serif; font-size: 15px; fill: #4f5b6e; }
+      .label { font-family: Inter, 'Segoe UI', Arial, sans-serif; font-size: 13px; fill: #4f5b6e; }
+      .small { font-family: Inter, 'Segoe UI', Arial, sans-serif; font-size: 12px; fill: #5f6b7e; }
+      .mono { font-family: Consolas, 'Courier New', monospace; }
+      .box { fill: #fffdf7; stroke: #c8bda6; stroke-width: 1.8; }
+      .box-soft { fill: #f8f3e8; stroke: #ded5c3; stroke-width: 1.5; }
+      .grid { fill: #fffdf7; stroke: #ded5c3; stroke-width: 1.5; }
+      .selector { fill: none; stroke: #d97706; stroke-width: 4; animation: select-frame 3.9s step-end infinite; }
+      .out-a { animation: out-a 3.9s step-end infinite; }
+      .out-b { opacity: 0; animation: out-b 3.9s step-end infinite; }
+      .out-c { opacity: 0; animation: out-c 3.9s step-end infinite; }
+      .swap-ring { fill: none; stroke: #0b6b53; stroke-width: 2.5; opacity: 0; animation: swap 3.9s ease-in-out infinite; }
+      .flow { fill: none; stroke: #0b6b53; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 2 18; animation: flow 1.15s linear infinite; }
+      @keyframes select-frame {
+        0% { transform: translate(0px, 0px); }
+        34% { transform: translate(144px, 0px); }
+        67% { transform: translate(288px, 0px); }
+      }
+      @keyframes out-a { 0% { opacity: 1; } 34% { opacity: 0; } 100% { opacity: 0; } }
+      @keyframes out-b { 0% { opacity: 0; } 34% { opacity: 1; } 67% { opacity: 0; } 100% { opacity: 0; } }
+      @keyframes out-c { 0% { opacity: 0; } 67% { opacity: 1; } 100% { opacity: 1; } }
+      @keyframes swap { 0%, 100% { opacity: 0; } 12%, 88% { opacity: 1; } }
+      @keyframes flow { to { stroke-dashoffset: -20; } }
+      @media (prefers-reduced-motion: reduce) {
+        .selector, .out-a, .out-b, .out-c, .swap-ring, .flow { animation: none !important; }
+        .selector { transform: translate(0px, 0px); }
+        .swap-ring { display: none; }
+      }
+    ]]></style>
+    <g id="slime-a">
+      <path d="M-26 18V-2c0-15 10-25 26-25S26-17 26-2v20c0 3-2 4-5 4h-42c-3 0-5-1-5-4Z" fill="#7fc95c"/>
+      <path d="M-26 12h52v6c0 3-2 4-5 4h-42c-3 0-5-1-5-4v-6Z" fill="#3f7f2e" opacity=".45"/>
+      <rect x="-14" y="-8" width="8" height="12" rx="3" fill="#14202b"/>
+      <rect x="6" y="-8" width="8" height="12" rx="3" fill="#14202b"/>
+      <rect x="-12" y="-6" width="2.5" height="4" rx="1" fill="#f4ffe9"/>
+      <rect x="8" y="-6" width="2.5" height="4" rx="1" fill="#f4ffe9"/>
+      <path d="M-5 8c3 2 7 2 10 0" fill="none" stroke="#14202b" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
+    <g id="slime-b">
+      <path d="M-29 18V2c0-16 11-27 29-27S29-14 29 2v16c0 3-2 4-5 4h-48c-3 0-5-1-5-4Z" fill="#7fc95c"/>
+      <path d="M-29 12h58v6c0 3-2 4-5 4h-48c-3 0-5-1-5-4v-6Z" fill="#3f7f2e" opacity=".45"/>
+      <rect x="-16" y="-5" width="8" height="10" rx="3" fill="#14202b"/>
+      <rect x="8" y="-5" width="8" height="10" rx="3" fill="#14202b"/>
+      <rect x="-14" y="-3" width="2.5" height="3.5" rx="1" fill="#f4ffe9"/>
+      <rect x="10" y="-3" width="2.5" height="3.5" rx="1" fill="#f4ffe9"/>
+      <path d="M-5 9c3 1.5 7 1.5 10 0" fill="none" stroke="#14202b" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
+    <g id="slime-c">
+      <path d="M-24 18V-4c0-14 9-23 24-23S24-18 24-4v22c0 3-2 4-5 4h-38c-3 0-5-1-5-4Z" fill="#7fc95c"/>
+      <path d="M-24 12h48v6c0 3-2 4-5 4h-38c-3 0-5-1-5-4v-6Z" fill="#3f7f2e" opacity=".45"/>
+      <rect x="-13" y="-10" width="8" height="13" rx="3" fill="#14202b"/>
+      <rect x="5" y="-10" width="8" height="13" rx="3" fill="#14202b"/>
+      <rect x="-11" y="-8" width="2.5" height="4" rx="1" fill="#f4ffe9"/>
+      <rect x="7" y="-8" width="2.5" height="4" rx="1" fill="#f4ffe9"/>
+      <path d="M-4 7c2.5 2 6.5 2 9 0" fill="none" stroke="#14202b" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
+    <g id="bat-a">
+      <path d="M0-10c-12 0-18 8-30 2 5 12 14 18 30 16 16 2 25-4 30-16-12 6-18-2-30-2Z" fill="#8b7ae6"/>
+      <path d="M0-10c-8-11-18-8-30-2 10 5 18 12 30 2Z" fill="#5d4bb8"/>
+      <path d="M0-10c8-11 18-8 30-2-10 5-18 12-30 2Z" fill="#5d4bb8"/>
+      <circle cx="-5" cy="-4" r="2.4" fill="#1a2230"/>
+      <circle cx="5" cy="-4" r="2.4" fill="#1a2230"/>
+      <path d="M-3 5c2 1.5 4 1.5 6 0" fill="none" stroke="#1a2230" stroke-width="1.8" stroke-linecap="round"/>
+    </g>
+    <g id="bat-b">
+      <path d="M0-10c-12 0-16 11-31 8 6 10 15 13 31 10 16 3 25 0 31-10-15 3-19-8-31-8Z" fill="#8b7ae6"/>
+      <path d="M0-10c-9-9-19-4-30 2 10 3 19 8 30 4Z" fill="#5d4bb8"/>
+      <path d="M0-10c9-9 19-4 30 2-10 3-19 8-30 4Z" fill="#5d4bb8"/>
+      <circle cx="-5" cy="-4" r="2.4" fill="#1a2230"/>
+      <circle cx="5" cy="-4" r="2.4" fill="#1a2230"/>
+      <path d="M-3 5c2 1.5 4 1.5 6 0" fill="none" stroke="#1a2230" stroke-width="1.8" stroke-linecap="round"/>
+    </g>
+    <g id="bat-c">
+      <path d="M0-10c-12 0-19 5-29-4 3 13 12 20 29 20 17 0 26-7 29-20-10 9-17 4-29 4Z" fill="#8b7ae6"/>
+      <path d="M0-10c-7-12-18-10-30-3 10 4 19 10 30 3Z" fill="#5d4bb8"/>
+      <path d="M0-10c7-12 18-10 30-3-10 4-19 10-30 3Z" fill="#5d4bb8"/>
+      <circle cx="-5" cy="-3" r="2.4" fill="#1a2230"/>
+      <circle cx="5" cy="-3" r="2.4" fill="#1a2230"/>
+      <path d="M-3 6c2 1.5 4 1.5 6 0" fill="none" stroke="#1a2230" stroke-width="1.8" stroke-linecap="round"/>
+    </g>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="620" rx="22" fill="url(#bg)" stroke="#ded5c3" stroke-width="1.5"/>
+
+  <text class="title" x="56" y="57">Un atlas, plusieurs sprites</text>
+  <text class="subtitle" x="56" y="86">Une seule texture liée au GPU ; chaque sprite est découpé par son rectangle source.</text>
+  <g>
+    <rect x="906" y="34" width="238" height="34" rx="17" fill="#dcf3ea" stroke="#9fd4c3"/>
+    <circle cx="926" cy="51" r="5" fill="#0b6b53"/>
+    <text class="label" x="940" y="56" style="fill:#085440;font-weight:600">1 texture · 0 swap entre sprites</text>
+  </g>
+
+  <!-- Panneau atlas -->
+  <rect x="56" y="124" width="548" height="430" rx="18" class="box-soft"/>
+  <text class="small" x="88" y="158" style="font-weight:600;letter-spacing:.08em;text-transform:uppercase">Texture atlas · 60 × 40 pixels</text>
+  <text class="small mono" x="572" y="158" text-anchor="end" fill="#5f6b7e">images/atlas</text>
+
+  <!-- Grille : 3 colonnes × 2 lignes -->
+  <g>
+    <rect class="grid" x="104" y="190" width="144" height="128"/>
+    <rect class="grid" x="248" y="190" width="144" height="128"/>
+    <rect class="grid" x="392" y="190" width="144" height="128"/>
+    <rect class="grid" x="104" y="318" width="144" height="128"/>
+    <rect class="grid" x="248" y="318" width="144" height="128"/>
+    <rect class="grid" x="392" y="318" width="144" height="128"/>
+  </g>
+  <use href="#slime-a" x="176" y="254"/>
+  <use href="#slime-b" x="320" y="254"/>
+  <use href="#slime-c" x="464" y="254"/>
+  <use href="#bat-a" x="176" y="382"/>
+  <use href="#bat-b" x="320" y="382"/>
+  <use href="#bat-c" x="464" y="382"/>
+
+  <!-- Rectangle source animé : slime_0, slime_1, slime_2 -->
+  <rect class="selector" x="104" y="190" width="144" height="128" rx="10"/>
+
+  <text class="small mono" x="176" y="468" text-anchor="middle" fill="#4f5b6e">slime_0</text>
+  <text class="small mono" x="320" y="468" text-anchor="middle" fill="#4f5b6e">slime_1</text>
+  <text class="small mono" x="464" y="468" text-anchor="middle" fill="#4f5b6e">slime_2</text>
+  <text class="small mono" x="176" y="500" text-anchor="middle" fill="#4f5b6e">bat_0</text>
+  <text class="small mono" x="320" y="500" text-anchor="middle" fill="#4f5b6e">bat_1</text>
+  <text class="small mono" x="464" y="500" text-anchor="middle" fill="#4f5b6e">bat_2</text>
+  <text class="label" x="104" y="532">Le rectangle orange sélectionne une région :</text>
+  <text class="small mono" x="572" y="532" text-anchor="end" fill="#7c4108">new Rectangle(0, 0, 20, 20)</text>
+
+  <!-- Flèche vers le rendu -->
+  <path d="M616 330 H652" stroke="#4f5b6e" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <path class="flow" d="M616 330 H652"/>
+
+  <!-- Panneau de rendu -->
+  <rect x="664" y="124" width="480" height="430" rx="18" class="box-soft"/>
+  <text class="small" x="696" y="158" style="font-weight:600;letter-spacing:.08em;text-transform:uppercase">SpriteBatch.Draw(...)</text>
+  <text class="small mono" x="1112" y="158" text-anchor="end" fill="#5f6b7e">1 Draw par sprite</text>
+
+  <rect x="696" y="182" width="416" height="94" rx="12" class="box"/>
+  <g class="swap-ring">
+    <rect x="696" y="182" width="416" height="94" rx="12"/>
+  </g>
+  <circle cx="724" cy="214" r="12" fill="#dcf3ea"/>
+  <path d="m718 214 4 4 8-8" fill="none" stroke="#085440" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="label" x="746" y="219" style="fill:#1a2230;font-weight:600">Une seule texture liée au GPU</text>
+  <text class="small" x="746" y="242">Le rectangle source choisit la région à dessiner.</text>
+  <text class="small" x="746" y="259">Aucun changement de texture entre les deux sprites.</text>
+
+  <!-- Zone de jeu -->
+  <rect x="696" y="290" width="416" height="170" rx="12" fill="#18212f" stroke="#2c3a4d" stroke-width="1.5"/>
+  <text class="small mono" x="716" y="314" fill="#93a1b4">Dungeon Slime · rendu</text>
+  <g transform="translate(786 390) scale(1.45)">
+    <g class="out-a"><use href="#slime-a"/></g>
+    <g class="out-b"><use href="#slime-b"/></g>
+    <g class="out-c"><use href="#slime-c"/></g>
+  </g>
+  <g transform="translate(962 390) scale(1.55)">
+    <use href="#bat-b"/>
+  </g>
+  <g transform="translate(1060 398) scale(1.1)">
+    <use href="#bat-a"/>
+  </g>
+  <text class="small" x="786" y="438" text-anchor="middle" fill="#c8d2e0">slime animé</text>
+  <text class="small" x="985" y="438" text-anchor="middle" fill="#c8d2e0">chauve-souris</text>
+
+  <text class="small" x="696" y="488">Même texture, régions différentes :</text>
+  <text class="small mono" x="696" y="510" fill="#085440">atlas.GetRegion("slime") → Draw(...)</text>
+  <text class="small mono" x="696" y="532" fill="#085440">atlas.GetRegion("bat")   → Draw(...)</text>
+
+  <text class="small" x="56" y="592">Regrouper dans un même atlas les sprites dessinés ensemble réduit les texture swaps et simplifie les assets.</text>
+  <text class="small" x="1144" y="600" text-anchor="end" fill="#5f6b7e" style="font-size:11px">Schéma original MonoQuest</text>
+</svg>

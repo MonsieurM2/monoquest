@@ -1,3 +1,5 @@
+import { DOTNET_VERSION, MONOGAME_VERSION } from './version';
+
 export interface GlossaryTerm {
   term: string;
   definition: string;
@@ -199,8 +201,7 @@ export const faqItems: FaqItem[] = [
   },
   {
     question: 'Quelle version de .NET et de MonoGame faut-il installer ?',
-    answer:
-      'MonoGame 3.8.6.1 et le SDK .NET 10. .NET 9 et .NET 8 ne sont plus supportés depuis le 10 novembre 2026. Le projet classique du parcours cible net9.0 mais se compile avec le SDK .NET 10.',
+    answer: `MonoGame ${MONOGAME_VERSION} et le SDK .NET ${DOTNET_VERSION}. .NET 9 et .NET 8 ne sont plus supportés depuis le 10 novembre 2026. Le projet classique du parcours cible net9.0 mais se compile avec le SDK .NET ${DOTNET_VERSION}.`,
   },
   {
     question: 'Quelle différence entre mgdesktopgl et monogame ?',

@@ -4,7 +4,14 @@ Site d'apprentissage du **C#** et de **MonoGame** pour débutant total, en fran�
 Le fil rouge est la construction de *Dungeon Slime*, le jeu 2D du tutoriel officiel
 MonoGame, revisité en 25 chapitres avec quiz et exercices.
 
+<!-- versions:start -->
+![MonoGame 3.8.6.1](https://img.shields.io/badge/MonoGame-3.8.6.1-0b6b53?style=flat-square)
+![.NET 10](https://img.shields.io/badge/.NET-10-512bd4?style=flat-square)
+![Vérifié décembre 2026](https://img.shields.io/badge/V%C3%A9rifi%C3%A9-d%C3%A9cembre%202026-8a5d0a?style=flat-square)
+![Contenu CC BY-SA 4.0](https://img.shields.io/badge/Contenu-CC%20BY--SA%204.0-0b6b53?style=flat-square)
+
 **Version vérifiée :** MonoGame 3.8.6.1 (4 novembre 2026), .NET 10.
+<!-- versions:end -->
 
 ## Contenu
 
@@ -13,7 +20,8 @@ MonoGame, revisité en 25 chapitres avec quiz et exercices.
 - **71 exercices** optionnels avec solutions repliables à chaque chapitre, dont des exercices interactifs « remettre dans l’ordre ».
 - **Des fiches de révision** (parcours express, fiches par module, architecture finale, quiz à revoir), un **glossaire**, une **FAQ** et un dépannage des erreurs fréquentes.
 - **Des notes personnelles** par chapitre, enregistrées dans le navigateur.
-- **Un guide C#** pour les prérequis du langage et une page de ressources.
+- **Un guide C#** pour les prérequis du langage, une page de ressources et une page **Crédits et licence**.
+- **Des schémas animés originaux** pour la boucle de jeu, les scènes et les atlas (animations coupées si `prefers-reduced-motion` est actif), des états vides soignés (recherche sans résultat, progression à zéro, quiz non commencé) et des transitions discrètes entre pages.
 - Progression, scores et notes sauvegardés dans le navigateur, sans compte ni cookie.
 - Recherche plein cours (`Ctrl`/`Cmd` + `K`), thème clair papier et émeraude, responsive.
 - En ligne : [monsieurm2.github.io/monoquest](https://monsieurm2.github.io/monoquest/).
@@ -37,7 +45,7 @@ pour le bout en bout et l’accessibilité.
   contenu des chapitres, le quiz, le guide C# et la recherche arrivent dans des
   chunks séparés au moment utile.
 - **Pages pré-rendues** : `npm run build` génère un HTML complet par route
-  (32 pages), le `404.html`, le `sitemap.xml` et le `robots.txt`. Les URLs
+  (33 pages), le `404.html`, le `sitemap.xml` et le `robots.txt`. Les URLs
   profondes sont servies avec un vrai contenu et leurs métadonnées (titre,
   description, canonical, Open Graph, Twitter, JSON-LD `Course`, `Quiz`,
   `LearningResource` et image OG 1200×630 par chapitre).
@@ -51,7 +59,8 @@ pour le bout en bout et l’accessibilité.
   `aria-activedescendant`, `aria-current` dans les sommaires, tableaux et blocs
   de code défilables au clavier, thème sombre (`prefers-color-scheme`),
   contraste élevé (bouton + préférence système), contrastes conformes, cibles
-  tactiles élargies et styles d’impression.
+  tactiles élargies, transitions de page coupées par `prefers-reduced-motion` et
+  styles d’impression.
 - **Hors ligne** : service worker facultatif (`public/sw.js`) enregistré en
   production uniquement, jamais sur localhost ni 127.0.0.1.
 
@@ -73,6 +82,7 @@ npm run check          # lint + typecheck + tests + build
 npm run check:dist     # vérifier un dist/ déjà construit (même base que le build : GITHUB_REPOSITORY ou SITE_BASE)
 npm run check:totals   # vérifier les totaux affichés (chapitres, questions, exercices, durée)
 npm run check:links    # vérifier les liens externes des pages pré-rendues
+npm run version:sync   # synchroniser les badges de version du README et index.html depuis src/data/version.ts
 npm run catalog:build  # régénérer src/data/catalog.json
 npm run images:build   # régénérer AVIF/WebP et src/data/images.json
 npm run og:build       # régénérer les images Open Graph des chapitres
@@ -81,19 +91,22 @@ npm run lighthouse     # budget Lighthouse CI (dist/ en base racine)
 npm run versions:check # veille des versions (npm, MonoGame, Gum)
 ```
 
-Pour les tests Playwright en local avec un navigateur déjà installé :
-`PLAYWRIGHT_CHANNEL=msedge npm run test:e2e` (ou `npx playwright install chromium`).
+Les tests Playwright tournent par défaut sur Chromium, Firefox et WebKit (le moteur de Safari) :
+`npx playwright install chromium firefox webkit`. Pour n’en lancer qu’un ou utiliser Edge en local :
+`PLAYWRIGHT_BROWSERS=chromium PLAYWRIGHT_CHANNEL=msedge npm run test:e2e`
+ou `PLAYWRIGHT_BROWSERS=firefox npm run test:e2e`, `PLAYWRIGHT_BROWSERS=webkit npm run test:e2e`.
 
 ## Structure
 
 ```
 src/
   components/   rendu des pages (accueil, parcours, leçon, quiz, ressources,
-                révision, glossaire…) et tests de rendu
+                révision, glossaire, crédits…) et tests de rendu
   content/code/ extraits de code C# du tutoriel officiel
   data/         catalogue léger (catalog.json, images.json), modules de chapitres
                 (un fichier par chapitre dans data/modules/<module>/),
-                validation de schéma (validate.ts), révision, glossaire, versions
+                validation de schéma (validate.ts), révision, glossaire,
+                version.ts (source unique des versions et dates), site.ts (URLs)
                 all.ts réserve l’accès synchrone complet aux tests et au pré-rendu
   lib/          utilitaires (DOM, progression, notes, recherche, SEO, images,
                 préférences de contraste, plateforme, scores de quiz, sommaire)
@@ -101,6 +114,7 @@ src/
   main.ts       point d’entrée, routeur, chargement différé, écran de secours
   prerender.ts  rendu statique utilisé par le build
 scripts/
+  sync-version.mjs      synchronise README et index.html depuis src/data/version.ts
   generate-catalog.mjs  met à jour catalog.json depuis les chapitres
   optimize-images.mjs   génère AVIF/WebP et le manifeste de dimensions
   generate-og.mjs       génère une image Open Graph par chapitre
@@ -113,7 +127,11 @@ scripts/
 public/images/  captures, schémas, variantes AVIF/WebP et architecture-finale.svg
 public/og/      images Open Graph 1200×630 générées par chapitre
 public/sw.js    service worker hors ligne facultatif
-tests/e2e/      tests Playwright (navigation, quiz, progression, recherche, mobile, axe)
+tests/e2e/      tests Playwright (navigation, quiz, progression, recherche, mobile, transitions, axe)
+LICENSE         licence CC BY-SA 4.0 du contenu du site
+LICENSE-CODE    licence MIT du code source du site
+CONTRIBUTING.md guide de contribution et rappel des licences
+.github/ISSUE_TEMPLATE/erreur-de-contenu.yml  formulaire d’issue « Erreur de contenu »
 ```
 
 ## Tests et maintenance
@@ -122,20 +140,31 @@ tests/e2e/      tests Playwright (navigation, quiz, progression, recherche, mobi
   stockage indisponible ou en quota), la recherche, les scores de quiz, les
   préférences de contraste, la détection de plateforme, le hash sécurisé, les
   métadonnées SEO/JSON-LD, le rendu des blocs (images AVIF/WebP, tableaux
-  clavier), le pré-rendu, les interactions DOM (quiz au clavier, région live,
-  sommaire mobile, exercices à ordonner) et l’intégrité du contenu.
-- **Playwright + axe-core** vérifient la navigation, le quiz, la progression,
-  la recherche `listbox`/`aria-activedescendant`, le menu mobile, le sommaire
-  mobile persistant, la 404 et l’absence de violation axe en thèmes clair,
-  sombre et contraste élevé.
+  clavier), le pré-rendu, les interactions DOM (démarrage et quiz au clavier,
+  région live, sommaire mobile, exercices à ordonner), la synchronisation des
+  versions et l’intégrité du contenu.
+- **Playwright + axe-core** tournent sur Chromium, Firefox et WebKit et
+  vérifient la navigation, le quiz (état « non commencé » puis questions), la
+  progression, la recherche `listbox`/`aria-activedescendant` et son état vide
+  avec suggestions, le menu mobile, le hero mobile sans retour à la ligne de la
+  version, le sommaire mobile persistant, les transitions de page (actives puis
+  coupées avec `prefers-reduced-motion`), la page crédits, la 404 et l’absence
+  de violation axe en thèmes clair, sombre et contraste élevé.
 - **Validation de schéma** : `src/data/validate.ts` contrôle slugs uniques,
   chapitres ordonnés, bornes des bonnes réponses, options, durées, blocs,
   exercices et sources ; le pré-rendu échoue si le contenu est invalide.
 - **En fin de build**, `scripts/check-dist.mjs` vérifie chaque page pré-rendue
   (titre, canonical, contenu, Open Graph/Twitter, JSON-LD, image OG par
-  chapitre, préfixe de base GitHub Pages, assets, sitemap 32 URLs, `robots.txt`,
+  chapitre, préfixe de base GitHub Pages, assets, sitemap 33 URLs, `robots.txt`,
   `404.html` en `noindex` sans canonical) et `scripts/check-totals.mjs` compare
   chapitres, questions, exercices et durée affichés avec les données.
+- **Source unique des versions** : `src/data/version.ts` alimente l’accueil, le
+  pied de page, la description de `index.html`, les badges du README (via
+  `scripts/sync-version.mjs`, exécuté au prebuild et vérifié au build), la veille
+  `scripts/check-versions.mjs`, le contenu des chapitres et les tests ; un test
+  échoue si la version ou sa date de sortie réapparaît en dur dans les données.
+  Pour changer de version MonoGame ou de SDK .NET, modifie uniquement ce fichier
+  puis lance `npm run version:sync`.
 - **Qualité CSS** : `npm run css:coverage` mesure la couverture réelle du build
   dans Chromium (environ 75 % sur les pages principales desktop et mobile) ; la
   règle morte `.chip` a été supprimée lors de la fusion des feuilles dans
@@ -145,9 +174,10 @@ tests/e2e/      tests Playwright (navigation, quiz, progression, recherche, mobi
   AVIF/WebP et les images OG ; le test d’intégrité échoue si le catalogue n’est
   plus synchronisé avec les modules.
 - **CI** : `ci.yml` lance sur chaque PR le lint, le typecheck, Vitest, le build
-  pré-rendu, la vérification des liens externes, Playwright + axe et le budget
-  Lighthouse CI (`lighthouserc.json` : performance ≥ 0,85, accessibilité
-  ≥ 0,95, SEO ≥ 0,90, meilleures pratiques ≥ 0,90, poids < 800 ko).
+  pré-rendu, la vérification des liens externes, Playwright + axe sur Chromium,
+  Firefox et WebKit et le budget Lighthouse CI (`lighthouserc.json` :
+  performance ≥ 0,85, accessibilité ≥ 0,95, SEO ≥ 0,90, meilleures pratiques
+  ≥ 0,90, poids < 800 ko).
   `deploy.yml` relance lint, typecheck, tests et build avant chaque déploiement.
 - **Veille** : Dependabot (`.github/dependabot.yml`) surveille npm et GitHub
   Actions chaque semaine ; `version-watch.yml` exécute chaque lundi
@@ -156,6 +186,21 @@ tests/e2e/      tests Playwright (navigation, quiz, progression, recherche, mobi
 - Les nouvelles routes doivent être ajoutées dans `src/router.ts`, `src/main.ts`
   et `src/prerender.ts` ; les métadonnées correspondantes vivent dans
   `src/lib/meta.ts`.
+
+## Licence, crédits et contributions
+
+- **Contenu original** : Creative Commons Attribution - Partage dans les mêmes conditions 4.0
+  International (CC BY-SA 4.0), texte intégral dans [`LICENSE`](LICENSE).
+- **Code du site** (TypeScript, CSS, scripts, tests) : licence MIT, texte intégral dans
+  [`LICENSE-CODE`](LICENSE-CODE).
+- **Code et assets du tutoriel** (chapitres 01 à 20) : `MonoGame/MonoGame.Samples` sous
+  Microsoft Public License (Ms-PL) et portions MIT ; les notices d’attribution sont conservées.
+- **Marque** : MonoGame et son logo appartiennent à la MonoGame Foundation, Inc. MonoQuest est
+  une adaptation indépendante, sans affiliation ni approbation de la Fondation.
+- La page [Crédits et licence](https://monsieurm2.github.io/monoquest/credits/) détaille chaque
+  source et chaque licence ; le fichier [`CONTRIBUTING.md`](CONTRIBUTING.md) explique comment
+  proposer une correction, et le formulaire d’issue « Erreur de contenu »
+  (`.github/ISSUE_TEMPLATE/erreur-de-contenu.yml`) sert de point d’entrée aux lecteurs.
 
 ## Déploiement
 

@@ -1,5 +1,5 @@
-import { DOTNET_VERSION, MONOGAME_VERSION, VERIFIED_DATE } from '../../site';
 import type { Lesson } from '../../types';
+import { DOTNET_VERSION, MONOGAME_RELEASE_DATE, MONOGAME_VERSION, VERIFIED_DATE } from '../../version';
 
 const lesson: Lesson = {
   slug: 'installation',
@@ -25,7 +25,7 @@ const lesson: Lesson = {
       t: 'callout',
       tone: 'warn',
       title: 'Version vérifiée',
-      html: `Ce parcours est à jour pour <strong>MonoGame ${MONOGAME_VERSION}</strong> (publiée le 4 novembre 2026, annoncée le 6 novembre). Le SDK recommandé est <strong>.NET ${DOTNET_VERSION}</strong> (LTS, supporté jusqu’en novembre 2028). .NET 9 et .NET 8 sont hors support depuis le 10 novembre 2026 : ne les utilise plus pour un nouveau projet. Le code de ce cours fonctionne tel quel avec ${MONOGAME_VERSION}.`,
+      html: `Ce parcours est à jour pour <strong>MonoGame ${MONOGAME_VERSION}</strong> (publiée le ${MONOGAME_RELEASE_DATE}, annoncée le 6 novembre). Le SDK recommandé est <strong>.NET ${DOTNET_VERSION}</strong> (LTS, supporté jusqu’en novembre 2028). .NET 9 et .NET 8 sont hors support depuis le 10 novembre 2026 : ne les utilise plus pour un nouveau projet. Le code de ce cours fonctionne tel quel avec ${MONOGAME_VERSION}.`,
     },
     { t: 'h2', text: '1. Installer le SDK .NET' },
     {
@@ -134,7 +134,7 @@ dotnet run`,
     {
       t: 'code',
       lang: 'xml',
-      title: 'DungeonSlime.csproj (extrait du modèle mgdesktopgl 3.8.6.1)',
+      title: `DungeonSlime.csproj (extrait du modèle mgdesktopgl ${MONOGAME_VERSION})`,
       code: `<PropertyGroup>
   <OutputType>WinExe</OutputType>
   <TargetFramework>net9.0</TargetFramework>
@@ -144,8 +144,8 @@ dotnet run`,
 </PropertyGroup>
 
 <ItemGroup>
-  <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.6.1" />
-  <PackageReference Include="MonoGame.Content.Builder.Task" Version="3.8.6.1" />
+  <PackageReference Include="MonoGame.Framework.DesktopGL" Version="${MONOGAME_VERSION}" />
+  <PackageReference Include="MonoGame.Content.Builder.Task" Version="${MONOGAME_VERSION}" />
 </ItemGroup>`,
     },
     {
@@ -257,7 +257,7 @@ Window.Title = "Dungeon Slime";`,
       url: 'https://docs.monogame.net/articles/tutorials/building_2d_games/02_getting_started/index.html',
     },
     {
-      label: 'Guide officiel — Getting Started (3.8.6.1)',
+      label: `Guide officiel — Getting Started (${MONOGAME_VERSION})`,
       url: 'https://docs.monogame.net/articles/tutorials/getting_started/index.html',
     },
     {

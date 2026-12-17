@@ -10,6 +10,16 @@ playwright-report/
 test-results/
 .lighthouseci/
 
+# Fichiers de travail locaux (hors site)
+build-activity.log
+capture/
+checks/
+craft.json
+feed.json
+inbox/
+investigation.cany/
+usage.json
+
 # Divers
 .DS_Store
 Thumbs.db

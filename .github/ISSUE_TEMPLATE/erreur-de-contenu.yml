@@ -1,0 +1,62 @@
+name: Erreur de contenu
+description: Signaler une erreur, une coquille ou un lien cassé dans un chapitre ou une page.
+title: "[Contenu] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci d’aider à garder MonoQuest exact et fiable. Indique le chapitre ou la page concernée, le passage à corriger et, si possible, la source qui confirme la correction.
+  - type: input
+    id: page
+    attributes:
+      label: Chapitre ou page concernée
+      description: URL, titre du chapitre ou nom de la page.
+      placeholder: "Ex. : /cours/game1 — La classe Game1 et la boucle de jeu"
+    validations:
+      required: true
+  - type: textarea
+    id: probleme
+    attributes:
+      label: Description de l’erreur
+      description: Cite le passage exact et explique ce qui est faux, ambigu ou obsolète.
+      placeholder: "Le passage « … » affirme que …"
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: Correction proposée
+      description: Formulation ou code corrigé, si tu l’as déjà.
+      placeholder: "Version corrigée du passage ou du code…"
+    validations:
+      required: false
+  - type: input
+    id: source
+    attributes:
+      label: Source ou référence
+      description: Documentation officielle, note de version, commit ou capture qui confirme le point.
+      placeholder: "https://docs.monogame.net/…"
+    validations:
+      required: false
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type de problème
+      options:
+        - Coquille ou formulation
+        - Erreur technique
+        - Lien cassé ou obsolète
+        - Version ou commande obsolète
+        - Accessibilité
+        - Autre
+    validations:
+      required: true
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Vérifications
+      options:
+        - label: J’ai relu la page concernée et je cite le passage exact.
+          required: true
+        - label: Je n’ai pas inclus de données personnelles dans ce formulaire.
+          required: false

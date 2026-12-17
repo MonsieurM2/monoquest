@@ -3,12 +3,12 @@
 // Usage : node scripts/check-versions.mjs [--strict]
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { readVersionConstants } from './version-source.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const strict = process.argv.includes('--strict');
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-const siteSource = readFileSync(join(root, 'src/data/site.ts'), 'utf8');
-const trackedMonoGame = siteSource.match(/MONOGAME_VERSION\s*=\s*'([^']+)'/)?.[1] ?? '?';
+const trackedMonoGame = readVersionConstants(root).monoGame;
 
 const TIMEOUT_MS = 12000;
 

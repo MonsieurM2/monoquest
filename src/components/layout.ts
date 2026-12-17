@@ -1,5 +1,5 @@
 import { lessons } from '../data';
-import { MONOGAME_VERSION, VERIFIED_DATE } from '../data/site';
+import { MONOGAME_VERSION, VERIFIED_DATE } from '../data/version';
 import { icon, slimeMark } from '../lib/dom';
 import { completedCount, getProgress, nextLesson } from '../lib/progress';
 import { type Route, withBase } from '../router';
@@ -109,6 +109,7 @@ export function renderFooter(): string {
       <p>Adaptation française non officielle du tutoriel <em>Building 2D Games with MonoGame</em> de Christopher Whitley. MonoGame est une marque de la MonoGame Foundation.</p>
       <p class="footer-mono">Fait avec du C#, des pixels et beaucoup de café.</p>
       <div class="footer-tools">
+        <a class="footer-credits-link" href="/credits" data-link>Crédits et licence</a>
         <button class="contrast-toggle" type="button" data-contrast-toggle aria-pressed="false">
           ${icon('contrast')}<span data-contrast-label>Contraste élevé</span>
         </button>

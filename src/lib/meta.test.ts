@@ -49,16 +49,26 @@ describe('métadonnées SEO', () => {
     }
   });
 
+  it('décrit la page de crédits et de licence', () => {
+    const meta = getRouteMeta({ name: 'credits' });
+    expect(meta.title).toBe('Crédits et licence — MonoQuest');
+    expect(meta.canonical).toBe(`${SITE_URL}/credits/`);
+    expect(meta.robots).toBe('index,follow');
+    expect(meta.description).toContain('Ms-PL');
+    expect(meta.description).toContain('CC BY-SA 4.0');
+  });
+
   it('liste toutes les URLs publiques avec un slash final', () => {
     const paths = getPublicPaths();
-    expect(paths).toHaveLength(32);
+    expect(paths).toHaveLength(33);
     expect(new Set(paths).size).toBe(paths.length);
     expect(paths.every((path) => path.startsWith('/') && path.endsWith('/'))).toBe(true);
     expect(paths).toContain('/cours/sauvegarde/');
     expect(paths).toContain('/glossaire/');
+    expect(paths).toContain('/credits/');
 
     const routes = getPrerenderRoutes();
-    expect(routes).toHaveLength(32);
+    expect(routes).toHaveLength(paths.length);
     expect(routes.map((route) => getRoutePath(route))).toEqual(paths);
   });
 });

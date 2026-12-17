@@ -1,4 +1,5 @@
 import type { QuizQuestion } from './types';
+import { MONOGAME_VERSION } from './version';
 
 export const examQuestions: QuizQuestion[] = [
   {
@@ -22,8 +23,7 @@ export const examQuestions: QuizQuestion[] = [
       'mgcb new DungeonSlime',
     ],
     correct: 0,
-    explanation:
-      'mgdesktopgl est le nom court du modèle classique « MonoGame Cross-Platform OpenGL Desktop Application » (net9.0, MGCB). Le modèle recommandé pour un nouveau projet en 3.8.6.1 est dotnet new monogame -n DungeonSlime --Platforms gl (net10.0, Content Builder).',
+    explanation: `mgdesktopgl est le nom court du modèle classique « MonoGame Cross-Platform OpenGL Desktop Application » (net9.0, MGCB). Le modèle recommandé pour un nouveau projet en ${MONOGAME_VERSION} est dotnet new monogame -n DungeonSlime --Platforms gl (net10.0, Content Builder).`,
   },
   {
     question: 'Quel est l’ordre de démarrage correct d’un jeu MonoGame ?',

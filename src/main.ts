@@ -17,6 +17,7 @@ let cleanup: (() => void) | null = null;
 let currentRoute: Route = parseRoute();
 let renderSequence = 0;
 let hasRendered = false;
+let transitionTimer: number | undefined;
 
 // En production, la coquille et le contenu de la page sont déjà pré-rendus.
 // On les conserve jusqu'à ce que le rendu client soit prêt.
@@ -135,6 +136,10 @@ async function buildView(route: Route): Promise<ViewResult> {
       const module = await import('./components/glossary');
       return { html: module.renderGlossary() };
     }
+    case 'credits': {
+      const module = await import('./components/credits');
+      return { html: module.renderCredits() };
+    }
     case 'notfound': {
       const module = await import('./components/notfound');
       return { html: module.renderNotFound() };
@@ -162,8 +167,21 @@ function markExternalLinks(root: ParentNode): void {
   });
 }
 
+// Transition discrète entre deux pages ; ignorée si l’utilisateur préfère réduire les animations.
+function playPageTransition(): void {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  view.classList.remove('is-entering');
+  // Force un reflow pour rejouer l’animation d’une route à l’autre.
+  void view.offsetWidth;
+  view.classList.add('is-entering');
+  window.clearTimeout(transitionTimer);
+  transitionTimer = window.setTimeout(() => view.classList.remove('is-entering'), 280);
+}
+
 async function renderRoute(): Promise<void> {
   const sequence = ++renderSequence;
+  window.clearTimeout(transitionTimer);
+  view.classList.remove('is-entering');
   cleanup?.();
   cleanup = null;
 
@@ -228,7 +246,10 @@ async function renderRoute(): Promise<void> {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
-  if (!isFirstRender) focusNewPage();
+  if (!isFirstRender) {
+    playPageTransition();
+    focusNewPage();
+  }
 }
 
 function setupChrome(): void {

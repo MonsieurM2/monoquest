@@ -1,4 +1,5 @@
 import type { ModuleId } from './types';
+import { DOTNET_VERSION, MONOGAME_VERSION } from './version';
 
 export interface ExpressStep {
   number: string;
@@ -21,7 +22,7 @@ export const expressSteps: ExpressStep[] = [
   {
     number: '01',
     title: 'Installer et lancer',
-    text: 'SDK .NET 10, modèles MonoGame 3.8.6.1, un projet mgdesktopgl et une fenêtre bleu bleuet.',
+    text: `SDK .NET ${DOTNET_VERSION}, modèles MonoGame ${MONOGAME_VERSION}, un projet mgdesktopgl et une fenêtre bleu bleuet.`,
     href: '/cours/installation',
     label: 'Chapitre 02 · Installer son environnement',
   },

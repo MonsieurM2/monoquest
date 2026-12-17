@@ -44,6 +44,17 @@ describe('quiz au clavier', () => {
     setupQuiz(root, questions, 'dom-test');
 
     const quiz = root.querySelector<HTMLElement>('[data-quiz]')!;
+    const start = quiz.querySelector<HTMLButtonElement>('[data-quiz-start]');
+    expect(start).not.toBeNull();
+    expect(quiz.querySelector('[data-quiz-option]')).toBeNull();
+    // Les raccourcis clavier restent inactifs tant que le quiz n’a pas commencé.
+    quiz.dispatchEvent(new KeyboardEvent('keydown', { key: '2', bubbles: true }));
+    expect(quiz.querySelector('[data-quiz-option]')).toBeNull();
+
+    start!.click();
+    expect(quiz.querySelectorAll('[data-quiz-option]')).toHaveLength(3);
+    expect(document.activeElement?.classList.contains('quiz-question')).toBe(true);
+
     quiz.dispatchEvent(new KeyboardEvent('keydown', { key: '2', bubbles: true }));
 
     const selected = quiz.querySelector<HTMLButtonElement>('.quiz-option.is-selected');
@@ -160,6 +171,10 @@ describe('annonces et focus du quiz', () => {
     const liveNode = live;
     expect(live.getAttribute('role')).toBe('status');
     expect(live.getAttribute('aria-live')).toBe('polite');
+    expect(quiz.querySelector('[data-quiz-start]')).not.toBeNull();
+
+    quiz.querySelector<HTMLButtonElement>('[data-quiz-start]')!.click();
+    expect(live.textContent).toContain('Quiz commencé.');
 
     quiz.dispatchEvent(new KeyboardEvent('keydown', { key: '2', bubbles: true }));
     expect(live.textContent).toContain('Option 2 sélectionnée');

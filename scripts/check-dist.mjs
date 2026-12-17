@@ -43,7 +43,19 @@ if (exists('sitemap.xml') && exists('robots.txt')) {
   const sitemap = readDist('sitemap.xml');
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
   if (new Set(locs).size !== locs.length) errors.push('sitemap : URLs en double');
-  if (locs.length !== 32) errors.push(`sitemap : ${locs.length} URLs au lieu de 32`);
+  const catalog = JSON.parse(readFileSync(join(root, 'src/data/catalog.json'), 'utf8'));
+  const staticPaths = [
+    '/',
+    '/parcours/',
+    '/bases-csharp/',
+    '/quiz-final/',
+    '/ressources/',
+    '/revision/',
+    '/glossaire/',
+    '/credits/',
+  ];
+  const expectedUrls = staticPaths.length + catalog.lessons.length;
+  if (locs.length !== expectedUrls) errors.push(`sitemap : ${locs.length} URLs au lieu de ${expectedUrls}`);
 
   const checkInternalLinks = (html, label) => {
     if (base === '/') return;

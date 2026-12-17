@@ -1,4 +1,4 @@
-import { DOTNET_VERSION } from '../data/site';
+import { DOTNET_VERSION } from '../data/version';
 import { icon } from '../lib/dom';
 
 interface Resource {

@@ -63,6 +63,14 @@ const lesson: Lesson = {
         },
       ],
     },
+    {
+      t: 'image',
+      src: '/images/boucle-de-jeu.svg',
+      alt: 'Schéma animé de la boucle de jeu : Update lit les entrées et met à jour la logique avec le delta time, puis Draw efface l’écran et dessine l’image ; la boucle recommence environ 60 fois par seconde.',
+      caption:
+        'La boucle Update / Draw et le delta time. Schéma original MonoQuest ; les animations s’arrêtent si tu préfères réduire les mouvements. <a href="/images/boucle-de-jeu.svg" target="_blank" rel="noreferrer">Ouvrir le schéma en grand</a>.',
+      wide: true,
+    },
     { t: 'h2', text: 'Les deux objets graphiques' },
     {
       t: 'p',

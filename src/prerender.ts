@@ -2,6 +2,7 @@
 // Le navigateur reçoit ainsi un contenu et des métadonnées SEO sans attendre
 // l'exécution du JavaScript, puis prend le relais pour l'interactivité.
 import { renderCourse } from './components/course';
+import { renderCredits } from './components/credits';
 import { renderCsharp } from './components/csharp';
 import { renderExam } from './components/exam';
 import { renderGlossary } from './components/glossary';
@@ -39,6 +40,8 @@ function renderView(route: Route): string {
       return renderRevision();
     case 'glossary':
       return renderGlossary();
+    case 'credits':
+      return renderCredits();
     case 'lesson': {
       const lesson = getAllLesson(route.slug);
       return lesson ? renderLesson(lesson) : renderNotFound();

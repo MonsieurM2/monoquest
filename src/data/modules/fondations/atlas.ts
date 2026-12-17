@@ -38,6 +38,14 @@ const lesson: Lesson = {
       alt: 'Exemple d’atlas Pong avec la raquette et la balle',
       caption: 'Un atlas Pong : deux sprites, une seule texture. Image : tutoriel officiel.',
     },
+    {
+      t: 'image',
+      src: '/images/atlas-de-textures.svg',
+      alt: 'Schéma animé d’un atlas de textures : une seule texture contient trois frames de slime et trois frames de chauve-souris ; un rectangle source sélectionne chaque frame et le GPU ne change pas de texture entre les sprites.',
+      caption:
+        'Un atlas, plusieurs sprites : le rectangle source choisit la région à dessiner. Schéma original MonoQuest. <a href="/images/atlas-de-textures.svg" target="_blank" rel="noreferrer">Ouvrir le schéma en grand</a>.',
+      wide: true,
+    },
     { t: 'h2', text: 'Décrire les régions en XML' },
     {
       t: 'p',

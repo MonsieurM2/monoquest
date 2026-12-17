@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { DOTNET_VERSION, MONOGAME_VERSION } from './data/version';
 import { buildStaticPages } from './prerender';
 
 describe('pré-rendu statique', () => {
@@ -22,14 +23,27 @@ describe('pré-rendu statique', () => {
     const home = pages.find((page) => page.path === '/');
     expect(home?.html).toContain('Apprends le C#');
     expect(home?.html).toContain('25');
+    expect(home?.html).toContain('Tutoriel MonoGame adapté');
+    expect(home?.html).toContain(`MonoGame ${MONOGAME_VERSION}`);
+    expect(home?.html).toContain(`Vérifié pour MonoGame ${MONOGAME_VERSION}`);
+    expect(home?.html).toContain(`.NET ${DOTNET_VERSION}`);
 
     const lesson = pages.find((page) => page.path === '/cours/sauvegarde/');
     expect(lesson?.meta.title).toBe('Sauvegarder la progression du joueur — MonoQuest');
     expect(lesson?.html).toContain('Sauvegarder la progression du joueur');
     expect(lesson?.html).toContain('data-quiz');
+    expect(lesson?.html).toContain('data-quiz-start');
+    expect(lesson?.html).toContain('Pas encore commencé');
 
     const glossary = pages.find((page) => page.path === '/glossaire/');
     expect(glossary?.html).toContain('Glossaire, FAQ et erreurs fréquentes');
+
+    const credits = pages.find((page) => page.path === '/credits/');
+    expect(credits?.meta.title).toBe('Crédits et licence — MonoQuest');
+    expect(credits?.html).toContain('MonoGame Foundation');
+    expect(credits?.html).toContain('CC BY-SA 4.0');
+    expect(credits?.html).toContain('Ms-PL');
+    expect(credits?.html).toContain('LICENSE');
   });
 
   it('prépare une page 404 en noindex avec recherche et chapitres suggérés', () => {

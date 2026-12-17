@@ -54,6 +54,13 @@ const pages: SearchEntry[] = [
     ].join(' '),
   },
   {
+    title: 'Crédits et licence',
+    description: 'Auteurs, licences et crédits du tutoriel, des contenus et du site MonoQuest.',
+    url: '/credits',
+    kind: 'Page',
+    meta: 'À propos',
+  },
+  {
     title: 'Glossaire et FAQ',
     description: 'Le vocabulaire du cours, les questions fréquentes et les erreurs à éviter.',
     url: '/glossaire',
@@ -96,7 +103,26 @@ function renderSearchDialog(): string {
       </div>
       <p class="sr-only" id="search-status" data-search-count role="status" aria-live="polite"></p>
       <div class="search-results" data-search-results>
-        <p class="search-empty" data-search-empty></p>
+        <div class="search-empty" data-search-empty hidden>
+          <div class="search-empty-art" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none">
+              <circle cx="32" cy="32" r="30" fill="currentColor" opacity=".08"/>
+              <circle cx="28" cy="28" r="11" stroke="currentColor" stroke-width="2.4"/>
+              <path d="m36.5 36.5 10 10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M23.5 30.5c0-3 2-5 4.5-5s4.5 2 4.5 5v3h-9v-3Z" fill="currentColor" opacity=".55"/>
+            </svg>
+          </div>
+          <p class="search-empty-title" data-search-empty-title></p>
+          <p class="search-empty-text" data-search-empty-text></p>
+          <div class="search-empty-suggestions" data-search-suggestions hidden>
+            <span>Essaie une piste :</span>
+            <button class="search-chip" type="button" data-search-suggestion="sprite">sprite</button>
+            <button class="search-chip" type="button" data-search-suggestion="collision">collision</button>
+            <button class="search-chip" type="button" data-search-suggestion="scène">scène</button>
+            <button class="search-chip" type="button" data-search-suggestion="audio">audio</button>
+          </div>
+          <button class="btn btn-secondary btn-sm search-retry" type="button" data-search-retry hidden>Réessayer</button>
+        </div>
         <div class="search-results-list" id="search-results" role="listbox" aria-label="Résultats de recherche"></div>
       </div>
       <div class="search-footer">
@@ -112,6 +138,10 @@ let dialog: HTMLDialogElement | null = null;
 let input: HTMLInputElement | null = null;
 let results: HTMLElement | null = null;
 let emptyMessage: HTMLElement | null = null;
+let emptyTitle: HTMLElement | null = null;
+let emptyText: HTMLElement | null = null;
+let emptySuggestions: HTMLElement | null = null;
+let emptyRetry: HTMLButtonElement | null = null;
 let list: HTMLElement | null = null;
 let status: HTMLElement | null = null;
 let entries: SearchEntry[] | null = null;
@@ -134,11 +164,15 @@ function updateActiveDescendant(): void {
   }
 }
 
-function showEmpty(message: string): void {
+function showEmpty(title: string, text = '', mode: 'loading' | 'empty' | 'error' = 'empty'): void {
   if (emptyMessage) {
-    emptyMessage.textContent = message;
     emptyMessage.hidden = false;
+    emptyMessage.dataset.mode = mode;
   }
+  if (emptyTitle) emptyTitle.textContent = title;
+  if (emptyText) emptyText.textContent = text;
+  if (emptySuggestions) emptySuggestions.hidden = mode !== 'empty';
+  if (emptyRetry) emptyRetry.hidden = mode !== 'error';
   if (list) list.innerHTML = '';
   current = [];
   updateActiveDescendant();
@@ -148,19 +182,24 @@ function renderResults(): void {
   if (!results || !list || !emptyMessage) return;
 
   if (!entries) {
-    showEmpty('Chargement de l’index…');
+    showEmpty('Chargement de l’index…', 'Les chapitres et les pages du site arrivent dans un instant.', 'loading');
     updateStatus('Chargement de l’index de recherche.');
     return;
   }
 
   if (current.length === 0) {
-    showEmpty('Aucun résultat. Essaie « sprite », « collision » ou « audio ».');
+    const query = input?.value.trim() ?? '';
+    showEmpty(
+      'Aucun résultat',
+      query
+        ? `Rien ne correspond à « ${query} ». Essaie un mot plus court, un synonyme ou une piste ci-dessous.`
+        : 'Essaie un mot plus court ou une autre piste ci-dessous.',
+    );
     updateStatus('Aucun résultat.');
     return;
   }
 
   emptyMessage.hidden = true;
-  emptyMessage.textContent = '';
   const active = current[activeIndex];
   updateStatus(
     `${current.length} résultat${current.length > 1 ? 's' : ''} disponible${current.length > 1 ? 's' : ''}.${
@@ -186,6 +225,21 @@ function renderResults(): void {
   fixInternalUrls(results);
 }
 
+function startIndexLoad(): Promise<SearchEntry[]> {
+  if (!entriesPromise) {
+    entriesPromise = buildEntries()
+      .then((loaded) => {
+        entries = loaded;
+        return loaded;
+      })
+      .catch(() => {
+        entriesPromise = null;
+        throw new Error('search-index-failed');
+      });
+  }
+  return entriesPromise;
+}
+
 function closeDialog(skipRestore = false): void {
   if (!dialog?.open) return;
   skipRestoreFocus = skipRestore;
@@ -200,6 +254,10 @@ function ensureDialog(): void {
   input = document.querySelector<HTMLInputElement>('#search-input');
   results = document.querySelector<HTMLElement>('[data-search-results]');
   emptyMessage = document.querySelector<HTMLElement>('[data-search-empty]');
+  emptyTitle = document.querySelector<HTMLElement>('[data-search-empty-title]');
+  emptyText = document.querySelector<HTMLElement>('[data-search-empty-text]');
+  emptySuggestions = document.querySelector<HTMLElement>('[data-search-suggestions]');
+  emptyRetry = document.querySelector<HTMLButtonElement>('[data-search-retry]');
   list = document.querySelector<HTMLElement>('#search-results');
   status = document.querySelector<HTMLElement>('[data-search-count]');
   if (!dialog || !input || !results || !emptyMessage || !list) return;
@@ -208,6 +266,37 @@ function ensureDialog(): void {
     const target = event.target as Element;
     if (target === dialog || target.closest('[data-search-close]')) {
       closeDialog();
+      return;
+    }
+    const suggestion = target.closest<HTMLElement>('[data-search-suggestion]');
+    if (suggestion && input) {
+      input.value = suggestion.dataset.searchSuggestion ?? '';
+      activeIndex = 0;
+      current = entries ? searchEntries(input.value, entries) : [];
+      renderResults();
+      input.focus();
+      return;
+    }
+    if (target.closest('[data-search-retry]')) {
+      entries = null;
+      entriesPromise = null;
+      showEmpty('Chargement de l’index…', 'Les chapitres et les pages du site arrivent dans un instant.', 'loading');
+      updateStatus('Chargement de l’index de recherche.');
+      void startIndexLoad()
+        .then((loaded) => {
+          if (entries !== loaded || !dialog?.open) return;
+          current = searchEntries(input?.value ?? '', loaded);
+          activeIndex = 0;
+          renderResults();
+        })
+        .catch(() => {
+          showEmpty(
+            'Recherche indisponible',
+            'Impossible de charger l’index. Vérifie ta connexion, puis réessaie.',
+            'error',
+          );
+          updateStatus('La recherche n’a pas pu être chargée.');
+        });
       return;
     }
     if (target.closest('[data-search-result]')) closeDialog(true);
@@ -276,28 +365,20 @@ export async function openSearch(): Promise<void> {
   }
   window.setTimeout(() => input?.focus(), 20);
 
-  if (!entries && !entriesPromise) {
-    entriesPromise = buildEntries()
-      .then((loaded) => {
-        entries = loaded;
-        return loaded;
-      })
-      .catch(() => {
-        entriesPromise = null;
-        throw new Error('search-index-failed');
-      });
-  }
-
-  if (!entries && entriesPromise) {
+  if (!entries) {
     try {
-      const loaded = await entriesPromise;
+      const loaded = await startIndexLoad();
       if (entries !== loaded) return;
       if (!dialog.open) return;
       current = searchEntries(input.value, loaded);
       activeIndex = 0;
       renderResults();
     } catch {
-      showEmpty('Impossible de charger la recherche. Recharge la page et réessaie.');
+      showEmpty(
+        'Recherche indisponible',
+        'Impossible de charger l’index. Vérifie ta connexion, puis réessaie.',
+        'error',
+      );
       updateStatus('La recherche n’a pas pu être chargée.');
     }
   }

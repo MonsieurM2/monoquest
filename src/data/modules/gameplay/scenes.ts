@@ -49,6 +49,14 @@ const lesson: Lesson = {
       html: 'Plutôt que de changer la scène immédiatement au milieu d’un <code>Update</code>, <code>Core</code> stocke la scène suivante et effectue la transition entre deux frames. Cela évite de détruire l’objet en cours d’utilisation.',
     },
     {
+      t: 'image',
+      src: '/images/gestion-des-scenes.svg',
+      alt: 'Schéma animé d’un changement de scène : ChangeScene mémorise la scène suivante, puis TransitionScene libère l’ancienne scène avec Dispose et Content.Unload avant d’initialiser la nouvelle avec Initialize et LoadContent.',
+      caption:
+        'Changer de scène entre deux frames, sans détruire la scène active pendant son Update. Schéma original MonoQuest. <a href="/images/gestion-des-scenes.svg" target="_blank" rel="noreferrer">Ouvrir le schéma en grand</a>.',
+      wide: true,
+    },
+    {
       t: 'code',
       lang: 'csharp',
       title: 'Core.cs — extraits',

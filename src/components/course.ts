@@ -59,7 +59,14 @@ export function renderCourse(): string {
           progressIssue === 'corrupt'
             ? `<p class="progress-notice is-warning" role="status">Ta progression enregistrée dans ce navigateur était illisible ou corrompue. Elle a été ignorée pour éviter une erreur. Tu peux repartir de zéro avec « Réinitialiser la progression » en bas de page.</p>`
             : done === 0
-              ? `<p class="progress-notice" role="status">Ta progression est vide pour l’instant. Termine le chapitre 01 ou passe un quiz pour la voir apparaître ici. Tout reste enregistré dans ce navigateur.</p>`
+              ? `<div class="progress-notice progress-empty">
+                  <span class="progress-empty-icon">${icon('sparkle')}</span>
+                  <div class="progress-empty-copy">
+                    <p class="progress-empty-title">Ta progression est vide pour l’instant.</p>
+                    <p>Termine le chapitre 01 ou passe un quiz pour la voir apparaître ici. Tout reste enregistré dans ce navigateur.</p>
+                  </div>
+                  <a class="btn btn-secondary btn-sm progress-empty-action" href="/cours/${lessonSlugs[0]}" data-link>Ouvrir le chapitre 01 ${icon('arrow-right')}</a>
+                </div>`
               : ''
         }
 

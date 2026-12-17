@@ -10,7 +10,16 @@ import { expressSteps, moduleSheets } from './revision';
 import { type Block, type LessonMeta, MODULES } from './types';
 import { validateContent } from './validate';
 
-const pagePaths = new Set(['/', '/parcours', '/bases-csharp', '/quiz-final', '/ressources', '/revision', '/glossaire']);
+const pagePaths = new Set([
+  '/',
+  '/parcours',
+  '/bases-csharp',
+  '/quiz-final',
+  '/ressources',
+  '/revision',
+  '/glossaire',
+  '/credits',
+]);
 const lessonSlugs = new Set(allLessons.map((lesson) => lesson.slug));
 const moduleIds = new Set(MODULES.map((module) => module.id));
 
@@ -62,6 +71,7 @@ function internalLinks(html: string): string[] {
 
 function isValidInternalPath(path: string): boolean {
   if (pagePaths.has(path)) return true;
+  if (path.startsWith('/images/')) return existsSync(resolve(process.cwd(), 'public', path.slice(1)));
   const lesson = path.match(/^\/cours\/([a-z0-9-]+)$/);
   return Boolean(lesson?.[1] && lessonSlugs.has(lesson[1]));
 }

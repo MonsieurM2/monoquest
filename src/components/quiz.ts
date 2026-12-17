@@ -1,5 +1,5 @@
 import type { QuizQuestion } from '../data/types';
-import { escapeHtml } from '../lib/dom';
+import { escapeHtml, icon, slimeMark } from '../lib/dom';
 import { recordQuiz } from '../lib/progress';
 import { quizOutcome } from '../lib/quiz-score';
 import { renderCode } from './blocks';
@@ -15,9 +15,35 @@ interface QuizState {
   locked: boolean;
   answers: number[];
   finished: boolean;
+  started: boolean;
 }
 
 const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+// État vide accessible, pré-rendu dans la page tant que le quiz n’a pas commencé.
+function renderQuizStart(questions: QuizQuestion[]): string {
+  const count = questions.length;
+  return `<div class="quiz-start">
+    <div class="quiz-start-art" aria-hidden="true">
+      <span class="quiz-start-slime">${slimeMark(86)}</span>
+      <span class="quiz-start-status">Pas encore commencé</span>
+    </div>
+    <div class="quiz-start-copy">
+      <p class="quiz-meta">${count} question${count > 1 ? 's' : ''} ${count > 1 ? 't’attendent' : 't’attend'}</p>
+      <h3 class="quiz-start-title" tabindex="-1">Prêt à te tester ?</h3>
+      <p class="quiz-start-text">
+        Chaque réponse est expliquée, sans chronomètre. Tu peux recommencer autant de fois que tu veux :
+        seul ton meilleur score est conservé dans ce navigateur.
+      </p>
+      <ul class="quiz-start-points">
+        <li>${icon('check')} ${count} question${count > 1 ? 's' : ''} à choix unique</li>
+        <li>${icon('lightbulb')} Une explication après chaque réponse</li>
+        <li>${icon('reset')} Recommencer ou refaire seulement tes erreurs</li>
+      </ul>
+      <button class="btn btn-primary" type="button" data-quiz-start>${icon('play')} Commencer le quiz</button>
+    </div>
+  </div>`;
+}
 
 export function renderQuiz(questions: QuizQuestion[], id: string, options: QuizOptions = {}): string {
   return `<section class="quiz-card" data-quiz data-quiz-id="${escapeHtml(id)}" aria-labelledby="${escapeHtml(id)}-title">
@@ -29,9 +55,9 @@ export function renderQuiz(questions: QuizQuestion[], id: string, options: QuizO
       </div>
       <span class="quiz-badge">${questions.length} question${questions.length > 1 ? 's' : ''}</span>
     </div>
-    <div class="quiz-track" aria-hidden="true"><span data-quiz-track></span></div>
+    <div class="quiz-track" aria-hidden="true"><span data-quiz-track style="width:0%"></span></div>
     <p class="sr-only" data-quiz-live role="status" aria-live="polite" aria-atomic="true"></p>
-    <div class="quiz-content" data-quiz-content></div>
+    <div class="quiz-content" data-quiz-content>${renderQuizStart(questions)}</div>
   </section>`;
 }
 
@@ -52,6 +78,7 @@ export function setupQuiz(root: ParentNode, questions: QuizQuestion[], id: strin
     locked: false,
     answers: [],
     finished: false,
+    started: false,
   };
 
   const outcome = () => quizOutcome(activeQuestions, state.answers);
@@ -70,6 +97,7 @@ export function setupQuiz(root: ParentNode, questions: QuizQuestion[], id: strin
     state.locked = false;
     state.answers = [];
     state.finished = false;
+    state.started = true;
     renderQuestion('first-option');
     announce(`Recommencer. Question 1 sur ${activeQuestions.length}.`);
   };
@@ -213,7 +241,7 @@ export function setupQuiz(root: ParentNode, questions: QuizQuestion[], id: strin
   };
 
   quiz.addEventListener('keydown', (event) => {
-    if (state.locked || state.finished) return;
+    if (!state.started || state.locked || state.finished) return;
     const target = event.target as Element | null;
     // Entrée sur une option déjà choisie valide la réponse.
     if (event.key === 'Enter' && state.selected !== null && target?.closest('[data-quiz-option]')) {
@@ -231,6 +259,13 @@ export function setupQuiz(root: ParentNode, questions: QuizQuestion[], id: strin
 
   content.addEventListener('click', (event) => {
     const target = event.target as Element;
+
+    if (target.closest('[data-quiz-start]')) {
+      state.started = true;
+      renderQuestion('question');
+      announce(`Quiz commencé. Question 1 sur ${activeQuestions.length}.`);
+      return;
+    }
 
     const option = target.closest<HTMLElement>('[data-quiz-option]');
     if (option && !state.locked) {
@@ -279,5 +314,8 @@ export function setupQuiz(root: ParentNode, questions: QuizQuestion[], id: strin
     }
   });
 
-  renderQuestion();
+  if (!content.querySelector('[data-quiz-start]')) {
+    content.innerHTML = renderQuizStart(activeQuestions);
+  }
+  track.style.width = '0%';
 }

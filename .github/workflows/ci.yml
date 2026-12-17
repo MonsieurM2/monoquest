@@ -39,8 +39,8 @@ jobs:
       - name: Vérifier les liens externes
         run: npm run check:links
 
-      - name: Installer Chromium pour Playwright
-        run: npx playwright install --with-deps chromium
+      - name: Installer Chromium, Firefox et WebKit pour Playwright
+        run: npx playwright install --with-deps chromium firefox webkit
 
       - name: Tests de bout en bout et accessibilité (axe)
         run: npm run test:e2e

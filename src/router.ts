@@ -27,6 +27,7 @@ export type Route =
   | { name: 'resources' }
   | { name: 'revision' }
   | { name: 'glossary' }
+  | { name: 'credits' }
   | { name: 'notfound'; path: string };
 
 export function parseRoute(pathname = window.location.pathname, base = BASE): Route {
@@ -39,6 +40,7 @@ export function parseRoute(pathname = window.location.pathname, base = BASE): Ro
   if (path === '/ressources') return { name: 'resources' };
   if (path === '/revision') return { name: 'revision' };
   if (path === '/glossaire') return { name: 'glossary' };
+  if (path === '/credits') return { name: 'credits' };
 
   const lesson = path.match(/^\/cours\/([a-z0-9-]+)$/);
   if (lesson?.[1]) return { name: 'lesson', slug: lesson[1] };

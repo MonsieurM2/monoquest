@@ -61,9 +61,15 @@ test.describe('quiz', () => {
     await page.goto('cours/sauvegarde/');
     const quiz = page.locator('[data-quiz]');
     await expect(quiz).toBeVisible();
+    await expect(quiz.locator('[data-quiz-start]')).toBeVisible();
+    await expect(quiz.locator('.quiz-start-status')).toContainText('Pas encore commencé');
+    await expect(quiz.locator('[data-quiz-option]')).toHaveCount(0);
+    await quiz.locator('[data-quiz-start]').click();
     await expect(quiz.locator('[data-quiz-option="0"]')).toBeVisible();
+    await expect(quiz.locator('.quiz-question')).toBeFocused();
     const live = quiz.locator('[data-quiz-live]');
     await expect(live).toHaveAttribute('aria-live', 'polite');
+    await expect(live).toContainText('Quiz commencé.');
 
     await quiz.locator('[data-quiz-option="0"]').click();
     await expect(quiz.locator('[data-quiz-option="0"]')).toBeFocused();
@@ -124,6 +130,7 @@ test.describe('progression', () => {
   test('affiche un message si la progression est vide', async ({ page }) => {
     await page.goto('parcours/');
     await expect(page.locator('.progress-notice')).toContainText('Ta progression est vide');
+    await expect(page.locator('.progress-empty-action')).toContainText('Ouvrir le chapitre 01');
   });
 });
 
@@ -158,7 +165,13 @@ test.describe('recherche', () => {
     await input.fill('zzzz-introuvable');
     await expect(page.locator('[data-search-empty]')).toBeVisible();
     await expect(page.locator('[data-search-empty]')).not.toHaveText('');
+    await expect(page.locator('.search-empty-title')).toHaveText('Aucun résultat');
+    await expect(page.locator('[data-search-empty]')).toContainText('zzzz-introuvable');
     await expect(input).not.toHaveAttribute('aria-activedescendant', /.+/);
+    await page.locator('[data-search-suggestion="collision"]').click();
+    await expect(input).toHaveValue('collision');
+    await expect(input).toBeFocused();
+    await expect(options.first()).toBeVisible();
 
     await input.fill('collision');
     await expect(options.first()).toBeVisible();
@@ -187,6 +200,29 @@ test.describe('mobile', () => {
     await expect(page.locator('#mobile-nav')).toBeHidden();
   });
 
+  test('garde la version du hero sur une seule ligne', async ({ page }) => {
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('./');
+      await waitForApp(page);
+      const metrics = await page.evaluate(() => {
+        const eyebrow = document.querySelector<HTMLElement>('.hero-eyebrow')!;
+        const version = document.querySelector<HTMLElement>('.eyebrow-version')!;
+        const er = eyebrow.getBoundingClientRect();
+        const vr = version.getBoundingClientRect();
+        return {
+          eyebrowHeight: er.height,
+          versionRight: vr.right,
+          eyebrowRight: er.right,
+          viewport: window.innerWidth,
+        };
+      });
+      expect(metrics.eyebrowHeight, `largeur ${width}`).toBeLessThan(38);
+      expect(metrics.versionRight, `largeur ${width}`).toBeLessThanOrEqual(metrics.eyebrowRight + 1);
+      expect(metrics.versionRight, `largeur ${width}`).toBeLessThanOrEqual(metrics.viewport);
+    }
+  });
+
   test('affiche le sommaire persistant et le referme avec Échap', async ({ page }) => {
     await page.goto('cours/monogame/');
     await waitForApp(page);
@@ -203,8 +239,46 @@ test.describe('mobile', () => {
   });
 });
 
+test.describe('transitions de page', () => {
+  test('ajoute une transition discrète entre deux pages', async ({ page }) => {
+    await page.goto('./');
+    await waitForApp(page);
+    await page.evaluate(() => {
+      const main = document.querySelector('#contenu')!;
+      new MutationObserver(() => {
+        if (main.classList.contains('is-entering')) document.documentElement.dataset.transitionSeen = '1';
+      }).observe(main, { attributes: true, attributeFilter: ['class'] });
+    });
+    await page.getByRole('link', { name: /Voir le programme/ }).click();
+    await expect(page.locator('h1')).toContainText('De ton premier projet');
+    await expect(page.locator('html')).toHaveAttribute('data-transition-seen', '1');
+  });
+
+  test('désactive la transition si prefers-reduced-motion est actif', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('./');
+    await waitForApp(page);
+    await page.evaluate(() => {
+      const main = document.querySelector('#contenu')!;
+      new MutationObserver(() => {
+        if (main.classList.contains('is-entering')) document.documentElement.dataset.transitionSeen = '1';
+      }).observe(main, { attributes: true, attributeFilter: ['class'] });
+    });
+    await page.getByRole('link', { name: /Voir le programme/ }).click();
+    await expect(page.locator('h1')).toContainText('De ton premier projet');
+    await page.waitForTimeout(350);
+    await expect(page.locator('html')).not.toHaveAttribute('data-transition-seen', '1');
+    const animationName = await page
+      .locator('#contenu > .page')
+      .evaluate((element) => getComputedStyle(element).animationName);
+    expect(animationName).toBe('none');
+  });
+});
+
 test.describe('accessibilité axe', () => {
-  const routes = ['', 'parcours/', 'cours/sauvegarde/', 'glossaire/', 'quiz-final/'];
+  // axe analyse six pages et la recherche : Firefox approche les 40 s.
+  test.describe.configure({ timeout: 90_000 });
+  const routes = ['', 'parcours/', 'cours/sauvegarde/', 'glossaire/', 'credits/', 'quiz-final/'];
 
   for (const scheme of ['light', 'dark'] as const) {
     test(`aucune violation axe en thème ${scheme}`, async ({ page }) => {
