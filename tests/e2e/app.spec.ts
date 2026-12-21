@@ -57,50 +57,90 @@ test.describe('navigation et pages', () => {
     await expect(page.locator('#search-dialog')).toBeVisible();
   });
 
-  test('ouvre le sommaire du cours depuis le bord gauche et le referme avec Échap', async ({ page }) => {
+  test('fusionne les deux bandeaux à gauche : sommaire du chapitre puis sommaire du cours', async ({ page }) => {
     await page.goto('cours/monogame/');
     await waitForApp(page);
-    const toggle = page.locator('[data-toc-toggle]');
+    const band = page.locator('[data-toc-aside]');
+    const chapterToc = page.locator('[data-toc-view]');
     const rail = page.locator('[data-course-rail]');
-    // Le sommaire du chapitre reste affiché à droite, sans bouton ni voile.
-    const chapterToc = page.locator('.lesson-aside');
+    const toggle = page.locator('[data-toc-toggle]');
+    // Par défaut, le bandeau gauche affiche l'ancien bandeau de droite.
+    await expect(band).toBeVisible();
+    const bandBox = await band.boundingBox();
+    expect(Math.round(bandBox?.x ?? 999)).toBe(0);
+    expect(bandBox?.width ?? 0).toBeGreaterThanOrEqual(240);
+    await expect(band).toHaveAttribute('aria-labelledby', 'toc-heading');
     await expect(chapterToc).toBeVisible();
-    await expect(chapterToc).not.toHaveAttribute('inert', '');
-    await expect(chapterToc.locator('[data-toc-close]')).toHaveCount(0);
-    await expect(page.locator('.aside-overlay')).toHaveCount(1);
-    await expect(page.locator('.aside-overlay')).toBeHidden();
+    await expect(chapterToc).toContainText('Dans ce chapitre');
+    await expect(chapterToc.locator('.toc-link').first()).toBeVisible();
+    await expect(rail).toBeHidden();
+    await expect(rail).toHaveAttribute('inert', '');
     await expect(toggle).toBeVisible();
-    await expect(toggle).toContainText('Sommaire du cours');
     await expect(toggle).toHaveAttribute('aria-controls', 'course-rail');
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    const box = await toggle.boundingBox();
-    expect(box?.x ?? 1).toBeLessThanOrEqual(1);
-    await expect(rail).not.toHaveClass(/is-open/);
-    await expect(rail).toHaveAttribute('inert', '');
+    // Le bouton trois tirets remplace le sommaire du chapitre par le sommaire du cours.
     await toggle.click();
-    await expect(rail).toHaveClass(/is-open/);
-    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    await expect(toggle).toBeHidden();
+    await expect(rail).toBeVisible();
+    await expect(rail).toContainText('Sommaire du cours');
     await expect(rail).not.toHaveAttribute('inert', '');
-    // Attendre la fin de la transition d'ouverture avant de mesurer le bord gauche.
-    await expect.poll(async () => Math.round((await rail.boundingBox())?.x ?? -999)).toBe(0);
-    await expect(page.locator('html')).toHaveClass(/toc-open/);
-    expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe('hidden');
-    // Le focus reste piégé dans le tiroir : dernier lien puis retour au bouton de fermeture.
-    await page.keyboard.press('Shift+Tab');
-    await expect(rail.locator('a').last()).toBeFocused();
-    await page.keyboard.press('Tab');
+    await expect(chapterToc).toBeHidden();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(band).toHaveAttribute('aria-labelledby', 'rail-heading');
+    await expect(rail.getByRole('navigation', { name: 'Sommaire du cours' })).toBeVisible();
+    await expect(rail.locator('.rail-link.is-current')).toHaveCount(1);
+    const railBox = await rail.boundingBox();
+    const openBandBox = await band.boundingBox();
+    expect(Math.round(openBandBox?.x ?? 999)).toBe(0);
+    expect(railBox?.x ?? 999).toBeGreaterThanOrEqual(openBandBox?.x ?? 0);
+    expect((railBox?.x ?? 999) + (railBox?.width ?? 0)).toBeLessThanOrEqual(
+      (openBandBox?.x ?? 0) + (openBandBox?.width ?? 0) + 1,
+    );
+    // En desktop, le bandeau reste dans la page : ni voile, ni verrou, ni fond inerte.
+    await expect(page.locator('.aside-overlay')).toBeHidden();
+    await expect(page.locator('html')).not.toHaveClass(/toc-open/);
+    await expect(page.locator('.lesson-main')).not.toHaveAttribute('inert', '');
     await expect(rail.locator('[data-toc-close]')).toBeFocused();
     await page.keyboard.press('Escape');
-    await expect(rail).not.toHaveClass(/is-open/);
-    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    await expect(toggle).toBeVisible();
-    await expect(page.locator('html')).not.toHaveClass(/toc-open/);
-    await expect(toggle).toBeFocused();
     await expect(chapterToc).toBeVisible();
+    await expect(rail).toBeHidden();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(band).toHaveAttribute('aria-labelledby', 'toc-heading');
+    await expect(toggle).toBeFocused();
+    // Le bouton de fermeture du sommaire du cours ramène aussi au sommaire du chapitre.
+    await toggle.click();
+    await expect(rail).toBeVisible();
+    await rail.locator('[data-toc-close]').click();
+    await expect(chapterToc).toBeVisible();
+    await expect(rail).toBeHidden();
+    await expect(toggle).toBeFocused();
+    // Le bandeau gauche reste collé en haut pendant la lecture.
+    await page.evaluate(() => window.scrollTo(0, 1600));
+    await expect(band).toBeInViewport();
   });
 
-  test('garde le sommaire du guide affiché à droite sans tiroir', async ({ page }) => {
+  test('adapte le sommaire du cours au redimensionnement entre desktop et mobile', async ({ page }) => {
+    await page.goto('cours/monogame/');
+    await waitForApp(page);
+    const band = page.locator('[data-toc-aside]');
+    const rail = page.locator('[data-course-rail]');
+    await page.locator('[data-toc-toggle]').click();
+    await expect(rail).toBeVisible();
+    // Passage en mobile : le sommaire du cours devient un tiroir avec voile et fond inerte.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator('.aside-overlay')).toBeVisible();
+    await expect(page.locator('html')).toHaveClass(/toc-open/);
+    await expect(page.locator('.lesson-main')).toHaveAttribute('inert', '');
+    await expect(rail).toBeVisible();
+    // Retour en desktop : le voile et le verrou disparaissent, le sommaire reste affiché.
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(page.locator('.aside-overlay')).toBeHidden();
+    await expect(page.locator('html')).not.toHaveClass(/toc-open/);
+    await expect(page.locator('.lesson-main')).not.toHaveAttribute('inert', '');
+    await expect(band).toHaveClass(/is-rail-open/);
+    await expect(rail).toBeVisible();
+  });
+
+  test('garde le sommaire du guide à gauche sans tiroir', async ({ page }) => {
     await page.goto('bases-csharp/');
     await waitForApp(page);
     const aside = page.locator('.guide-aside');
@@ -108,6 +148,8 @@ test.describe('navigation et pages', () => {
     await expect(aside).toContainText('Dans ce guide');
     await expect(page.locator('[data-toc-toggle]')).toHaveCount(0);
     await expect(page.locator('.guide-aside')).not.toHaveAttribute('inert', '');
+    const box = await aside.boundingBox();
+    expect(Math.round(box?.x ?? 999)).toBe(0);
     // Le sommaire précède le contenu dans le DOM comme à l'écran sur mobile.
     const asideBeforeMain = await page.evaluate(() => {
       const toc = document.querySelector('.guide-aside')!;
@@ -340,15 +382,42 @@ test.describe('mobile', () => {
       return Boolean(toc.compareDocumentPosition(main) & Node.DOCUMENT_POSITION_FOLLOWING);
     });
     expect(tocBeforeMain).toBe(true);
+    const band = page.locator('[data-toc-aside]');
+    const chapterToc = page.locator('[data-toc-view]');
+    const rail = page.locator('[data-course-rail]');
     const toggle = page.locator('[data-toc-toggle]');
     await expect(toggle).toBeVisible();
-    const position = await toggle.evaluate((element) => getComputedStyle(element).position);
-    expect(position).toBe('fixed');
+    // Le bouton menu est dans le bandeau, pas en position fixe, et fait 44 px de côté.
+    expect(await toggle.evaluate((element) => getComputedStyle(element).position)).toBe('static');
+    const toggleBox = await toggle.boundingBox();
+    expect(toggleBox?.width ?? 0).toBeGreaterThanOrEqual(44);
+    expect(toggleBox?.height ?? 0).toBeGreaterThanOrEqual(44);
+    await expect(rail).toBeHidden();
     await toggle.click();
-    await expect(page.locator('[data-course-rail]')).toHaveClass(/is-open/);
+    await expect(band).toHaveClass(/is-rail-open/);
+    await expect(chapterToc).toBeHidden();
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(rail).toBeVisible();
+    await expect(rail).not.toHaveAttribute('inert', '');
+    // Le sommaire du cours s'ouvre en tiroir collé au bord gauche.
+    await expect.poll(async () => Math.round((await rail.boundingBox())?.x ?? -999)).toBe(0);
+    // Le focus reste piégé dans le tiroir : dernier lien puis retour au bouton de fermeture.
+    await expect(rail.locator('[data-toc-close]')).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(rail.locator('a').last()).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(rail.locator('[data-toc-close]')).toBeFocused();
+    await expect(page.locator('.aside-overlay')).toBeVisible();
+    await expect(page.locator('html')).toHaveClass(/toc-open/);
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe('hidden');
+    await expect(page.locator('.lesson-main')).toHaveAttribute('inert', '');
     await page.keyboard.press('Escape');
-    await expect(page.locator('[data-course-rail]')).not.toHaveClass(/is-open/);
+    await expect(band).not.toHaveClass(/is-rail-open/);
+    await expect(chapterToc).toBeVisible();
+    await expect(rail).toBeHidden();
+    await expect(page.locator('.aside-overlay')).toBeHidden();
+    await expect(page.locator('html')).not.toHaveClass(/toc-open/);
+    await expect(page.locator('.lesson-main')).not.toHaveAttribute('inert', '');
     await expect(toggle).toBeFocused();
   });
 });
@@ -418,8 +487,9 @@ test.describe('accessibilité axe', () => {
       await page.goto('cours/monogame/');
       await waitForApp(page);
       await page.locator('[data-toc-toggle]').click();
-      await expect(page.locator('[data-course-rail]')).toHaveClass(/is-open/);
-      await expectNoAxeViolations(page, `${scheme} tiroir du cours`);
+      await expect(page.locator('[data-course-rail]')).toBeVisible();
+      await expect(page.locator('[data-toc-view]')).toBeHidden();
+      await expectNoAxeViolations(page, `${scheme} sommaire du cours`);
     });
   }
 

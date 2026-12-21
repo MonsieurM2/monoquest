@@ -1,31 +1,41 @@
-// Tiroir du sommaire du cours : fermé par défaut, ouvert par le bouton menu
-// trois tirets. Les attributs data-toc-* désignent ce tiroir ; data-toc-link
-// et la classe .toc servent au sommaire du chapitre, toujours affiché à droite.
-export function setupTocDrawer(signal: AbortSignal): void {
+// Bandeau gauche fusionné : en desktop, le sommaire du chapitre (« Dans ce
+// chapitre ») est affiché par défaut ; le bouton menu trois tirets le remplace
+// par le sommaire du cours dans le même bandeau. Sous 1024 px, le sommaire du
+// chapitre reste une bande compacte en haut de page et le sommaire du cours
+// s'ouvre en tiroir par-dessus la page.
+export function setupTocBand(signal: AbortSignal): void {
+  const band = document.querySelector<HTMLElement>('[data-toc-aside]');
+  const rail = document.querySelector<HTMLElement>('[data-course-rail]');
+  const tocView = document.querySelector<HTMLElement>('[data-toc-view]');
   const toggle = document.querySelector<HTMLButtonElement>('[data-toc-toggle]');
-  const aside = document.querySelector<HTMLElement>('[data-toc-aside]');
   const overlay = document.querySelector<HTMLElement>('[data-toc-overlay]');
-  if (!toggle || !aside) return;
+  if (!band || !rail || !tocView || !toggle) return;
+
+  // Même seuil que la requête média CSS (max-width: 1024px).
+  const narrow = typeof window.matchMedia === 'function' ? window.matchMedia('(max-width: 1024px)') : null;
+  const isNarrow = (): boolean => narrow?.matches ?? false;
+  const isOpen = (): boolean => band.classList.contains('is-rail-open');
 
   const focusableElements = (): HTMLElement[] =>
     Array.from(
-      aside.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'),
+      rail.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'),
     ).filter((element) => element.getClientRects().length > 0);
 
   const setScrollLock = (locked: boolean): void => {
     document.documentElement.classList.toggle('toc-open', locked);
   };
 
-  // Le voile ne suffit pas aux lecteurs d'écran : tout ce qui entoure le tiroir
-  // devient inerte pendant qu'il est ouvert, sans jamais inerter le tiroir.
+  // En mode tiroir, le voile ne suffit pas aux lecteurs d'écran : tout ce qui
+  // entoure le bandeau devient inerte pendant que le tiroir est ouvert, sans
+  // jamais inerter le bandeau lui-même.
   const setBackgroundInert = (inert: boolean): void => {
-    let current: HTMLElement | null = aside;
+    let current: HTMLElement | null = band;
     while (current && current !== document.body) {
       const parent: HTMLElement | null = current.parentElement;
       if (!parent) break;
       for (const sibling of Array.from(parent.children)) {
         if (!(sibling instanceof HTMLElement)) continue;
-        if (sibling === current || sibling === toggle || sibling === overlay) continue;
+        if (sibling === current || sibling === overlay) continue;
         if (inert) {
           if (!sibling.hasAttribute('inert')) {
             sibling.setAttribute('inert', '');
@@ -40,60 +50,71 @@ export function setupTocDrawer(signal: AbortSignal): void {
     }
   };
 
+  // Seul le mode tiroir (mobile) ajoute un voile, un verrou de défilement et
+  // un fond inerte. En desktop, le bandeau reste dans la page.
+  const syncOverlay = (): void => {
+    const drawer = isOpen() && isNarrow();
+    overlay?.toggleAttribute('hidden', !drawer);
+    setBackgroundInert(drawer);
+    setScrollLock(drawer);
+  };
+
   const close = (restoreFocus = false): void => {
-    const wasOpen = aside.classList.contains('is-open');
-    aside.classList.remove('is-open');
-    aside.setAttribute('inert', '');
-    overlay?.setAttribute('hidden', '');
+    const wasOpen = isOpen();
+    band.classList.remove('is-rail-open');
+    band.setAttribute('aria-labelledby', 'toc-heading');
+    rail.setAttribute('inert', '');
+    tocView.removeAttribute('inert');
     toggle.setAttribute('aria-expanded', 'false');
-    setBackgroundInert(false);
-    setScrollLock(false);
+    syncOverlay();
     if (restoreFocus && wasOpen) toggle.focus();
   };
 
   const open = (): void => {
-    aside.removeAttribute('inert');
-    aside.classList.add('is-open');
-    overlay?.removeAttribute('hidden');
+    band.classList.add('is-rail-open');
+    band.setAttribute('aria-labelledby', 'rail-heading');
+    rail.removeAttribute('inert');
+    tocView.setAttribute('inert', '');
     toggle.setAttribute('aria-expanded', 'true');
-    setBackgroundInert(true);
-    setScrollLock(true);
-    aside.querySelector<HTMLElement>('[data-toc-close]')?.focus();
+    syncOverlay();
+    rail.querySelector<HTMLElement>('[data-toc-close]')?.focus();
   };
 
   toggle.addEventListener(
     'click',
     () => {
-      if (aside.classList.contains('is-open')) close();
+      if (isOpen()) close();
       else open();
     },
     { signal },
   );
   overlay?.addEventListener('click', () => close(true), { signal });
-  aside.querySelector('[data-toc-close]')?.addEventListener('click', () => close(true), { signal });
-  aside.querySelectorAll('a').forEach((link) => {
+  rail.querySelector('[data-toc-close]')?.addEventListener('click', () => close(true), { signal });
+  rail.querySelectorAll('a').forEach((link) => {
     link.addEventListener('click', () => close(), { signal });
   });
+  const onModeChange = (): void => syncOverlay();
+  narrow?.addEventListener('change', onModeChange);
   document.addEventListener(
     'keydown',
     (event) => {
-      if (!aside.classList.contains('is-open')) return;
+      if (!isOpen()) return;
       if (event.key === 'Escape') {
         close(true);
         return;
       }
-      if (event.key !== 'Tab') return;
+      if (event.key !== 'Tab' || !isNarrow()) return;
       const focusables = focusableElements();
       const first = focusables[0];
       const last = focusables[focusables.length - 1];
       if (!first || !last) return;
       const current = document.activeElement;
       if (event.shiftKey) {
-        if (current === first || !aside.contains(current)) {
+        if (current === first || !rail.contains(current)) {
           event.preventDefault();
           last.focus();
         }
-      } else if (current === last || !aside.contains(current)) {
+      } else if (current === last || !rail.contains(current)) {
         event.preventDefault();
         first.focus();
       }
@@ -101,8 +122,8 @@ export function setupTocDrawer(signal: AbortSignal): void {
     { signal },
   );
   signal.addEventListener('abort', () => {
+    narrow?.removeEventListener('change', onModeChange);
     close();
-    setScrollLock(false);
   });
 }
 

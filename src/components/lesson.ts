@@ -2,7 +2,7 @@ import { getModule, lessonNeighbours, lessonSlugs, lessonsByModule, MODULES } fr
 import type { Lesson, LessonMeta } from '../data/types';
 import { elementFromHash, escapeHtml, formatMinutes, icon } from '../lib/dom';
 import { completedCount, getNote, isComplete, saveNote, setLastLesson } from '../lib/progress';
-import { setupTocDrawer, setupTocHighlight } from '../lib/toc';
+import { setupTocBand, setupTocHighlight } from '../lib/toc';
 import { highlightCode, renderBlocks } from './blocks';
 import { renderQuiz, setupQuiz } from './quiz';
 
@@ -21,7 +21,7 @@ function renderRail(lesson: { slug: string; title: string }): string {
   const total = lessonSlugs.length;
   const done = completedCount(lessonSlugs);
 
-  return `<aside class="course-rail" id="course-rail" data-course-rail data-toc-aside aria-labelledby="rail-heading" inert>
+  return `<div class="course-rail" id="course-rail" data-course-rail inert>
     <div class="rail-top">
       <button class="rail-close" type="button" data-toc-close aria-label="Fermer le sommaire du cours">${icon('close')}</button>
       <p class="rail-kicker">Parcours</p>
@@ -31,7 +31,7 @@ function renderRail(lesson: { slug: string; title: string }): string {
       <div class="rail-progress" aria-hidden="true"><span style="width:${(done / total) * 100}%"></span></div>
       <p class="rail-count"><span data-rail-count>${done}</span> / ${total} chapitres</p>
     </div>
-    <nav class="rail-nav">
+    <nav class="rail-nav" aria-labelledby="rail-heading">
       ${MODULES.map((module) => {
         const moduleLessons = lessonsByModule(module.id);
         if (moduleLessons.length === 0) return '';
@@ -44,7 +44,7 @@ function renderRail(lesson: { slug: string; title: string }): string {
     <div class="rail-footer">
       <a class="rail-all" href="/parcours" data-link>${icon('list')} Vue d’ensemble</a>
     </div>
-  </aside>`;
+  </div>`;
 }
 
 function renderExercises(lesson: Lesson): string {
@@ -159,30 +159,27 @@ export function renderLesson(lesson: Lesson): string {
     ...(lesson.quiz.length ? [{ id: 'quiz', text: 'Quiz' }] : []),
     ...(lesson.exercises.length ? [{ id: 'exercices', text: 'Exercices' }] : []),
   ];
-  const hasToc = tocEntries.length > 2;
 
   return `<div class="reading-progress" data-reading-progress aria-hidden="true"><span></span></div>
-  <div class="lesson-layout${hasToc ? ' has-aside' : ''}">
-    <button class="toc-toggle" type="button" data-toc-toggle aria-expanded="false" aria-controls="course-rail">${icon('menu')}<span>Sommaire du cours</span></button>
+  <div class="lesson-layout has-aside">
     <div class="aside-overlay" data-toc-overlay hidden></div>
-    ${renderRail(lesson)}
-    ${
-      hasToc
-        ? `<aside class="lesson-aside" id="lesson-aside" aria-labelledby="toc-heading">
-      <div class="aside-head">
-        <p class="aside-heading" id="toc-heading">Dans ce chapitre</p>
+    <aside class="lesson-aside" id="lesson-aside" data-toc-aside aria-labelledby="toc-heading">
+      <div class="aside-toc" data-toc-view>
+        <div class="aside-head">
+          <p class="aside-heading" id="toc-heading">Dans ce chapitre</p>
+          <button class="toc-toggle" type="button" data-toc-toggle aria-expanded="false" aria-controls="course-rail" aria-label="Ouvrir le sommaire du cours" title="Sommaire du cours">${icon('menu')}</button>
+        </div>
+        <nav class="toc" aria-labelledby="toc-heading">
+          ${tocEntries
+            .map(
+              (entry, i) =>
+                `<a class="toc-link${i === 0 ? ' is-active' : ''}" href="#${entry.id}" data-toc-link="${entry.id}"${i === 0 ? ' aria-current="location"' : ''}>${entry.text}</a>`,
+            )
+            .join('')}
+        </nav>
       </div>
-      <nav class="toc" aria-label="Dans ce chapitre">
-        ${tocEntries
-          .map(
-            (entry, i) =>
-              `<a class="toc-link${i === 0 ? ' is-active' : ''}" href="#${entry.id}" data-toc-link="${entry.id}"${i === 0 ? ' aria-current="location"' : ''}>${entry.text}</a>`,
-          )
-          .join('')}
-      </nav>
-    </aside>`
-        : ''
-    }
+      ${renderRail(lesson)}
+    </aside>
 
     <div class="lesson-main">
       <header class="lesson-header">
@@ -304,9 +301,9 @@ export function setupLesson(lesson: Lesson): () => void {
   };
   window.addEventListener('progress:change', syncProgress, { signal });
 
-  // Sommaire du chapitre (panneau de droite) et tiroir du sommaire du cours.
+  // Sommaire du chapitre et sommaire du cours dans le bandeau gauche.
   setupTocHighlight(signal);
-  setupTocDrawer(signal);
+  setupTocBand(signal);
 
   const hash = window.location.hash;
   if (hash) {

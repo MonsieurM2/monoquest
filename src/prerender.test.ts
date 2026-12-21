@@ -66,7 +66,12 @@ describe('pré-rendu statique', () => {
     expect(lesson?.html).toContain('aria-labelledby="rail-heading"');
     expect(lesson?.html).toContain('data-toc-toggle');
     expect(lesson?.html).toContain('aria-controls="course-rail"');
-    expect(lesson?.html).toContain('class="lesson-aside" id="lesson-aside" aria-labelledby="toc-heading"');
+    expect(lesson?.html).toContain(
+      'class="lesson-aside" id="lesson-aside" data-toc-aside aria-labelledby="toc-heading"',
+    );
+    expect(lesson?.html).toContain('data-toc-view');
+    expect(lesson?.html).toContain('data-course-rail');
+    expect(lesson?.html).toContain('<nav class="rail-nav" aria-labelledby="rail-heading">');
     expect(lesson?.html).toContain('aria-current="page"');
     expect(lesson?.html).toContain('data-quiz-live');
     const withTable = pages.find((page) => page.html.includes('class="table-wrap"'));

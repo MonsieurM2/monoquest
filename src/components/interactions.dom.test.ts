@@ -29,12 +29,25 @@ beforeAll(() => {
 });
 
 let lessonCleanup: (() => void) | null = null;
+const nativeMatchMedia = window.matchMedia?.bind(window);
+
+// jsdom mesure la fenêtre à 1024 px : on fixe le mode desktop ou mobile du bandeau.
+function mockViewport(narrow: boolean): void {
+  window.matchMedia = ((query: string) =>
+    ({
+      matches: narrow,
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }) as unknown as MediaQueryList) as typeof window.matchMedia;
+}
 
 afterEach(() => {
   lessonCleanup?.();
   lessonCleanup = null;
   document.body.innerHTML = '';
   document.head.querySelector('link[rel="canonical"]')?.remove();
+  if (nativeMatchMedia) window.matchMedia = nativeMatchMedia;
   localStorage.clear();
 });
 
@@ -76,50 +89,79 @@ describe('quiz au clavier', () => {
   });
 });
 
-describe('tiroir du sommaire du cours', () => {
-  it('affiche le voile, ferme au clic extérieur et à Échap en rendant le focus', () => {
+describe('bandeau gauche fusionné', () => {
+  it('remplace le sommaire du chapitre par le sommaire du cours puis revient', () => {
+    mockViewport(false);
+    const lesson = getAllLesson('sauvegarde')!;
+    document.body.innerHTML = renderLesson(lesson);
+    lessonCleanup = setupLesson(lesson);
+
+    const band = document.querySelector<HTMLElement>('[data-toc-aside]')!;
+    const toggle = document.querySelector<HTMLButtonElement>('[data-toc-toggle]')!;
+    const rail = document.querySelector<HTMLElement>('[data-course-rail]')!;
+    const chapterToc = document.querySelector<HTMLElement>('[data-toc-view]')!;
+    const main = document.querySelector<HTMLElement>('.lesson-main')!;
+    const overlay = document.querySelector<HTMLElement>('[data-toc-overlay]')!;
+    const closeButton = rail.querySelector<HTMLButtonElement>('[data-toc-close]')!;
+
+    // Un seul bandeau : le sommaire du chapitre est affiché par défaut.
+    expect(document.querySelectorAll('[data-toc-aside]')).toHaveLength(1);
+    expect(document.querySelectorAll('[data-course-rail]')).toHaveLength(1);
+    expect(rail.hasAttribute('inert')).toBe(true);
+    expect(chapterToc.hasAttribute('inert')).toBe(false);
+    expect(chapterToc.querySelector('[data-toc-close]')).toBeNull();
+    expect(overlay.hasAttribute('hidden')).toBe(true);
+    expect(band.getAttribute('aria-labelledby')).toBe('toc-heading');
+
+    toggle.click();
+    expect(band.classList.contains('is-rail-open')).toBe(true);
+    expect(band.getAttribute('aria-labelledby')).toBe('rail-heading');
+    expect(overlay.hasAttribute('hidden')).toBe(true);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(rail.hasAttribute('inert')).toBe(false);
+    expect(chapterToc.hasAttribute('inert')).toBe(true);
+    expect(main.hasAttribute('inert')).toBe(false);
+    expect(document.activeElement).toBe(closeButton);
+
+    closeButton.click();
+    expect(band.classList.contains('is-rail-open')).toBe(false);
+    expect(band.getAttribute('aria-labelledby')).toBe('toc-heading');
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(rail.hasAttribute('inert')).toBe(true);
+    expect(chapterToc.hasAttribute('inert')).toBe(false);
+    expect(document.activeElement).toBe(toggle);
+
+    toggle.click();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(band.classList.contains('is-rail-open')).toBe(false);
+    expect(overlay.hasAttribute('hidden')).toBe(true);
+    expect(main.hasAttribute('inert')).toBe(false);
+    expect(document.activeElement).toBe(toggle);
+  });
+
+  it('ouvre le sommaire du cours en tiroir sur mobile avec voile et fond inerte', () => {
+    mockViewport(true);
     const lesson = getAllLesson('sauvegarde')!;
     document.body.innerHTML = renderLesson(lesson);
     lessonCleanup = setupLesson(lesson);
 
     const toggle = document.querySelector<HTMLButtonElement>('[data-toc-toggle]')!;
     const rail = document.querySelector<HTMLElement>('[data-course-rail]')!;
-    const chapterToc = document.querySelector<HTMLElement>('.lesson-aside')!;
     const main = document.querySelector<HTMLElement>('.lesson-main')!;
     const overlay = document.querySelector<HTMLElement>('[data-toc-overlay]')!;
-    const closeButton = rail.querySelector<HTMLButtonElement>('[data-toc-close]')!;
-
-    // Seul le sommaire du cours est un tiroir ; celui du chapitre reste affiché.
-    expect(document.querySelectorAll('[data-toc-aside]')).toHaveLength(1);
-    expect(rail.hasAttribute('inert')).toBe(true);
-    expect(chapterToc.hasAttribute('inert')).toBe(false);
-    expect(chapterToc.querySelector('[data-toc-close]')).toBeNull();
-    expect(overlay.hasAttribute('hidden')).toBe(true);
 
     toggle.click();
-    expect(rail.classList.contains('is-open')).toBe(true);
-    expect(overlay.hasAttribute('hidden')).toBe(false);
-    expect(toggle.getAttribute('aria-expanded')).toBe('true');
     expect(rail.hasAttribute('inert')).toBe(false);
-    // Le reste de la page devient inerte tant que le tiroir est ouvert.
+    expect(overlay.hasAttribute('hidden')).toBe(false);
     expect(main.hasAttribute('inert')).toBe(true);
-    expect(chapterToc.hasAttribute('inert')).toBe(true);
-    expect(document.activeElement).toBe(closeButton);
+    expect(document.documentElement.classList.contains('toc-open')).toBe(true);
+    expect(document.activeElement).toBe(rail.querySelector('[data-toc-close]'));
 
     overlay.click();
-    expect(rail.classList.contains('is-open')).toBe(false);
-    expect(overlay.hasAttribute('hidden')).toBe(true);
-    expect(toggle.getAttribute('aria-expanded')).toBe('false');
     expect(rail.hasAttribute('inert')).toBe(true);
-    expect(main.hasAttribute('inert')).toBe(false);
-    expect(chapterToc.hasAttribute('inert')).toBe(false);
-    expect(document.activeElement).toBe(toggle);
-
-    toggle.click();
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    expect(rail.classList.contains('is-open')).toBe(false);
     expect(overlay.hasAttribute('hidden')).toBe(true);
     expect(main.hasAttribute('inert')).toBe(false);
+    expect(document.documentElement.classList.contains('toc-open')).toBe(false);
     expect(document.activeElement).toBe(toggle);
   });
 });
