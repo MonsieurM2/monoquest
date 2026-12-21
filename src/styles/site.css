@@ -2521,15 +2521,6 @@ pre::-webkit-scrollbar-thumb:hover {
   height: 14px;
 }
 
-.guide-layout {
-  display: grid;
-  grid-template-columns: 264px minmax(0, 1fr);
-  align-items: start;
-  max-width: none;
-  margin: 0;
-  padding: 0;
-}
-
 .guide-main {
   grid-column: 2;
   grid-row: 1;
@@ -3176,24 +3167,24 @@ pre::-webkit-scrollbar-thumb:hover {
    MonoQuest — lesson layout, prose, code, quiz, exercises
    ============================================================ */
 
-.lesson-layout {
+/* Même grille centrée pour les chapitres et le guide : marges extérieures
+   égales à gauche et à droite, écart fixe entre le bandeau et le contenu. */
+.lesson-layout,
+.guide-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-  gap: 0;
-  max-width: none;
-  margin: 0;
-  padding: 0;
-}
-
-.lesson-layout.has-aside {
   grid-template-columns: 264px minmax(0, 1fr);
+  column-gap: 56px;
+  align-items: start;
+  max-width: 1256px;
+  margin-inline: auto;
+  padding: 0 28px;
 }
 
 /* ---------- Course rail ---------- */
 
-/* Vue « Sommaire du cours » du bandeau gauche. En desktop, elle remplace le
-   sommaire du chapitre dans le bandeau ; sur mobile, elle devient un tiroir. */
+/* Liste des chapitres : panneau flottant ouvert par le bouton du bandeau.
+   En desktop il s'affiche à droite du bandeau sans masquer « Dans ce
+   chapitre » ; sous 1024 px, il devient un tiroir. */
 .course-rail {
   display: block;
   scrollbar-width: thin;
@@ -3204,8 +3195,32 @@ pre::-webkit-scrollbar-thumb:hover {
 }
 
 @media (min-width: 1025px) {
+  .course-rail {
+    position: absolute;
+    top: 40px;
+    left: calc(100% + 14px);
+    z-index: 60;
+    width: 320px;
+    max-height: calc(100vh - var(--header-height) - 64px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 20px 20px 24px;
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: var(--shadow-lg);
+    animation: toc-panel-in 0.18s var(--ease);
+  }
+
   .course-rail[inert] {
     display: none;
+  }
+}
+
+@keyframes toc-panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
   }
 }
 
@@ -4033,8 +4048,30 @@ pre::-webkit-scrollbar-thumb:hover {
   height: calc(100vh - var(--header-height));
   padding: 40px 24px 32px 26px;
   overflow-y: auto;
-  border-right: 1px solid var(--border);
   scrollbar-width: thin;
+}
+
+/* Le panneau « Liste des chapitres » déborde du bandeau vers la droite : le
+   bandeau reste visible, et c'est le sommaire du chapitre qui défile quand la
+   fenêtre est trop peu haute. */
+.lesson-aside {
+  overflow: visible;
+}
+
+.lesson-aside .aside-toc {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.lesson-aside .aside-head {
+  margin-bottom: 14px;
+}
+
+.aside-actions {
+  display: flex;
+  margin-bottom: 18px;
 }
 
 .aside-head {
@@ -4065,15 +4102,20 @@ html.toc-open {
 }
 
 .toc-toggle {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: 30px;
-  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 12px;
   border: 1px solid var(--border);
-  border-radius: 7px;
+  border-radius: 9px;
   background: var(--surface);
-  color: var(--muted);
+  color: var(--text-soft);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: left;
   cursor: pointer;
   transition:
     background 0.15s,
@@ -4087,9 +4129,16 @@ html.toc-open {
   color: var(--text);
 }
 
+.toc-toggle[aria-expanded="true"] {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
 .toc-toggle .icon {
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
+  color: var(--accent-text);
 }
 
 .toc {
@@ -4809,9 +4858,11 @@ html.toc-open {
 
 /* Seuil synchronisé avec setupTocBand (matchMedia max-width: 1024px). */
 @media (max-width: 1024px) {
-  .lesson-layout.has-aside,
+  .lesson-layout,
   .guide-layout {
     grid-template-columns: minmax(0, 1fr);
+    column-gap: 0;
+    padding-inline: 0;
   }
 
   .lesson-main,
@@ -4835,8 +4886,11 @@ html.toc-open {
     gap: 0;
     padding: 14px 20px 12px;
     overflow: visible;
-    border-right: 0;
     border-bottom: 1px solid var(--border);
+  }
+
+  .lesson-aside .aside-actions {
+    margin-bottom: 12px;
   }
 
   .lesson-aside .aside-head,
@@ -4884,13 +4938,12 @@ html.toc-open {
     display: none;
   }
 
-  /* Cible tactile de 44 px pour le bouton menu du bandeau. */
+  /* Cible tactile de 44 px de haut pour le bouton « Liste des chapitres ». */
   .toc-toggle {
-    width: 44px;
-    height: 44px;
+    min-height: 44px;
   }
 
-  /* Le sommaire du cours s'ouvre en tiroir par-dessus la page. */
+  /* La liste des chapitres s'ouvre en tiroir par-dessus la page. */
   .course-rail {
     position: fixed;
     top: var(--header-height);
@@ -7805,6 +7858,8 @@ picture img {
 
   .lesson-layout {
     display: block;
+    max-width: none;
+    margin: 0;
     padding: 0;
   }
 

@@ -1,8 +1,8 @@
-// Bandeau gauche fusionné : en desktop, le sommaire du chapitre (« Dans ce
-// chapitre ») est affiché par défaut ; le bouton menu trois tirets le remplace
-// par le sommaire du cours dans le même bandeau. Sous 1024 px, le sommaire du
-// chapitre reste une bande compacte en haut de page et le sommaire du cours
-// s'ouvre en tiroir par-dessus la page.
+// Bandeau gauche : « Dans ce chapitre » reste toujours affiché, avec au-dessus
+// un bouton « Liste des chapitres ». En desktop, ce bouton ouvre la liste des
+// chapitres dans un panneau flottant à droite du bandeau, sans masquer le
+// sommaire du chapitre. Sous 1024 px, le sommaire du chapitre reste une bande
+// compacte en haut de page et la liste s'ouvre en tiroir par-dessus la page.
 export function setupTocBand(signal: AbortSignal): void {
   const band = document.querySelector<HTMLElement>('[data-toc-aside]');
   const rail = document.querySelector<HTMLElement>('[data-course-rail]');
@@ -50,40 +50,39 @@ export function setupTocBand(signal: AbortSignal): void {
     }
   };
 
-  // Seul le mode tiroir (mobile) ajoute un voile, un verrou de défilement et
-  // un fond inerte. En desktop, le bandeau reste dans la page.
-  const syncOverlay = (): void => {
+  // Seul le mode tiroir (mobile) ajoute un voile, un verrou de défilement, un
+  // fond inerte et masque le sommaire du chapitre. En desktop, le sommaire du
+  // chapitre reste affiché et actif à côté du panneau flottant.
+  const syncMode = (): void => {
     const drawer = isOpen() && isNarrow();
     overlay?.toggleAttribute('hidden', !drawer);
     setBackgroundInert(drawer);
     setScrollLock(drawer);
+    tocView.toggleAttribute('inert', drawer);
   };
 
   const close = (restoreFocus = false): void => {
     const wasOpen = isOpen();
     band.classList.remove('is-rail-open');
-    band.setAttribute('aria-labelledby', 'toc-heading');
     rail.setAttribute('inert', '');
     tocView.removeAttribute('inert');
     toggle.setAttribute('aria-expanded', 'false');
-    syncOverlay();
+    syncMode();
     if (restoreFocus && wasOpen) toggle.focus();
   };
 
   const open = (): void => {
     band.classList.add('is-rail-open');
-    band.setAttribute('aria-labelledby', 'rail-heading');
     rail.removeAttribute('inert');
-    tocView.setAttribute('inert', '');
     toggle.setAttribute('aria-expanded', 'true');
-    syncOverlay();
+    syncMode();
     rail.querySelector<HTMLElement>('[data-toc-close]')?.focus();
   };
 
   toggle.addEventListener(
     'click',
     () => {
-      if (isOpen()) close();
+      if (isOpen()) close(true);
       else open();
     },
     { signal },
@@ -93,7 +92,35 @@ export function setupTocBand(signal: AbortSignal): void {
   rail.querySelectorAll('a').forEach((link) => {
     link.addEventListener('click', () => close(), { signal });
   });
-  const onModeChange = (): void => syncOverlay();
+  // En desktop, un clic en dehors du panneau ou du bouton referme la liste.
+  document.addEventListener(
+    'pointerdown',
+    (event) => {
+      if (!isOpen() || isNarrow()) return;
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      if (rail.contains(target) || toggle.contains(target)) return;
+      close();
+    },
+    { signal },
+  );
+  // Si le focus clavier quitte le panneau et le bouton après Tabulation, la
+  // liste se referme pour que le focus ne passe pas sous le panneau. On ignore
+  // les pertes de focus dues à un clic (WebKit déplace alors le focus vers la
+  // page, ce qui ne doit pas fermer le panneau avant le clic).
+  let tabbing = false;
+  band.addEventListener(
+    'focusout',
+    (event) => {
+      if (!tabbing || !isOpen() || isNarrow()) return;
+      const next = event.relatedTarget;
+      if (!(next instanceof Node)) return;
+      if (rail.contains(next) || toggle.contains(next)) return;
+      close();
+    },
+    { signal },
+  );
+  const onModeChange = (): void => syncMode();
   narrow?.addEventListener('change', onModeChange);
   document.addEventListener(
     'keydown',
@@ -103,7 +130,12 @@ export function setupTocBand(signal: AbortSignal): void {
         close(true);
         return;
       }
-      if (event.key !== 'Tab' || !isNarrow()) return;
+      if (event.key !== 'Tab') return;
+      tabbing = true;
+      window.setTimeout(() => {
+        tabbing = false;
+      }, 0);
+      if (!isNarrow()) return;
       const focusables = focusableElements();
       const first = focusables[0];
       const last = focusables[focusables.length - 1];

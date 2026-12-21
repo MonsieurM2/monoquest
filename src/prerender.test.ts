@@ -65,6 +65,7 @@ describe('pré-rendu statique', () => {
     expect(lesson?.html).toContain('id="rail-heading">Sommaire du cours</h2>');
     expect(lesson?.html).toContain('aria-labelledby="rail-heading"');
     expect(lesson?.html).toContain('data-toc-toggle');
+    expect(lesson?.html).toContain('Liste des chapitres');
     expect(lesson?.html).toContain('aria-controls="course-rail"');
     expect(lesson?.html).toContain(
       'class="lesson-aside" id="lesson-aside" data-toc-aside aria-labelledby="toc-heading"',

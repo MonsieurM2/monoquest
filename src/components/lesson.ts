@@ -161,13 +161,15 @@ export function renderLesson(lesson: Lesson): string {
   ];
 
   return `<div class="reading-progress" data-reading-progress aria-hidden="true"><span></span></div>
-  <div class="lesson-layout has-aside">
+  <div class="lesson-layout">
     <div class="aside-overlay" data-toc-overlay hidden></div>
     <aside class="lesson-aside" id="lesson-aside" data-toc-aside aria-labelledby="toc-heading">
       <div class="aside-toc" data-toc-view>
+        <div class="aside-actions">
+          <button class="toc-toggle" type="button" data-toc-toggle aria-expanded="false" aria-controls="course-rail">${icon('menu')}<span>Liste des chapitres</span></button>
+        </div>
         <div class="aside-head">
           <p class="aside-heading" id="toc-heading">Dans ce chapitre</p>
-          <button class="toc-toggle" type="button" data-toc-toggle aria-expanded="false" aria-controls="course-rail" aria-label="Ouvrir le sommaire du cours" title="Sommaire du cours">${icon('menu')}</button>
         </div>
         <nav class="toc" aria-labelledby="toc-heading">
           ${tocEntries

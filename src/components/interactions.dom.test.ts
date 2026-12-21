@@ -90,7 +90,7 @@ describe('quiz au clavier', () => {
 });
 
 describe('bandeau gauche fusionné', () => {
-  it('remplace le sommaire du chapitre par le sommaire du cours puis revient', () => {
+  it('garde le sommaire du chapitre et ouvre la liste des chapitres dans un panneau', () => {
     mockViewport(false);
     const lesson = getAllLesson('sauvegarde')!;
     document.body.innerHTML = renderLesson(lesson);
@@ -107,25 +107,23 @@ describe('bandeau gauche fusionné', () => {
     // Un seul bandeau : le sommaire du chapitre est affiché par défaut.
     expect(document.querySelectorAll('[data-toc-aside]')).toHaveLength(1);
     expect(document.querySelectorAll('[data-course-rail]')).toHaveLength(1);
+    expect(toggle.textContent).toContain('Liste des chapitres');
     expect(rail.hasAttribute('inert')).toBe(true);
     expect(chapterToc.hasAttribute('inert')).toBe(false);
-    expect(chapterToc.querySelector('[data-toc-close]')).toBeNull();
     expect(overlay.hasAttribute('hidden')).toBe(true);
-    expect(band.getAttribute('aria-labelledby')).toBe('toc-heading');
 
     toggle.click();
     expect(band.classList.contains('is-rail-open')).toBe(true);
-    expect(band.getAttribute('aria-labelledby')).toBe('rail-heading');
     expect(overlay.hasAttribute('hidden')).toBe(true);
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
     expect(rail.hasAttribute('inert')).toBe(false);
-    expect(chapterToc.hasAttribute('inert')).toBe(true);
+    // En desktop, le sommaire du chapitre reste affiché et actif.
+    expect(chapterToc.hasAttribute('inert')).toBe(false);
     expect(main.hasAttribute('inert')).toBe(false);
     expect(document.activeElement).toBe(closeButton);
 
     closeButton.click();
     expect(band.classList.contains('is-rail-open')).toBe(false);
-    expect(band.getAttribute('aria-labelledby')).toBe('toc-heading');
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     expect(rail.hasAttribute('inert')).toBe(true);
     expect(chapterToc.hasAttribute('inert')).toBe(false);
@@ -137,9 +135,32 @@ describe('bandeau gauche fusionné', () => {
     expect(overlay.hasAttribute('hidden')).toBe(true);
     expect(main.hasAttribute('inert')).toBe(false);
     expect(document.activeElement).toBe(toggle);
+
+    // Un clic en dehors du panneau referme la liste.
+    toggle.click();
+    expect(band.classList.contains('is-rail-open')).toBe(true);
+    main.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(band.classList.contains('is-rail-open')).toBe(false);
+    expect(rail.hasAttribute('inert')).toBe(true);
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+
+    // Un clic qui déplace le focus dans la page ne referme pas le panneau.
+    toggle.click();
+    expect(band.classList.contains('is-rail-open')).toBe(true);
+    const outside = document.createElement('button');
+    document.body.append(outside);
+    closeButton.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: outside }));
+    expect(band.classList.contains('is-rail-open')).toBe(true);
+    // Après Tabulation, le focus qui quitte le panneau referme la liste.
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+    closeButton.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: outside }));
+    expect(band.classList.contains('is-rail-open')).toBe(false);
+    expect(rail.hasAttribute('inert')).toBe(true);
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    outside.remove();
   });
 
-  it('ouvre le sommaire du cours en tiroir sur mobile avec voile et fond inerte', () => {
+  it('ouvre la liste des chapitres en tiroir sur mobile avec voile et fond inerte', () => {
     mockViewport(true);
     const lesson = getAllLesson('sauvegarde')!;
     document.body.innerHTML = renderLesson(lesson);
@@ -147,11 +168,13 @@ describe('bandeau gauche fusionné', () => {
 
     const toggle = document.querySelector<HTMLButtonElement>('[data-toc-toggle]')!;
     const rail = document.querySelector<HTMLElement>('[data-course-rail]')!;
+    const chapterToc = document.querySelector<HTMLElement>('[data-toc-view]')!;
     const main = document.querySelector<HTMLElement>('.lesson-main')!;
     const overlay = document.querySelector<HTMLElement>('[data-toc-overlay]')!;
 
     toggle.click();
     expect(rail.hasAttribute('inert')).toBe(false);
+    expect(chapterToc.hasAttribute('inert')).toBe(true);
     expect(overlay.hasAttribute('hidden')).toBe(false);
     expect(main.hasAttribute('inert')).toBe(true);
     expect(document.documentElement.classList.contains('toc-open')).toBe(true);
@@ -159,6 +182,7 @@ describe('bandeau gauche fusionné', () => {
 
     overlay.click();
     expect(rail.hasAttribute('inert')).toBe(true);
+    expect(chapterToc.hasAttribute('inert')).toBe(false);
     expect(overlay.hasAttribute('hidden')).toBe(true);
     expect(main.hasAttribute('inert')).toBe(false);
     expect(document.documentElement.classList.contains('toc-open')).toBe(false);
