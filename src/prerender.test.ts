@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DOTNET_VERSION, MONOGAME_VERSION } from './data/version';
+import { DOTNET_VERSION, MONOGAME_VERSION, VERIFIED_DATE } from './data/version';
 import { buildStaticPages } from './prerender';
 
 describe('pré-rendu statique', () => {
@@ -26,6 +26,7 @@ describe('pré-rendu statique', () => {
     expect(home?.html).toContain('Tutoriel MonoGame adapté');
     expect(home?.html).toContain(`MonoGame ${MONOGAME_VERSION}`);
     expect(home?.html).toContain(`Vérifié pour MonoGame ${MONOGAME_VERSION}`);
+    expect(home?.html).toContain(`${MONOGAME_VERSION} ·<br />${VERIFIED_DATE}`);
     expect(home?.html).toContain(`.NET ${DOTNET_VERSION}`);
 
     const lesson = pages.find((page) => page.path === '/cours/sauvegarde/');
@@ -33,7 +34,8 @@ describe('pré-rendu statique', () => {
     expect(lesson?.html).toContain('Sauvegarder la progression du joueur');
     expect(lesson?.html).toContain('data-quiz');
     expect(lesson?.html).toContain('data-quiz-start');
-    expect(lesson?.html).toContain('Pas encore commencé');
+    expect(lesson?.html).toContain('Prêt à te tester ?');
+    expect(lesson?.html).not.toContain('Pas encore commencé');
 
     const glossary = pages.find((page) => page.path === '/glossaire/');
     expect(glossary?.html).toContain('Glossaire, FAQ et erreurs fréquentes');
@@ -62,6 +64,9 @@ describe('pré-rendu statique', () => {
     const lesson = pages.find((page) => page.path === '/cours/sauvegarde/');
     expect(lesson?.html).toContain('id="rail-heading">Sommaire du cours</h2>');
     expect(lesson?.html).toContain('aria-labelledby="rail-heading"');
+    expect(lesson?.html).toContain('data-toc-toggle');
+    expect(lesson?.html).toContain('aria-controls="course-rail"');
+    expect(lesson?.html).toContain('class="lesson-aside" id="lesson-aside" aria-labelledby="toc-heading"');
     expect(lesson?.html).toContain('aria-current="page"');
     expect(lesson?.html).toContain('data-quiz-live');
     const withTable = pages.find((page) => page.html.includes('class="table-wrap"'));

@@ -1,4 +1,6 @@
-// Panneau latéral du sommaire : fermé par défaut, ouvert par le bouton menu.
+// Tiroir du sommaire du cours : fermé par défaut, ouvert par le bouton menu
+// trois tirets. Les attributs data-toc-* désignent ce tiroir ; data-toc-link
+// et la classe .toc servent au sommaire du chapitre, toujours affiché à droite.
 export function setupTocDrawer(signal: AbortSignal): void {
   const toggle = document.querySelector<HTMLButtonElement>('[data-toc-toggle]');
   const aside = document.querySelector<HTMLElement>('[data-toc-aside]');
@@ -14,12 +16,37 @@ export function setupTocDrawer(signal: AbortSignal): void {
     document.documentElement.classList.toggle('toc-open', locked);
   };
 
+  // Le voile ne suffit pas aux lecteurs d'écran : tout ce qui entoure le tiroir
+  // devient inerte pendant qu'il est ouvert, sans jamais inerter le tiroir.
+  const setBackgroundInert = (inert: boolean): void => {
+    let current: HTMLElement | null = aside;
+    while (current && current !== document.body) {
+      const parent: HTMLElement | null = current.parentElement;
+      if (!parent) break;
+      for (const sibling of Array.from(parent.children)) {
+        if (!(sibling instanceof HTMLElement)) continue;
+        if (sibling === current || sibling === toggle || sibling === overlay) continue;
+        if (inert) {
+          if (!sibling.hasAttribute('inert')) {
+            sibling.setAttribute('inert', '');
+            sibling.dataset.tocInert = '';
+          }
+        } else if (sibling.hasAttribute('data-toc-inert')) {
+          sibling.removeAttribute('inert');
+          delete sibling.dataset.tocInert;
+        }
+      }
+      current = parent;
+    }
+  };
+
   const close = (restoreFocus = false): void => {
     const wasOpen = aside.classList.contains('is-open');
     aside.classList.remove('is-open');
     aside.setAttribute('inert', '');
     overlay?.setAttribute('hidden', '');
     toggle.setAttribute('aria-expanded', 'false');
+    setBackgroundInert(false);
     setScrollLock(false);
     if (restoreFocus && wasOpen) toggle.focus();
   };
@@ -29,6 +56,7 @@ export function setupTocDrawer(signal: AbortSignal): void {
     aside.classList.add('is-open');
     overlay?.removeAttribute('hidden');
     toggle.setAttribute('aria-expanded', 'true');
+    setBackgroundInert(true);
     setScrollLock(true);
     aside.querySelector<HTMLElement>('[data-toc-close]')?.focus();
   };

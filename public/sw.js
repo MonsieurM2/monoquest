@@ -1,8 +1,9 @@
 // Service worker facultatif : met en cache les pages et ressources du site
 // pour un usage hors ligne. Enregistré uniquement en production (pas sur
-// localhost ni 127.0.0.1). Les pages suivent une stratégie réseau d'abord,
-// les assets hachés par Vite une stratégie cache d'abord.
-const VERSION = 'v1';
+// localhost ni 127.0.0.1). Les pages et les fichiers non hachés (images,
+// polices) suivent une stratégie réseau d'abord pour recevoir les mises à
+// jour ; seuls les assets hachés par Vite restent servis par le cache.
+const VERSION = 'v2';
 const CACHE = `monoquest-${VERSION}`;
 const BASE = new URL(self.registration.scope).pathname;
 const CORE = [
@@ -72,14 +73,31 @@ self.addEventListener('fetch', (event) => {
   const isStatic = url.pathname.includes('/assets/') || /\.(?:css|js|woff2|png|webp|avif|svg|gif|json|ico)$/i.test(url.pathname);
   if (!isStatic) return;
 
+  if (url.pathname.includes('/assets/')) {
+    event.respondWith(
+      (async () => {
+        const cache = await caches.open(CACHE);
+        const cached = await cache.match(request, { ignoreSearch: true });
+        if (cached) return cached;
+        const response = await fetch(request);
+        if (response.ok) cache.put(request, response.clone()).catch(() => {});
+        return response;
+      })(),
+    );
+    return;
+  }
+
   event.respondWith(
     (async () => {
       const cache = await caches.open(CACHE);
-      const cached = await cache.match(request, { ignoreSearch: true });
-      if (cached) return cached;
-      const response = await fetch(request);
-      if (response.ok) cache.put(request, response.clone()).catch(() => {});
-      return response;
+      try {
+        const response = await fetch(request);
+        if (response.ok) cache.put(request, response.clone()).catch(() => {});
+        return response;
+      } catch {
+        const cached = await cache.match(request, { ignoreSearch: true });
+        return cached ?? Response.error();
+      }
     })(),
   );
 });

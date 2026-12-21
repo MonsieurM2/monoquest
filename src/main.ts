@@ -182,6 +182,8 @@ async function renderRoute(): Promise<void> {
   const sequence = ++renderSequence;
   window.clearTimeout(transitionTimer);
   view.classList.remove('is-entering');
+  // Marqueur prêt pour les tests : posé une fois le HTML et ses écouteurs en place.
+  delete view.dataset.routeReady;
   cleanup?.();
   cleanup = null;
 
@@ -245,6 +247,8 @@ async function renderRoute(): Promise<void> {
     // nouvelle page s'affiche avant que le retour en haut ne soit terminé.
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
+
+  view.dataset.routeReady = 'true';
 
   if (!isFirstRender) {
     playPageTransition();

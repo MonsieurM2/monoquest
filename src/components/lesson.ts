@@ -21,9 +21,9 @@ function renderRail(lesson: { slug: string; title: string }): string {
   const total = lessonSlugs.length;
   const done = completedCount(lessonSlugs);
 
-  return `<aside class="course-rail" id="course-rail" data-course-rail aria-labelledby="rail-heading">
+  return `<aside class="course-rail" id="course-rail" data-course-rail data-toc-aside aria-labelledby="rail-heading" inert>
     <div class="rail-top">
-      <button class="rail-close" type="button" data-rail-close aria-label="Fermer le sommaire du cours">${icon('close')}</button>
+      <button class="rail-close" type="button" data-toc-close aria-label="Fermer le sommaire du cours">${icon('close')}</button>
       <p class="rail-kicker">Parcours</p>
       <h2 class="rail-heading" id="rail-heading">Sommaire du cours</h2>
       <a class="rail-title" href="/parcours" data-link>Dungeon Slime</a>
@@ -162,16 +162,25 @@ export function renderLesson(lesson: Lesson): string {
   const hasToc = tocEntries.length > 2;
 
   return `<div class="reading-progress" data-reading-progress aria-hidden="true"><span></span></div>
-  <div class="lesson-layout">
-    <button class="rail-mobile-toggle" type="button" data-rail-toggle aria-expanded="false" aria-controls="course-rail">
-      ${icon('list')} Sommaire du cours
-    </button>
-    <div class="rail-overlay" data-rail-overlay hidden></div>
+  <div class="lesson-layout${hasToc ? ' has-aside' : ''}">
+    <button class="toc-toggle" type="button" data-toc-toggle aria-expanded="false" aria-controls="course-rail">${icon('menu')}<span>Sommaire du cours</span></button>
+    <div class="aside-overlay" data-toc-overlay hidden></div>
     ${renderRail(lesson)}
     ${
       hasToc
-        ? `<button class="toc-toggle" type="button" data-toc-toggle aria-expanded="false" aria-controls="lesson-aside">${icon('menu')}<span>Dans ce chapitre</span></button>
-    <div class="aside-overlay" data-toc-overlay hidden></div>`
+        ? `<aside class="lesson-aside" id="lesson-aside" aria-labelledby="toc-heading">
+      <div class="aside-head">
+        <p class="aside-heading" id="toc-heading">Dans ce chapitre</p>
+      </div>
+      <nav class="toc" aria-label="Dans ce chapitre">
+        ${tocEntries
+          .map(
+            (entry, i) =>
+              `<a class="toc-link${i === 0 ? ' is-active' : ''}" href="#${entry.id}" data-toc-link="${entry.id}"${i === 0 ? ' aria-current="location"' : ''}>${entry.text}</a>`,
+          )
+          .join('')}
+      </nav>
+    </aside>`
         : ''
     }
 
@@ -216,25 +225,6 @@ export function renderLesson(lesson: Lesson): string {
       ${renderNotes()}
       ${renderPager(lesson)}
     </div>
-
-    ${
-      hasToc
-        ? `<aside class="lesson-aside" id="lesson-aside" data-toc-aside aria-labelledby="toc-heading" inert>
-      <div class="aside-head">
-        <p class="aside-heading" id="toc-heading">Dans ce chapitre</p>
-        <button class="aside-close" type="button" data-toc-close aria-label="Fermer le sommaire du chapitre">${icon('close')}</button>
-      </div>
-      <nav class="toc" aria-label="Dans ce chapitre">
-        ${tocEntries
-          .map(
-            (entry, i) =>
-              `<a class="toc-link${i === 0 ? ' is-active' : ''}" href="#${entry.id}" data-toc-link="${entry.id}"${i === 0 ? ' aria-current="location"' : ''}>${entry.text}</a>`,
-          )
-          .join('')}
-      </nav>
-    </aside>`
-        : ''
-    }
   </div>`;
 }
 
@@ -314,57 +304,9 @@ export function setupLesson(lesson: Lesson): () => void {
   };
   window.addEventListener('progress:change', syncProgress, { signal });
 
-  // Active table of contents entry et panneau latéral.
+  // Sommaire du chapitre (panneau de droite) et tiroir du sommaire du cours.
   setupTocHighlight(signal);
   setupTocDrawer(signal);
-
-  // Mobile course rail.
-  const railToggle = document.querySelector<HTMLButtonElement>('[data-rail-toggle]');
-  const rail = document.querySelector<HTMLElement>('[data-course-rail]');
-  const overlay = document.querySelector<HTMLElement>('[data-rail-overlay]');
-
-  const closeRail = (restoreFocus = false): void => {
-    const wasOpen = rail?.classList.contains('is-open') ?? false;
-    rail?.classList.remove('is-open');
-    overlay?.setAttribute('hidden', '');
-    railToggle?.setAttribute('aria-expanded', 'false');
-    if (restoreFocus && wasOpen) railToggle?.focus();
-  };
-
-  railToggle?.addEventListener(
-    'click',
-    () => {
-      const open = !rail?.classList.contains('is-open');
-      rail?.classList.toggle('is-open', open);
-      if (open) overlay?.removeAttribute('hidden');
-      else overlay?.setAttribute('hidden', '');
-      railToggle.setAttribute('aria-expanded', String(open));
-      if (open) rail?.querySelector<HTMLElement>('[data-rail-close]')?.focus();
-    },
-    { signal },
-  );
-
-  overlay?.addEventListener('click', () => closeRail(true), { signal });
-  rail?.querySelector('[data-rail-close]')?.addEventListener('click', () => closeRail(true), { signal });
-  rail?.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', () => closeRail(), { signal });
-  });
-
-  document.addEventListener(
-    'keydown',
-    (event) => {
-      if (event.key === 'Escape' && rail?.classList.contains('is-open')) closeRail(true);
-    },
-    { signal },
-  );
-
-  window.addEventListener(
-    'resize',
-    () => {
-      if (window.innerWidth > 1024) closeRail();
-    },
-    { passive: true, signal },
-  );
 
   const hash = window.location.hash;
   if (hash) {

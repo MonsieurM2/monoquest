@@ -1,6 +1,6 @@
 import { csharpBlocks, csharpQuiz } from '../data/csharp';
 import { icon } from '../lib/dom';
-import { setupTocDrawer, setupTocHighlight } from '../lib/toc';
+import { setupTocHighlight } from '../lib/toc';
 import { renderBlocks } from './blocks';
 import { renderQuiz, setupQuiz } from './quiz';
 
@@ -28,28 +28,9 @@ export function renderCsharp(): string {
     </header>
 
     <div class="container guide-layout">
-      <button class="toc-toggle" type="button" data-toc-toggle aria-expanded="false" aria-controls="guide-aside">${icon('menu')}<span>Dans ce guide</span></button>
-      <div class="aside-overlay" data-toc-overlay hidden></div>
-      <article class="prose guide-main">
-        ${html}
-        <div id="quiz">${renderQuiz(csharpQuiz, 'guide-csharp', {
-          title: 'Quiz express C#',
-          intro: 'Huit questions pour vérifier que le vocabulaire est en place avant de commencer.',
-        })}</div>
-        <div class="guide-cta">
-          <div>
-            <p class="eyebrow">On passe à la pratique</p>
-            <h2>Prêt pour MonoGame ?</h2>
-            <p>Le chapitre 01 raconte d’où vient le framework. Le chapitre 02 installe tout et lance ta première fenêtre.</p>
-          </div>
-          <a class="btn btn-primary" href="/cours/monogame" data-link>Ouvrir le chapitre 01 ${icon('arrow-right')}</a>
-        </div>
-      </article>
-
-      <aside class="guide-aside" id="guide-aside" data-toc-aside aria-labelledby="guide-toc-heading" inert>
+      <aside class="guide-aside" id="guide-aside" aria-labelledby="guide-toc-heading">
         <div class="aside-head">
           <p class="aside-heading" id="guide-toc-heading">Dans ce guide</p>
-          <button class="aside-close" type="button" data-toc-close aria-label="Fermer le sommaire du guide">${icon('close')}</button>
         </div>
         <nav class="toc" aria-label="Dans ce guide">
           ${toc
@@ -66,6 +47,22 @@ export function renderCsharp(): string {
           <p>Reviens sur cette page quand un mot te bloque. Le parcours introduit chaque concept au moment où il sert.</p>
         </div>
       </aside>
+
+      <article class="prose guide-main">
+        ${html}
+        <div id="quiz">${renderQuiz(csharpQuiz, 'guide-csharp', {
+          title: 'Quiz express C#',
+          intro: 'Huit questions pour vérifier que le vocabulaire est en place avant de commencer.',
+        })}</div>
+        <div class="guide-cta">
+          <div>
+            <p class="eyebrow">On passe à la pratique</p>
+            <h2>Prêt pour MonoGame ?</h2>
+            <p>Le chapitre 01 raconte d’où vient le framework. Le chapitre 02 installe tout et lance ta première fenêtre.</p>
+          </div>
+          <a class="btn btn-primary" href="/cours/monogame" data-link>Ouvrir le chapitre 01 ${icon('arrow-right')}</a>
+        </div>
+      </article>
     </div>
   </div>`;
 }
@@ -74,6 +71,5 @@ export function setupCsharp(): () => void {
   setupQuiz(document, csharpQuiz, 'guide-csharp');
   const controller = new AbortController();
   setupTocHighlight(controller.signal);
-  setupTocDrawer(controller.signal);
   return () => controller.abort();
 }

@@ -67,7 +67,7 @@ export function renderFooter(): string {
           <span class="brand-word">Mono<span>Quest</span></span>
         </a>
         <p>Apprendre le C# et MonoGame en construisant un vrai jeu 2D, pas à pas.</p>
-        <p class="footer-version"><span class="status-dot"></span> Vérifié pour MonoGame ${MONOGAME_VERSION} · ${VERIFIED_DATE}</p>
+        <p class="footer-version"><span class="status-dot"></span><span>Vérifié pour MonoGame ${MONOGAME_VERSION} ·<br />${VERIFIED_DATE}</span></p>
       </div>
 
       <div class="footer-col">
