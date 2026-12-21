@@ -27,7 +27,7 @@ export function renderCsharp(): string {
       </div>
     </header>
 
-    <div class="container guide-layout">
+    <div class="guide-layout">
       <aside class="guide-aside" id="guide-aside" aria-labelledby="guide-toc-heading">
         <div class="aside-head">
           <p class="aside-heading" id="guide-toc-heading">Dans ce guide</p>

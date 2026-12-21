@@ -2501,6 +2501,21 @@ pre::-webkit-scrollbar-thumb:hover {
   padding-bottom: 42px;
 }
 
+/* En desktop, le héro s'aligne sur la colonne de contenu du guide, à droite
+   du bandeau collé au bord gauche. */
+@media (min-width: 1025px) {
+  .guide-hero {
+    display: grid;
+    grid-template-columns: 264px minmax(0, 1fr);
+  }
+
+  .guide-hero .container {
+    grid-column: 2;
+    max-width: 880px;
+    padding-inline: 40px;
+  }
+}
+
 .guide-meta {
   display: flex;
   flex-wrap: wrap;
@@ -3167,17 +3182,14 @@ pre::-webkit-scrollbar-thumb:hover {
    MonoQuest — lesson layout, prose, code, quiz, exercises
    ============================================================ */
 
-/* Même grille centrée pour les chapitres et le guide : marges extérieures
-   égales à gauche et à droite, écart fixe entre le bandeau et le contenu. */
+/* Même grille pour les chapitres et le guide : le bandeau est collé au bord
+   gauche de l'écran et le contenu est centré dans l'espace qui reste à sa
+   droite, avec autant de place de chaque côté. */
 .lesson-layout,
 .guide-layout {
   display: grid;
   grid-template-columns: 264px minmax(0, 1fr);
-  column-gap: 56px;
   align-items: start;
-  max-width: 1256px;
-  margin-inline: auto;
-  padding: 0 28px;
 }
 
 /* ---------- Course rail ---------- */
@@ -4035,6 +4047,8 @@ pre::-webkit-scrollbar-thumb:hover {
 
 /* ---------- Table of contents / aside ---------- */
 
+/* Bandeau collé au bord gauche de l'écran : un fond de surface le détache du
+   contenu sans ajouter de trait vertical. */
 .lesson-aside,
 .guide-aside {
   position: sticky;
@@ -4046,8 +4060,9 @@ pre::-webkit-scrollbar-thumb:hover {
   flex-direction: column;
   gap: 22px;
   height: calc(100vh - var(--header-height));
-  padding: 40px 24px 32px 26px;
+  padding: 40px 24px 32px 28px;
   overflow-y: auto;
+  background: var(--surface);
   scrollbar-width: thin;
 }
 
@@ -4861,8 +4876,6 @@ html.toc-open {
   .lesson-layout,
   .guide-layout {
     grid-template-columns: minmax(0, 1fr);
-    column-gap: 0;
-    padding-inline: 0;
   }
 
   .lesson-main,
@@ -4887,6 +4900,7 @@ html.toc-open {
     padding: 14px 20px 12px;
     overflow: visible;
     border-bottom: 1px solid var(--border);
+    background: none;
   }
 
   .lesson-aside .aside-actions {
@@ -7856,14 +7870,13 @@ picture img {
     color: #111 !important;
   }
 
-  .lesson-layout {
+  .lesson-layout,
+  .guide-layout {
     display: block;
-    max-width: none;
-    margin: 0;
-    padding: 0;
   }
 
-  .lesson-main {
+  .lesson-main,
+  .guide-main {
     max-width: none;
     padding: 0;
   }

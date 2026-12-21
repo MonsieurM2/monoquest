@@ -133,7 +133,7 @@ test.describe('navigation et pages', () => {
     await expect(band).toBeInViewport();
   });
 
-  test('équilibre le bandeau et le contenu avec des marges égales', async ({ page }) => {
+  test('colle le bandeau à gauche et équilibre les espaces autour du contenu', async ({ page }) => {
     for (const width of [1100, 1280, 1440, 1600]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto('cours/sauvegarde/');
@@ -143,17 +143,26 @@ test.describe('navigation et pages', () => {
         const main = document.querySelector('.lesson-main')!;
         const bandBox = band.getBoundingClientRect();
         const mainBox = main.getBoundingClientRect();
+        // clientWidth exclut la barre de défilement, contrairement à innerWidth sur WebKit.
+        const clientWidth = document.documentElement.clientWidth;
         return {
           bandLeft: Math.round(bandBox.left),
-          // clientWidth exclut la barre de défilement, contrairement à innerWidth sur WebKit.
-          rightMargin: Math.round(document.documentElement.clientWidth - mainBox.right),
+          bandWidth: Math.round(bandBox.width),
+          rightMargin: Math.round(clientWidth - mainBox.right),
           gap: Math.round(mainBox.left - bandBox.right),
+          // Centrage du contenu (880 px au plus) dans l'espace qui reste à droite du bandeau.
+          centered: Math.max(0, Math.round((clientWidth - bandBox.width - 880) / 2)),
           borderRight: getComputedStyle(band).borderRightWidth,
           overflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth,
         };
       });
-      expect(Math.abs(metrics.bandLeft - metrics.rightMargin), `largeur ${width}`).toBeLessThanOrEqual(1);
-      expect(metrics.gap, `largeur ${width}`).toBe(56);
+      // Le bandeau touche le bord gauche de l'écran.
+      expect(metrics.bandLeft, `largeur ${width}`).toBe(0);
+      expect(metrics.bandWidth, `largeur ${width}`).toBe(264);
+      // Le contenu est centré à droite du bandeau : même espace avant lui et après lui.
+      expect(Math.abs(metrics.gap - metrics.centered), `largeur ${width}`).toBeLessThanOrEqual(1);
+      expect(Math.abs(metrics.gap - metrics.rightMargin), `largeur ${width}`).toBeLessThanOrEqual(1);
+      if (width >= 1280) expect(metrics.gap, `largeur ${width}`).toBeGreaterThan(0);
       expect(metrics.borderRight, `largeur ${width}`).toBe('0px');
       expect(metrics.overflowX, `largeur ${width}`).toBe(false);
     }
@@ -243,19 +252,27 @@ test.describe('navigation et pages', () => {
     const layout = await page.evaluate(() => {
       const band = document.querySelector('.guide-aside')!;
       const main = document.querySelector('.guide-main')!;
+      const hero = document.querySelector('.guide-hero .container')!;
       const bandBox = band.getBoundingClientRect();
       const mainBox = main.getBoundingClientRect();
       return {
         bandLeft: Math.round(bandBox.left),
+        bandWidth: Math.round(bandBox.width),
         mainLeft: Math.round(mainBox.left),
+        heroLeft: Math.round(hero.getBoundingClientRect().left),
         gap: Math.round(mainBox.left - bandBox.right),
         rightMargin: Math.round(document.documentElement.clientWidth - mainBox.right),
         borderRight: getComputedStyle(band).borderRightWidth,
       };
     });
-    expect(layout.mainLeft).toBeGreaterThan(layout.bandLeft);
-    expect(Math.abs(layout.bandLeft - layout.rightMargin)).toBeLessThanOrEqual(1);
-    expect(layout.gap).toBe(56);
+    // Le bandeau du guide est lui aussi collé au bord gauche de l'écran.
+    expect(layout.bandLeft).toBe(0);
+    expect(layout.bandWidth).toBe(264);
+    expect(layout.mainLeft).toBeGreaterThan(layout.bandWidth);
+    // Le héro du guide partage l'axe de la colonne de contenu.
+    expect(Math.abs(layout.heroLeft - layout.mainLeft)).toBeLessThanOrEqual(1);
+    expect(Math.abs(layout.gap - layout.rightMargin)).toBeLessThanOrEqual(1);
+    expect(layout.gap).toBeGreaterThanOrEqual(0);
     expect(layout.borderRight).toBe('0px');
     // Le sommaire précède le contenu dans le DOM comme à l'écran sur mobile.
     const asideBeforeMain = await page.evaluate(() => {
