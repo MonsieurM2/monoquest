@@ -4047,8 +4047,8 @@ pre::-webkit-scrollbar-thumb:hover {
 
 /* ---------- Table of contents / aside ---------- */
 
-/* Bandeau collé au bord gauche de l'écran : un fond de surface le détache du
-   contenu sans ajouter de trait vertical. */
+/* Bandeau collé au bord gauche de l'écran : sans fond ni bordure latérale, il
+   reste dans le flux de la page. */
 .lesson-aside,
 .guide-aside {
   position: sticky;
@@ -4062,7 +4062,6 @@ pre::-webkit-scrollbar-thumb:hover {
   height: calc(100vh - var(--header-height));
   padding: 40px 24px 32px 28px;
   overflow-y: auto;
-  background: var(--surface);
   scrollbar-width: thin;
 }
 
@@ -4900,7 +4899,6 @@ html.toc-open {
     padding: 14px 20px 12px;
     overflow: visible;
     border-bottom: 1px solid var(--border);
-    background: none;
   }
 
   .lesson-aside .aside-actions {

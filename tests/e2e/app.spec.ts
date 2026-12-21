@@ -153,6 +153,7 @@ test.describe('navigation et pages', () => {
           // Centrage du contenu (880 px au plus) dans l'espace qui reste à droite du bandeau.
           centered: Math.max(0, Math.round((clientWidth - bandBox.width - 880) / 2)),
           borderRight: getComputedStyle(band).borderRightWidth,
+          background: getComputedStyle(band).backgroundColor,
           overflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth,
         };
       });
@@ -164,6 +165,7 @@ test.describe('navigation et pages', () => {
       expect(Math.abs(metrics.gap - metrics.rightMargin), `largeur ${width}`).toBeLessThanOrEqual(1);
       if (width >= 1280) expect(metrics.gap, `largeur ${width}`).toBeGreaterThan(0);
       expect(metrics.borderRight, `largeur ${width}`).toBe('0px');
+      expect(metrics.background, `largeur ${width}`).toBe('rgba(0, 0, 0, 0)');
       expect(metrics.overflowX, `largeur ${width}`).toBe(false);
     }
   });
@@ -263,6 +265,7 @@ test.describe('navigation et pages', () => {
         gap: Math.round(mainBox.left - bandBox.right),
         rightMargin: Math.round(document.documentElement.clientWidth - mainBox.right),
         borderRight: getComputedStyle(band).borderRightWidth,
+        background: getComputedStyle(band).backgroundColor,
       };
     });
     // Le bandeau du guide est lui aussi collé au bord gauche de l'écran.
@@ -274,6 +277,7 @@ test.describe('navigation et pages', () => {
     expect(Math.abs(layout.gap - layout.rightMargin)).toBeLessThanOrEqual(1);
     expect(layout.gap).toBeGreaterThanOrEqual(0);
     expect(layout.borderRight).toBe('0px');
+    expect(layout.background).toBe('rgba(0, 0, 0, 0)');
     // Le sommaire précède le contenu dans le DOM comme à l'écran sur mobile.
     const asideBeforeMain = await page.evaluate(() => {
       const toc = document.querySelector('.guide-aside')!;
