@@ -229,7 +229,7 @@ export function renderHome(): string {
           <article class="feature-card">
             <span class="feature-icon">${icon('sparkle')}</span>
             <h3>Une progression qui te suit</h3>
-            <p>Chapitres terminés, scores de quiz, dernier chapitre lu : tout est mémorisé dans ton navigateur, sans compte ni cookie.</p>
+            <p>Chapitres validés par leur quiz, scores, dernier chapitre lu : tout est mémorisé dans ton navigateur, sans compte ni cookie.</p>
           </article>
         </div>
       </div>

@@ -28,6 +28,43 @@
       @keyframes step-1 { 0%, 100% { opacity: 0; } 4%, 26% { opacity: 1; } 34% { opacity: 0; } }
       @keyframes step-2 { 0%, 30%, 100% { opacity: 0; } 36%, 58% { opacity: 1; } 66% { opacity: 0; } }
       @keyframes step-3 { 0%, 64%, 100% { opacity: 0; } 70%, 92% { opacity: 1; } }
+      @media (prefers-color-scheme: dark) {
+        #bg stop:first-child { stop-color: #1c2532; }
+        #bg stop:last-child { stop-color: #141b25; }
+        .title { fill: #eef3f9; }
+        .subtitle, .label { fill: #a8b5c6; }
+        .small { fill: #93a1b4; }
+        .box { fill: #1c2532; stroke: #3d4e63; }
+        .box-soft { fill: #121a24; stroke: #2c3949; }
+        .line { stroke: #93a1b4; }
+        .flow { stroke: #b7abff; }
+        .flow-green { stroke: #2bb893; }
+        .ring-1 { stroke: #f0a35e; }
+        .ring-2 { stroke: #b7abff; }
+        .ring-3 { stroke: #2bb893; }
+        [stroke="#ded5c3"] { stroke: #2c3949; }
+        [stroke="#c9bff0"] { stroke: #5a4f9a; }
+        [stroke="#f0c9a3"] { stroke: #8a5c33; }
+        [stroke="#9fd4c3"] { stroke: #2b8a72; }
+        [stroke="#6a5acd"] { stroke: #b7abff; }
+        [stroke="#8a94a6"] { stroke: #93a1b4; }
+        [fill="#fffdf7"] { fill: #1c2532; }
+        [fill="#1a2230"] { fill: #eef3f9; }
+        [fill="#4f5b6e"] { fill: #93a1b4; }
+        [fill="#5f6b7e"] { fill: #93a1b4; }
+        [fill="#45359c"] { fill: #cfc6ff; }
+        [fill="#085440"] { fill: #a5f0d6; }
+        [fill="#7c4108"] { fill: #ffd0a6; }
+        [fill="#d97706"] { fill: #f0a35e; }
+        [fill="#0b6b53"] { fill: #2bb893; }
+        [fill="#6a5acd"] { fill: #b7abff; }
+        [fill="#ece8fb"] { fill: #262140; }
+        [fill="#fff0e2"] { fill: #33261a; }
+        [fill="#dcf3ea"] { fill: #123c31; }
+        [style*="fill:#45359c"] { fill: #cfc6ff !important; }
+        [style*="fill:#085440"] { fill: #a5f0d6 !important; }
+        [style*="fill:#7c4108"] { fill: #ffd0a6 !important; }
+      }
       @media (prefers-reduced-motion: reduce) {
         .flow, .ring-1, .ring-2, .ring-3 { animation: none !important; }
         .ring { display: none; }

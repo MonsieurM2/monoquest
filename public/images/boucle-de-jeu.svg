@@ -28,6 +28,32 @@
       @keyframes focus-a { 0%, 46%, 100% { opacity: 0; } 6%, 38% { opacity: 1; } }
       @keyframes focus-b { 0%, 46%, 100% { opacity: 0; } 54%, 90% { opacity: 1; } }
       @keyframes bar { from { transform: scaleX(.55); } to { transform: scaleX(1); } }
+      @media (prefers-color-scheme: dark) {
+        #bg stop:first-child { stop-color: #1c2532; }
+        #bg stop:last-child { stop-color: #141b25; }
+        .title { fill: #eef3f9; }
+        .subtitle, .label { fill: #a8b5c6; }
+        .small { fill: #93a1b4; }
+        .box { fill: #1c2532; stroke: #3d4e63; }
+        .box-soft { fill: #121a24; stroke: #2c3949; }
+        .line { stroke: #93a1b4; }
+        .flow { stroke: #2bb893; }
+        .flow-orange { stroke: #f0a35e; }
+        .ring-a { stroke: #f0a35e; }
+        .ring-b { stroke: #2bb893; }
+        [stroke="#ded5c3"] { stroke: #2c3949; }
+        [stroke="#f0c9a3"] { stroke: #8a5c33; }
+        [fill="#1a2230"] { fill: #eef3f9; }
+        [fill="#4f5b6e"] { fill: #93a1b4; }
+        [fill="#5f6b7e"] { fill: #93a1b4; }
+        [fill="#d97706"] { fill: #f0a35e; }
+        [fill="#fff0e2"] { fill: #33261a; }
+        [fill="#0b6b53"] { fill: #2bb893; }
+        [fill="#dcf3ea"] { fill: #123c31; }
+        [fill="#085440"] { fill: #a5f0d6; }
+        [style*="fill:#7c4108"] { fill: #ffd0a6 !important; }
+        [style*="fill:#085440"] { fill: #a5f0d6 !important; }
+      }
       @media (prefers-reduced-motion: reduce) {
         .flow, .ring-a, .ring-b, .fps-bar { animation: none !important; }
         .ring { display: none; }

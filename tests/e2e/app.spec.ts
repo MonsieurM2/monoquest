@@ -54,6 +54,35 @@ test.describe('navigation et pages', () => {
     await page.locator('[data-search-open]').first().click();
     await expect(page.locator('#search-dialog')).toBeVisible();
   });
+
+  test('ouvre le sommaire du chapitre depuis le bord droit et le referme avec Échap', async ({ page }) => {
+    await page.goto('cours/monogame/');
+    await waitForApp(page);
+    const toggle = page.locator('[data-toc-toggle]');
+    const aside = page.locator('[data-toc-aside]');
+    await expect(toggle).toBeVisible();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(aside).not.toHaveClass(/is-open/);
+    await expect(aside).toHaveAttribute('inert', '');
+    await toggle.click();
+    await expect(aside).toHaveClass(/is-open/);
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(toggle).toBeHidden();
+    await expect(aside).not.toHaveAttribute('inert', '');
+    await expect(page.locator('html')).toHaveClass(/toc-open/);
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe('hidden');
+    // Le focus reste piégé dans le tiroir : dernier lien puis retour au bouton de fermeture.
+    await page.keyboard.press('Shift+Tab');
+    await expect(aside.locator('a').last()).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(aside.locator('[data-toc-close]')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(aside).not.toHaveClass(/is-open/);
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(toggle).toBeVisible();
+    await expect(page.locator('html')).not.toHaveClass(/toc-open/);
+    await expect(toggle).toBeFocused();
+  });
 });
 
 test.describe('quiz', () => {
@@ -62,6 +91,7 @@ test.describe('quiz', () => {
     const quiz = page.locator('[data-quiz]');
     await expect(quiz).toBeVisible();
     await expect(quiz.locator('[data-quiz-start]')).toBeVisible();
+    await expect(quiz.locator('.quiz-start-title')).toHaveText('Prêt à te tester ?');
     await expect(quiz.locator('.quiz-start-status')).toContainText('Pas encore commencé');
     await expect(quiz.locator('[data-quiz-option]')).toHaveCount(0);
     await quiz.locator('[data-quiz-start]').click();
@@ -102,21 +132,58 @@ test.describe('quiz', () => {
 });
 
 test.describe('progression', () => {
-  test('marque un chapitre terminé et persiste après rechargement', async ({ page }) => {
+  test('valide un chapitre après un quiz réussi et persiste après rechargement', async ({ page }) => {
     await page.goto('cours/monogame/');
     await waitForApp(page);
-    const complete = page.locator('[data-complete]');
-    await expect(complete).toContainText('Marquer comme terminé');
-    await complete.click();
-    await expect(complete).toContainText('Terminé');
+    const quiz = page.locator('[data-quiz]');
+    await expect(quiz.locator('[data-complete]')).toHaveCount(0);
+    await quiz.locator('[data-quiz-start]').click();
+    // Bonnes réponses du quiz « Qu'est-ce que MonoGame ? » : 1, 1, 3, 2.
+    for (const answer of [1, 1, 3, 2]) {
+      await quiz.locator(`[data-quiz-option="${answer}"]`).click();
+      await quiz.locator('[data-quiz-action]').click();
+      await quiz.locator('[data-quiz-action]').click();
+    }
+    await expect(quiz.locator('[data-quiz-result-heading]')).toBeVisible();
+    await expect(quiz.locator('.quiz-validated')).toContainText('Chapitre validé');
+    await expect(page.locator('.rail-link.is-current')).toHaveClass(/is-complete/);
     await expect(page.locator('.header-progress-text')).toHaveText('1/25');
 
     await page.reload();
-    await expect(page.locator('[data-complete]')).toContainText('Terminé');
+    await waitForApp(page);
+    await expect(page.locator('.rail-link.is-current')).toHaveClass(/is-complete/);
     await expect(page.locator('.header-progress-text')).toHaveText('1/25');
 
     await page.goto('parcours/');
     await expect(page.locator('.course-progress-value')).toContainText('1 / 25');
+  });
+
+  test('valide le chapitre après avoir refait uniquement ses erreurs', async ({ page }) => {
+    await page.goto('cours/monogame/');
+    await waitForApp(page);
+    const quiz = page.locator('[data-quiz]');
+    await quiz.locator('[data-quiz-start]').click();
+    // Deux erreurs sur quatre (50 %), puis les bonnes réponses : le score global monte à 4/4.
+    for (const answer of [0, 0, 3, 2]) {
+      await quiz.locator(`[data-quiz-option="${answer}"]`).click();
+      await quiz.locator('[data-quiz-action]').click();
+      await quiz.locator('[data-quiz-action]').click();
+    }
+    await expect(quiz.locator('[data-quiz-result-heading]')).toContainText('2 / 4');
+    await expect(quiz.locator('.quiz-validated')).toHaveCount(0);
+    await expect(quiz.locator('.quiz-result-hint')).toBeVisible();
+    const retryWrong = quiz.locator('[data-quiz-retry-wrong]');
+    await expect(retryWrong).toContainText('(2)');
+    await retryWrong.click();
+    for (const answer of [1, 1]) {
+      await quiz.locator(`[data-quiz-option="${answer}"]`).click();
+      await quiz.locator('[data-quiz-action]').click();
+      await quiz.locator('[data-quiz-action]').click();
+    }
+    await expect(quiz.locator('[data-quiz-result-heading]')).toContainText('4 / 4');
+    await expect(quiz.locator('.quiz-validated')).toContainText('Chapitre validé');
+    await expect(page.locator('.rail-link.is-current')).toHaveClass(/is-complete/);
+    await expect(page.locator('.header-progress-text')).toHaveText('1/25');
   });
 
   test('affiche un message si la progression est corrompue', async ({ page }) => {

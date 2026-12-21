@@ -229,6 +229,30 @@ export function renderResources(): string {
     </header>
 
     <div class="container resources-body">
+      <section class="resource-group resource-group-internal" id="monoquest">
+        <div class="resource-group-head">
+          <div>
+            <p class="eyebrow">Dans MonoQuest</p>
+            <h2>Réviser et vérifier le vocabulaire.</h2>
+          </div>
+          <span class="resource-count">2 liens</span>
+        </div>
+        <div class="resource-grid resource-grid-internal">
+          <a class="resource-card" href="/revision" data-link>
+            <span class="resource-tag">Révision</span>
+            <strong>Fiches de révision</strong>
+            <span class="resource-description">Parcours express, fiches par module, schéma de l’architecture finale et quiz à revoir.</span>
+            <span class="resource-link">Ouvrir ${icon('arrow-right')}</span>
+          </a>
+          <a class="resource-card" href="/glossaire" data-link>
+            <span class="resource-tag">Aide</span>
+            <strong>Glossaire et FAQ</strong>
+            <span class="resource-description">Définitions, questions fréquentes et erreurs courantes avec leur correction.</span>
+            <span class="resource-link">Ouvrir ${icon('arrow-right')}</span>
+          </a>
+        </div>
+      </section>
+
       ${resourceGroup('Officiel', 'La source de vérité.', official, 'officiel')}
       ${resourceGroup('Outils', 'Un environnement qui ne te ralentit pas.', tools, 'outils')}
       ${resourceGroup('Assets', 'De quoi habiller ton prochain jeu.', assets, 'assets')}

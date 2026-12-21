@@ -1,8 +1,8 @@
 import { lessons } from '../data';
 import { MONOGAME_VERSION, VERIFIED_DATE } from '../data/version';
 import { icon, slimeMark } from '../lib/dom';
-import { completedCount, getProgress, nextLesson } from '../lib/progress';
-import { type Route, withBase } from '../router';
+import { completedCount } from '../lib/progress';
+import type { Route } from '../router';
 
 const navItems = [
   { href: '/parcours', label: 'Le parcours', match: 'course' },
@@ -17,14 +17,7 @@ function navLink(item: (typeof navItems)[number], route: Route): string {
 }
 
 export function renderHeader(route: Route): string {
-  const progress = getProgress();
   const count = completedCount(lessons.map((lesson) => lesson.slug));
-  const resume =
-    count > 0
-      ? (progress.lastLesson ?? nextLesson(lessons.map((lesson) => lesson.slug)))
-      : nextLesson(lessons.map((lesson) => lesson.slug));
-  const ctaHref = resume ? `/cours/${resume}` : '/parcours';
-  const ctaLabel = count > 0 ? 'Reprendre' : 'Commencer';
 
   return `<header class="site-header" id="haut" data-header>
     <div class="container header-inner">
@@ -47,7 +40,6 @@ export function renderHeader(route: Route): string {
           <span class="header-progress-bar" aria-hidden="true"><span style="width:${(count / lessons.length) * 100}%"></span></span>
           <span class="header-progress-text" aria-hidden="true">${count}/${lessons.length}</span>
         </span>
-        <a class="btn btn-primary btn-sm header-cta" href="${ctaHref}" data-link>${ctaLabel} ${icon('arrow-right')}</a>
         <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Ouvrir le menu">
           ${icon('menu')}
         </button>
@@ -81,16 +73,14 @@ export function renderFooter(): string {
       <div class="footer-col">
         <h3>Cours</h3>
         <a href="/parcours" data-link>Le parcours complet</a>
-        <a href="/cours/monogame" data-link>Qu'est-ce que MonoGame ?</a>
-        <a href="/cours/installation" data-link>Installer son environnement</a>
+        <a href="/revision" data-link>Fiches de révision</a>
+        <a href="/glossaire" data-link>Glossaire et FAQ</a>
         <a href="/bases-csharp" data-link>Les bases de C#</a>
       </div>
 
       <div class="footer-col">
         <h3>Pratiquer</h3>
         <a href="/quiz-final" data-link>Quiz final</a>
-        <a href="/revision" data-link>Fiches de révision</a>
-        <a href="/glossaire" data-link>Glossaire et FAQ</a>
         <a href="/cours/gameplay-final" data-link>Le jeu complet</a>
         <a href="/ressources" data-link>Ressources</a>
         <a href="https://docs.monogame.net/articles/tutorials/building_2d_games/index.html" target="_blank" rel="noreferrer">Tutoriel officiel ${icon('external')}</a>
@@ -157,15 +147,4 @@ export function updateHeader(route: Route): void {
     if (active) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
-
-  const currentProgress = getProgress();
-  const resume =
-    count > 0
-      ? (currentProgress.lastLesson ?? nextLesson(lessons.map((lesson) => lesson.slug)))
-      : nextLesson(lessons.map((lesson) => lesson.slug));
-  const cta = header.querySelector<HTMLAnchorElement>('.header-cta');
-  if (cta && resume) {
-    cta.href = withBase(`/cours/${resume}`);
-    cta.innerHTML = `${count > 0 ? 'Reprendre' : 'Commencer'} ${icon('arrow-right')}`;
-  }
 }

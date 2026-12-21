@@ -107,8 +107,8 @@ const lesson: Lesson = {
           html: 'Les quiz vérifient les concepts, les exercices vérifient ta capacité à les réutiliser. Ils sont optionnels, mais ce sont eux qui transforment une lecture en compétence.',
         },
         {
-          title: 'Note tes progrès',
-          html: 'Le bouton <strong>Marquer comme terminé</strong> en bas de chaque chapitre sauvegarde ta progression dans ton navigateur. Tu peux reprendre à tout moment depuis l’accueil.',
+          title: 'Valide chaque chapitre avec son quiz',
+          html: 'Chaque chapitre se valide automatiquement quand tu réussis son quiz à 70 % ou plus : une coche apparaît dans le sommaire et ta progression est enregistrée dans ton navigateur. Tu peux reprendre à tout moment depuis l’accueil.',
         },
       ],
     },

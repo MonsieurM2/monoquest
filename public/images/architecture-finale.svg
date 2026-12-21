@@ -3,20 +3,63 @@
   <desc id="desc">Game1 crée le noyau Core, qui pilote les scènes et les services. Les scènes utilisent les entités du jeu et les services. Le pipeline de contenu compile les assets en fichiers .xnb chargés par Content.Load. SaveSystem écrit la sauvegarde.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0 0 10 5 0 10Z" fill="#616d80"/>
+      <path d="M0 0 10 5 0 10Z" fill="var(--s-arrow)"/>
     </marker>
-    <style>
-      .t { font-family: Inter, 'Segoe UI', Arial, sans-serif; fill: #1a2230; }
-      .muted { fill: #616d80; }
+    <style><![CDATA[
+      svg {
+        --s-bg: #fffdf7;
+        --s-panel: #f8f3e8;
+        --s-card: #fffdf7;
+        --s-border: #ded5c3;
+        --s-border-strong: #c8bda6;
+        --s-text: #1a2230;
+        --s-muted: #4f5b6e;
+        --s-label: #5f6b7e;
+        --s-accent-text: #0b6b53;
+        --s-rose: #b04d68;
+        --s-sky: #2f6f9e;
+        --s-core: #0b6b53;
+        --s-core-title: #ffffff;
+        --s-core-sub: #d7efe7;
+        --s-arrow: #616d80;
+      }
+      @media (prefers-color-scheme: dark) {
+        svg {
+          --s-bg: #141b25;
+          --s-panel: #1c2532;
+          --s-card: #141b25;
+          --s-border: #2c3949;
+          --s-border-strong: #3d4e63;
+          --s-text: #eef3f9;
+          --s-muted: #a8b5c6;
+          --s-label: #93a1b4;
+          --s-accent-text: #7fe3c4;
+          --s-rose: #f08fa5;
+          --s-sky: #7fc4ef;
+          --s-core: #12735c;
+          --s-core-title: #ffffff;
+          --s-core-sub: #d7efe7;
+          --s-arrow: #93a1b4;
+        }
+      }
+      .t { font-family: Inter, 'Segoe UI', Arial, sans-serif; fill: var(--s-text); }
+      .muted { fill: var(--s-muted); }
       .mono { font-family: 'JetBrains Mono', Consolas, monospace; }
-      .box { fill: #f8f3e8; stroke: #c8bda6; stroke-width: 1.5; }
-      .inner { fill: #fffdf7; stroke: #ded5c3; stroke-width: 1.5; }
-      .line { stroke: #616d80; stroke-width: 2; fill: none; marker-end: url(#arrow); }
-      .label { font-size: 12px; fill: #616d80; }
-    </style>
+      .canvas { fill: var(--s-bg); stroke: var(--s-border); stroke-width: 1.5; }
+      .box { fill: var(--s-panel); stroke: var(--s-border-strong); stroke-width: 1.5; }
+      .inner { fill: var(--s-card); stroke: var(--s-border); stroke-width: 1.5; }
+      .line { stroke: var(--s-arrow); stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .label { font-size: 12px; fill: var(--s-label); }
+      .core { fill: var(--s-core); }
+      .core-title { font-family: Inter, 'Segoe UI', Arial, sans-serif; font-size: 20px; font-weight: 700; fill: var(--s-core-title); }
+      .core-sub { font-family: Inter, 'Segoe UI', Arial, sans-serif; font-size: 14px; fill: var(--s-core-sub); }
+      .scene-title { fill: var(--s-accent-text); }
+      .entity-title { fill: var(--s-rose); }
+      .service-title { fill: var(--s-sky); }
+    ]]></style>
   </defs>
 
-  <rect x="0" y="0" width="1200" height="700" rx="20" fill="#fffdf7" stroke="#ded5c3" stroke-width="1.5"/>
+  <rect class="canvas" x="0" y="0" width="1200" height="700" rx="20"/>
 
   <text class="t" x="48" y="52" font-size="26" font-weight="700">Architecture finale de Dungeon Slime</text>
   <text class="t muted" x="48" y="78" font-size="15">Un point d’entrée, un noyau, des scènes et des services spécialisés.</text>
@@ -27,16 +70,16 @@
   <text class="t muted" x="68" y="162" font-size="13">Initialize · LoadContent</text>
   <text class="t muted" x="68" y="181" font-size="13">Update · Draw</text>
 
-  <rect x="360" y="100" width="480" height="104" rx="12" fill="#0b6b53"/>
-  <text x="384" y="136" font-size="20" font-weight="700" fill="#ffffff" font-family="Inter, 'Segoe UI', Arial, sans-serif">Core (singleton)</text>
-  <text x="384" y="161" font-size="14" fill="#d7efe7" font-family="Inter, 'Segoe UI', Arial, sans-serif">GraphicsDevice · SpriteBatch</text>
-  <text x="384" y="182" font-size="14" fill="#d7efe7" font-family="Inter, 'Segoe UI', Arial, sans-serif">AudioController · InputManager · scènes</text>
+  <rect class="core" x="360" y="100" width="480" height="104" rx="12"/>
+  <text class="core-title" x="384" y="136">Core (singleton)</text>
+  <text class="core-sub" x="384" y="161">GraphicsDevice · SpriteBatch</text>
+  <text class="core-sub" x="384" y="182">AudioController · InputManager · scènes</text>
 
   <path class="line" d="M298 152 H352"/>
 
   <!-- Row 2: Scenes -->
   <rect class="box" x="48" y="252" width="320" height="256" rx="12"/>
-  <text class="t" x="68" y="282" font-size="17" font-weight="700" fill="#0b6b53">Scènes · interface Scene</text>
+  <text class="t scene-title" x="68" y="282" font-size="17" font-weight="700">Scènes · interface Scene</text>
   <rect class="inner" x="68" y="300" width="280" height="46" rx="8"/>
   <text class="t" x="84" y="329" font-size="15" font-weight="600">TitleScene</text>
   <rect class="inner" x="68" y="358" width="280" height="46" rx="8"/>
@@ -46,7 +89,7 @@
 
   <!-- Row 2: Entities -->
   <rect class="box" x="430" y="252" width="320" height="256" rx="12"/>
-  <text class="t" x="450" y="282" font-size="17" font-weight="700" fill="#b04d68">Entités du jeu</text>
+  <text class="t entity-title" x="450" y="282" font-size="17" font-weight="700">Entités du jeu</text>
   <rect class="inner" x="450" y="296" width="280" height="42" rx="8"/>
   <text class="t" x="466" y="323" font-size="15" font-weight="600">Slime</text>
   <rect class="inner" x="450" y="346" width="280" height="42" rx="8"/>
@@ -58,7 +101,7 @@
 
   <!-- Row 2: Services -->
   <rect class="box" x="800" y="252" width="352" height="256" rx="12"/>
-  <text class="t" x="820" y="282" font-size="17" font-weight="700" fill="#2f6f9e">Services</text>
+  <text class="t service-title" x="820" y="282" font-size="17" font-weight="700">Services</text>
   <rect class="inner" x="820" y="296" width="312" height="36" rx="8"/>
   <text class="t" x="836" y="319" font-size="14" font-weight="600">InputManager</text>
   <rect class="inner" x="820" y="338" width="312" height="36" rx="8"/>

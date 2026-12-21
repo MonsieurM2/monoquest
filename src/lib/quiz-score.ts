@@ -1,3 +1,10 @@
+// Seuil de réussite d’un quiz de chapitre : il valide le chapitre automatiquement.
+export const QUIZ_PASS_PERCENT = 70;
+
+export function isQuizPassed(percent: number): boolean {
+  return percent >= QUIZ_PASS_PERCENT;
+}
+
 export interface ScorableQuestion {
   correct: number;
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { quizOutcome, quizScore } from './quiz-score';
+import { isQuizPassed, QUIZ_PASS_PERCENT, quizOutcome, quizScore } from './quiz-score';
 
 const questions = [{ correct: 1 }, { correct: 0 }, { correct: 2 }];
 
@@ -17,5 +17,12 @@ describe('calcul des scores de quiz', () => {
 
   it('gère un quiz vide sans division par zéro', () => {
     expect(quizOutcome([], [])).toEqual({ score: 0, total: 0, percent: 0, wrongCount: 0 });
+  });
+
+  it('valide un chapitre à partir de 70 %', () => {
+    expect(QUIZ_PASS_PERCENT).toBe(70);
+    expect(isQuizPassed(69)).toBe(false);
+    expect(isQuizPassed(70)).toBe(true);
+    expect(isQuizPassed(100)).toBe(true);
   });
 });

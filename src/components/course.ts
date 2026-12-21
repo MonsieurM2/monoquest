@@ -63,7 +63,7 @@ export function renderCourse(): string {
                   <span class="progress-empty-icon">${icon('sparkle')}</span>
                   <div class="progress-empty-copy">
                     <p class="progress-empty-title">Ta progression est vide pour l’instant.</p>
-                    <p>Termine le chapitre 01 ou passe un quiz pour la voir apparaître ici. Tout reste enregistré dans ce navigateur.</p>
+                    <p>Réussis le quiz d’un chapitre à 70 % ou plus pour voir ta progression ici. Tout reste enregistré dans ce navigateur.</p>
                   </div>
                   <a class="btn btn-secondary btn-sm progress-empty-action" href="/cours/${lessonSlugs[0]}" data-link>Ouvrir le chapitre 01 ${icon('arrow-right')}</a>
                 </div>`

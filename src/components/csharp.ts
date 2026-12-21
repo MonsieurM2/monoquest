@@ -1,6 +1,6 @@
 import { csharpBlocks, csharpQuiz } from '../data/csharp';
 import { icon } from '../lib/dom';
-import { setupTocHighlight } from '../lib/toc';
+import { setupTocDrawer, setupTocHighlight } from '../lib/toc';
 import { renderBlocks } from './blocks';
 import { renderQuiz, setupQuiz } from './quiz';
 
@@ -28,6 +28,8 @@ export function renderCsharp(): string {
     </header>
 
     <div class="container guide-layout">
+      <button class="toc-toggle" type="button" data-toc-toggle aria-expanded="false" aria-controls="guide-aside">${icon('menu')}<span>Dans ce guide</span></button>
+      <div class="aside-overlay" data-toc-overlay hidden></div>
       <article class="prose guide-main">
         ${html}
         <div id="quiz">${renderQuiz(csharpQuiz, 'guide-csharp', {
@@ -44,9 +46,12 @@ export function renderCsharp(): string {
         </div>
       </article>
 
-      <aside class="guide-aside">
+      <aside class="guide-aside" id="guide-aside" data-toc-aside aria-labelledby="guide-toc-heading" inert>
+        <div class="aside-head">
+          <p class="aside-heading" id="guide-toc-heading">Dans ce guide</p>
+          <button class="aside-close" type="button" data-toc-close aria-label="Fermer le sommaire du guide">${icon('close')}</button>
+        </div>
         <nav class="toc" aria-label="Dans ce guide">
-          <p class="toc-title">Dans ce guide</p>
           ${toc
             .map(
               (entry, index) =>
@@ -69,5 +74,6 @@ export function setupCsharp(): () => void {
   setupQuiz(document, csharpQuiz, 'guide-csharp');
   const controller = new AbortController();
   setupTocHighlight(controller.signal);
+  setupTocDrawer(controller.signal);
   return () => controller.abort();
 }

@@ -1,9 +1,8 @@
 import { getModule, lessonNeighbours, lessonSlugs, lessonsByModule, MODULES } from '../data';
 import type { Lesson, LessonMeta } from '../data/types';
 import { elementFromHash, escapeHtml, formatMinutes, icon } from '../lib/dom';
-import { issueUrl } from '../lib/links';
-import { completedCount, getNote, isComplete, markComplete, saveNote, setLastLesson } from '../lib/progress';
-import { setupTocHighlight } from '../lib/toc';
+import { completedCount, getNote, isComplete, saveNote, setLastLesson } from '../lib/progress';
+import { setupTocDrawer, setupTocHighlight } from '../lib/toc';
 import { highlightCode, renderBlocks } from './blocks';
 import { renderQuiz, setupQuiz } from './quiz';
 
@@ -55,7 +54,6 @@ function renderExercises(lesson: Lesson): string {
     <div class="section-heading">
       <p class="eyebrow">À toi de jouer</p>
       <h2>Exercices optionnels</h2>
-      <p>Des exercices progressifs pour ancrer le chapitre. Essaie avant de regarder la solution.</p>
     </div>
     <div class="exercise-list">
       ${lesson.exercises
@@ -100,16 +98,7 @@ function renderExercises(lesson: Lesson): string {
 }
 
 function renderSources(lesson: Lesson): string {
-  const reportUrl = issueUrl(
-    `Erreur dans le chapitre ${lesson.chapter} : ${lesson.title}`,
-    `Chapitre : /cours/${lesson.slug}\n\nDécris l’erreur ou la suggestion :\n`,
-  );
-  const report = `<a href="${reportUrl}" target="_blank" rel="noreferrer">Signaler une erreur dans ce chapitre ${icon('external')}</a>`;
-  if (!lesson.sources?.length) {
-    return `<div class="lesson-sources">
-      <p class="sources-note">${report}</p>
-    </div>`;
-  }
+  if (!lesson.sources?.length) return '';
   return `<div class="lesson-sources">
     <p class="sources-label">Sources et pour aller plus loin</p>
     <ul>${lesson.sources
@@ -118,7 +107,6 @@ function renderSources(lesson: Lesson): string {
           `<li><a href="${source.url}" target="_blank" rel="noreferrer">${source.label} ${icon('external')}</a></li>`,
       )
       .join('')}</ul>
-    <p class="sources-note">Traduction et adaptation française : MonoQuest. Les extraits de code sont parfois abrégés pour la lecture ; les fichiers complets sont ceux du tutoriel officiel. ${report}</p>
   </div>`;
 }
 
@@ -171,6 +159,7 @@ export function renderLesson(lesson: Lesson): string {
     ...(lesson.quiz.length ? [{ id: 'quiz', text: 'Quiz' }] : []),
     ...(lesson.exercises.length ? [{ id: 'exercices', text: 'Exercices' }] : []),
   ];
+  const hasToc = tocEntries.length > 2;
 
   return `<div class="reading-progress" data-reading-progress aria-hidden="true"><span></span></div>
   <div class="lesson-layout">
@@ -179,6 +168,12 @@ export function renderLesson(lesson: Lesson): string {
     </button>
     <div class="rail-overlay" data-rail-overlay hidden></div>
     ${renderRail(lesson)}
+    ${
+      hasToc
+        ? `<button class="toc-toggle" type="button" data-toc-toggle aria-expanded="false" aria-controls="lesson-aside">${icon('menu')}<span>Dans ce chapitre</span></button>
+    <div class="aside-overlay" data-toc-overlay hidden></div>`
+        : ''
+    }
 
     <div class="lesson-main">
       <header class="lesson-header">
@@ -218,46 +213,28 @@ export function renderLesson(lesson: Lesson): string {
 
       ${renderExercises(lesson)}
       ${renderSources(lesson)}
-
-      <div class="completion-card" data-completion>
-        <div>
-          <p class="eyebrow">Progression</p>
-          <h2>${isComplete(lesson.slug) ? 'Chapitre terminé' : 'Chapitre terminé ?'}</h2>
-          <p>${
-            isComplete(lesson.slug)
-              ? 'Beau travail. Tu peux passer à la suite, ou relire les passages qui demandent encore un peu de pratique.'
-              : 'Coche ce chapitre pour le retrouver dans ta progression. Ton avancement reste dans ce navigateur.'
-          }</p>
-        </div>
-        <button class="btn ${isComplete(lesson.slug) ? 'btn-secondary' : 'btn-primary'}" type="button" data-complete>
-          ${isComplete(lesson.slug) ? `${icon('check')} Terminé` : `${icon('check')} Marquer comme terminé`}
-        </button>
-      </div>
-
       ${renderNotes()}
       ${renderPager(lesson)}
     </div>
 
-    <aside class="lesson-aside">
-      ${
-        tocEntries.length > 2
-          ? `<nav class="toc" aria-label="Dans ce chapitre">
-              <p class="toc-title">Dans ce chapitre</p>
-              ${tocEntries
-                .map(
-                  (entry, i) =>
-                    `<a class="toc-link${i === 0 ? ' is-active' : ''}" href="#${entry.id}" data-toc-link="${entry.id}"${i === 0 ? ' aria-current="location"' : ''}>${entry.text}</a>`,
-                )
-                .join('')}
-            </nav>`
-          : ''
-      }
-      <div class="aside-card">
-        <span class="aside-card-icon">${icon('sparkle')}</span>
-        <p class="aside-card-title">Conseil de progression</p>
-        <p>Ne copie pas le code à l’aveugle. Lis-le, ferme l’onglet, puis réécris-le de mémoire. C’est trois fois plus efficace.</p>
+    ${
+      hasToc
+        ? `<aside class="lesson-aside" id="lesson-aside" data-toc-aside aria-labelledby="toc-heading" inert>
+      <div class="aside-head">
+        <p class="aside-heading" id="toc-heading">Dans ce chapitre</p>
+        <button class="aside-close" type="button" data-toc-close aria-label="Fermer le sommaire du chapitre">${icon('close')}</button>
       </div>
-    </aside>
+      <nav class="toc" aria-label="Dans ce chapitre">
+        ${tocEntries
+          .map(
+            (entry, i) =>
+              `<a class="toc-link${i === 0 ? ' is-active' : ''}" href="#${entry.id}" data-toc-link="${entry.id}"${i === 0 ? ' aria-current="location"' : ''}>${entry.text}</a>`,
+          )
+          .join('')}
+      </nav>
+    </aside>`
+        : ''
+    }
   </div>`;
 }
 
@@ -267,7 +244,7 @@ export function setupLesson(lesson: Lesson): () => void {
   const { signal } = controller;
 
   const quizRoot = document.querySelector('#quiz');
-  if (quizRoot) setupQuiz(quizRoot, lesson.quiz, `lesson-${lesson.slug}`);
+  if (quizRoot) setupQuiz(quizRoot, lesson.quiz, `lesson-${lesson.slug}`, { completeSlug: lesson.slug });
 
   const readingBar = document.querySelector<HTMLElement>('[data-reading-progress] span');
   const updateReading = (): void => {
@@ -323,45 +300,23 @@ export function setupLesson(lesson: Lesson): () => void {
     });
   }
 
-  const completeButton = document.querySelector<HTMLButtonElement>('[data-complete]');
-  const completionCard = document.querySelector<HTMLElement>('[data-completion]');
   const railCount = document.querySelector<HTMLElement>('[data-rail-count]');
   const railBar = document.querySelector<HTMLElement>('.rail-progress span');
   const railCurrent = document.querySelector<HTMLElement>('.rail-link.is-current .rail-check');
 
-  const syncCompletion = (): void => {
+  // La validation du chapitre vient du quiz : on synchronise la coche du sommaire.
+  const syncProgress = (): void => {
     const done = isComplete(lesson.slug);
-    completeButton?.classList.toggle('btn-secondary', done);
-    completeButton?.classList.toggle('btn-primary', !done);
-    if (completeButton) {
-      completeButton.innerHTML = done ? `${icon('check')} Terminé` : `${icon('check')} Marquer comme terminé`;
-    }
     if (railCurrent) railCurrent.innerHTML = done ? icon('check') : '';
     railCurrent?.closest('.rail-link')?.classList.toggle('is-complete', done);
     if (railCount) railCount.textContent = String(completedCount(lessonSlugs));
     if (railBar) railBar.style.width = `${(completedCount(lessonSlugs) / lessonSlugs.length) * 100}%`;
-    const title = completionCard?.querySelector('h2');
-    if (title) title.textContent = done ? 'Chapitre terminé' : 'Chapitre terminé ?';
-    const text = completionCard?.querySelector('p:last-of-type');
-    if (text) {
-      text.textContent = done
-        ? 'Beau travail. Tu peux passer à la suite, ou relire les passages qui demandent encore un peu de pratique.'
-        : 'Coche ce chapitre pour le retrouver dans ta progression. Ton avancement reste dans ce navigateur.';
-    }
-    updateReading();
   };
+  window.addEventListener('progress:change', syncProgress, { signal });
 
-  completeButton?.addEventListener(
-    'click',
-    () => {
-      markComplete(lesson.slug, !isComplete(lesson.slug));
-      syncCompletion();
-    },
-    { signal },
-  );
-
-  // Active table of contents entry.
+  // Active table of contents entry et panneau latéral.
   setupTocHighlight(signal);
+  setupTocDrawer(signal);
 
   // Mobile course rail.
   const railToggle = document.querySelector<HTMLButtonElement>('[data-rail-toggle]');

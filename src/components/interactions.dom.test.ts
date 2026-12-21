@@ -4,6 +4,7 @@ import { getAllLesson } from '../data/all';
 import type { QuizQuestion } from '../data/types';
 import { applyRouteMeta } from '../lib/document-meta';
 import { setupOrderExercises } from '../lib/order';
+import { isComplete } from '../lib/progress';
 import { renderBlocks } from './blocks';
 import { renderLesson, setupLesson } from './lesson';
 import { renderQuiz, setupQuiz } from './quiz';
@@ -200,6 +201,55 @@ describe('annonces et focus du quiz', () => {
     expect(quiz.querySelector('[data-quiz-live]')).toBe(liveNode);
     const heading = quiz.querySelector<HTMLElement>('[data-quiz-result-heading]')!;
     expect(document.activeElement).toBe(heading);
+  });
+});
+
+describe('validation automatique du chapitre par le quiz', () => {
+  function finishQuiz(answers: number[]): HTMLElement {
+    document.body.innerHTML = `<div id="quiz">${renderQuiz(questions, 'lesson-auto')}</div>`;
+    const root = document.querySelector<HTMLElement>('#quiz')!;
+    setupQuiz(root, questions, 'lesson-auto', { completeSlug: 'chapitre-auto' });
+    const quiz = root.querySelector<HTMLElement>('[data-quiz]')!;
+    quiz.querySelector<HTMLButtonElement>('[data-quiz-start]')!.click();
+    for (const answer of answers) {
+      quiz.querySelector<HTMLButtonElement>(`[data-quiz-option="${answer}"]`)!.click();
+      quiz.querySelector<HTMLButtonElement>('[data-quiz-action]')!.click();
+      quiz.querySelector<HTMLButtonElement>('[data-quiz-action]')!.click();
+    }
+    return quiz;
+  }
+
+  it('coche le chapitre quand toutes les réponses sont bonnes', () => {
+    const quiz = finishQuiz([1, 0]);
+    expect(quiz.querySelector('.quiz-validated')?.textContent).toContain('Chapitre validé');
+    expect(isComplete('chapitre-auto')).toBe(true);
+  });
+
+  it('ne coche pas le chapitre sous le seuil de réussite', () => {
+    const quiz = finishQuiz([0, 1]);
+    expect(quiz.querySelector('.quiz-validated')).toBeNull();
+    expect(quiz.querySelector('.quiz-result-hint')?.textContent).toContain('70');
+    expect(isComplete('chapitre-auto')).toBe(false);
+  });
+
+  it('valide le chapitre après avoir refait uniquement ses erreurs', () => {
+    const quiz = finishQuiz([0, 1]);
+    expect(quiz.querySelector('.quiz-result-hint')).not.toBeNull();
+    expect(isComplete('chapitre-auto')).toBe(false);
+
+    const retryWrong = quiz.querySelector<HTMLButtonElement>('[data-quiz-retry-wrong]');
+    expect(retryWrong?.textContent).toContain('(2)');
+    retryWrong!.click();
+
+    for (const answer of [1, 0]) {
+      quiz.querySelector<HTMLButtonElement>(`[data-quiz-option="${answer}"]`)!.click();
+      quiz.querySelector<HTMLButtonElement>('[data-quiz-action]')!.click();
+      quiz.querySelector<HTMLButtonElement>('[data-quiz-action]')!.click();
+    }
+
+    expect(quiz.querySelector('[data-quiz-result-heading]')?.textContent).toContain('2 / 2');
+    expect(quiz.querySelector('.quiz-validated')?.textContent).toContain('Chapitre validé');
+    expect(isComplete('chapitre-auto')).toBe(true);
   });
 });
 

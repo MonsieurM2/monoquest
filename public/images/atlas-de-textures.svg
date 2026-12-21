@@ -34,6 +34,30 @@
       @keyframes out-c { 0% { opacity: 0; } 67% { opacity: 1; } 100% { opacity: 1; } }
       @keyframes swap { 0%, 100% { opacity: 0; } 12%, 88% { opacity: 1; } }
       @keyframes flow { to { stroke-dashoffset: -20; } }
+      @media (prefers-color-scheme: dark) {
+        #bg stop:first-child { stop-color: #1c2532; }
+        #bg stop:last-child { stop-color: #141b25; }
+        .title { fill: #eef3f9; }
+        .subtitle, .label { fill: #a8b5c6; }
+        .small { fill: #93a1b4; }
+        .box { fill: #1c2532; stroke: #3d4e63; }
+        .box-soft { fill: #121a24; stroke: #2c3949; }
+        .grid { fill: #141b25; stroke: #2c3949; }
+        .selector { stroke: #f0a35e; }
+        .swap-ring, .flow { stroke: #2bb893; }
+        [stroke="#ded5c3"] { stroke: #2c3949; }
+        [stroke="#9fd4c3"] { stroke: #2b8a72; }
+        [fill="#fffdf7"] { fill: #1c2532; }
+        [fill="#dcf3ea"] { fill: #123c31; }
+        [fill="#0b6b53"] { fill: #2bb893; }
+        [fill="#1a2230"] { fill: #eef3f9; }
+        [fill="#4f5b6e"] { fill: #93a1b4; }
+        [fill="#5f6b7e"] { fill: #93a1b4; }
+        [fill="#085440"] { fill: #a5f0d6; }
+        [fill="#7c4108"] { fill: #ffd0a6; }
+        [style*="fill:#085440"] { fill: #a5f0d6 !important; }
+        [style*="fill:#1a2230"] { fill: #eef3f9 !important; }
+      }
       @media (prefers-reduced-motion: reduce) {
         .selector, .out-a, .out-b, .out-c, .swap-ring, .flow { animation: none !important; }
         .selector { transform: translate(0px, 0px); }
