@@ -314,7 +314,7 @@ private void GameOver()
       level: 'Facile',
       prompt:
         'Renomme <code>Saturation</code> en <code>Intensity</code> dans le shader et le C#, puis fais varier la valeur de 1 à 0 sur 0,5 seconde au game over.',
-      hint: 'Renomme le champ _intensity en _saturation dans GameScene, puis diminue _intensity avec le delta time dans le bloc if (_state != GameState.Playing) de Update, avant le return du GameOver.',
+      hint: 'Renomme le champ _saturation en _intensity dans GameScene, puis diminue _intensity avec le delta time dans le bloc if (_state != GameState.Playing) de Update, avant le return du GameOver.',
       solution: `// Shader :
 float Intensity = 1.0f;
 float3 finalColor = lerp(grayscale, color.rgb, Intensity);

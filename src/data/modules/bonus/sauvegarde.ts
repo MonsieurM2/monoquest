@@ -81,12 +81,11 @@ public static class SaveSystem
         {
             if (!File.Exists(FilePath))
             {
-                return Upgrade(new SaveData());
+                return new SaveData();
             }
 
             string json = File.ReadAllText(FilePath);
             SaveData data = JsonSerializer.Deserialize<SaveData>(json, Options) ?? new SaveData();
-            data = Upgrade(data);
 
             // Même une sauvegarde à jour peut contenir des valeurs aberrantes
             // (fichier modifié à la main) : on borne toujours à la lecture.
@@ -98,7 +97,7 @@ public static class SaveSystem
         catch (Exception)
         {
             // Fichier illisible ou corrompu : on repart des valeurs par défaut.
-            return Upgrade(new SaveData());
+            return new SaveData();
         }
     }
 
@@ -238,8 +237,12 @@ protected override void UnloadContent()
         data.Version = 2;
     }
 
-    return data;
+          return data;
 }`,
+    },
+    {
+      t: 'p',
+      html: 'Ajoute cette méthode dans <code>SaveSystem</code>, puis appelle-la dans <code>Load</code> après la désérialisation (<code>data = Upgrade(data);</code>) et pour un fichier absent ou illisible (<code>return Upgrade(new SaveData());</code>). Le premier bloc de <code>SaveSystem</code> compile sans elle ; c’est cette section qui branche la migration.',
     },
     {
       t: 'callout',

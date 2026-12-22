@@ -218,7 +218,13 @@ SpriteBatch.DrawString(_font, "Dungeon Slime", position, Color.White);`,
       level: 'Facile',
       prompt: 'Affiche le score courant en haut à gauche, avec un fond semi-transparent derrière le texte.',
       hint: 'Mesure le texte, dessine un Rectangle rempli avec une texture blanche 1×1 (ou un SpriteBatch.Draw d’une texture unie), puis le texte.',
-      solution: `// Une texture blanche 1×1, créée une fois dans LoadContent.
+      solution: `// Champs à ajouter dans la classe (Game1.cs ou GameScene.cs) :
+private Texture2D _pixel;
+private SpriteFont _font;
+private int _score;
+
+// Une texture blanche 1×1, créée une fois dans LoadContent.
+// Dans Game1.cs, GraphicsDevice existe directement ; dans GameScene.cs, utilise Core.GraphicsDevice.
 _pixel = new Texture2D(GraphicsDevice, 1, 1);
 _pixel.SetData(new[] { Color.White });
 

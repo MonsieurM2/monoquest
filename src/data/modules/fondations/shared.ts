@@ -9,7 +9,7 @@ import mouseButton from '../../../content/code/MouseButton.cs?raw';
 import mouseInfo from '../../../content/code/MouseInfo.cs?raw';
 import sprite from '../../../content/code/Sprite.cs?raw';
 import textureAtlas from '../../../content/code/TextureAtlas.cs?raw';
-import textureAtlas09 from '../../../content/code/TextureAtlas-23.cs?raw';
+import textureAtlas09 from '../../../content/code/TextureAtlas-09.cs?raw';
 import textureRegion from '../../../content/code/TextureRegion.cs?raw';
 
 export const code = {

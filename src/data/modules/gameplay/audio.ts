@@ -258,7 +258,7 @@ Core.Audio.PlaySoundEffect(_bounceSound, 1.0f, pitch, 0.0f, false);`,
       title: 'Mute propre',
       level: 'Défi',
       prompt:
-        'Implémente <code>MuteAudio</code> et <code>UnmuteAudio</code> de façon à restaurer les volumes précédents, sans les écraser si l’utilisateur change le volume pendant le mute.',
+        'Implémente <code>MuteAudio</code> et <code>UnmuteAudio</code> de façon à sauvegarder les volumes avant de les couper, à restaurer ces volumes au démutage, et à ignorer les changements de volume tant que le son est coupé.',
       hint: 'Sauvegarde les volumes avant de les mettre à zéro, puis restaure-les. Dans les setters de SongVolume et SoundEffectVolume, sors immédiatement avec if (IsMuted) return;.',
       solution: `public float SongVolume
 {
