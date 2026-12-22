@@ -24,7 +24,7 @@ const lesson: Lesson = {
       t: 'callout',
       tone: 'info',
       title: 'Version et chemins',
-      html: 'Les exemples utilisent <code>net10.0</code>. Le modèle classique <code>mgdesktopgl</code> cible encore <code>net9.0</code>, qui n’est plus supporté depuis le 10 novembre 2026 : avant de publier, remplace <code>net9.0</code> par <code>net10.0</code> dans le <code>TargetFramework</code> de ton <code>.csproj</code> (ou crée ton projet avec le modèle <code>monogame</code>, déjà en <code>net10.0</code>). Le dossier <code>Content</code> doit toujours accompagner l’exécutable.',
+      html: 'Les exemples utilisent <code>net10.0</code> et se lancent depuis le dossier du projet <code>DungeonSlime</code> (celui qui contient <code>DungeonSlime.csproj</code>). Le modèle classique <code>mgdesktopgl</code> cible encore <code>net9.0</code>, qui n’est plus supporté depuis le 10 novembre 2026 : avant de publier, remplace <code>net9.0</code> par <code>net10.0</code> dans le <code>TargetFramework</code> de ton <code>.csproj</code> (ou crée ton projet avec le modèle <code>monogame</code>, déjà en <code>net10.0</code>). Le dossier <code>Content</code> doit toujours accompagner l’exécutable.',
     },
     { t: 'h2', text: 'Publier pour Windows' },
     {
@@ -53,8 +53,92 @@ dotnet publish -c Release -r osx-x64 -p:PublishReadyToRun=false -p:TieredCompila
 dotnet publish -c Release -r osx-arm64 -p:PublishReadyToRun=false -p:TieredCompilation=false --self-contained`,
     },
     {
+      t: 'callout',
+      tone: 'warn',
+      title: 'Le bundle macOS se fabrique sur macOS',
+      html: 'Les commandes ci-dessous utilisent les outils Apple <code>lipo</code>, <code>iconutil</code> et <code>codesign</code>. Exécute-les sur un Mac, avec les deux publications <code>osx-x64</code> et <code>osx-arm64</code> du même dossier <code>bin/Release</code>.',
+    },
+    {
       t: 'p',
-      html: 'Pour une application <code>.app</code>, crée la structure <code>DungeonSlime.app/Contents/MacOS/</code>, copie le contenu publié dedans, puis signe et notarise l’application avec les outils Apple. Sans notarisation, macOS affichera un avertissement de sécurité. Pour un prototype, une archive avec le binaire et un script de lancement peut suffire.',
+      html: 'Une application macOS n’est pas un simple exécutable : c’est un bundle <code>DungeonSlime.app</code> avec une structure précise. Sans <code>Contents/Info.plist</code>, macOS ne reconnaît pas l’application et refuse de la lancer normalement.',
+    },
+    {
+      t: 'code',
+      lang: 'bash',
+      title: 'Créer le bundle DungeonSlime.app',
+      code: `# Structure du bundle
+mkdir -p bin/Release/DungeonSlime.app/Contents/MacOS/
+mkdir -p bin/Release/DungeonSlime.app/Contents/Resources/Content
+
+# Copier la publication Intel dans Contents/MacOS
+cp -R bin/Release/net10.0/osx-x64/publish/* bin/Release/DungeonSlime.app/Contents/MacOS/
+
+# Créer un binaire universel Intel + Apple Silicon
+lipo -create \\
+  bin/Release/net10.0/osx-x64/publish/DungeonSlime \\
+  bin/Release/net10.0/osx-arm64/publish/DungeonSlime \\
+  -output bin/Release/DungeonSlime.app/Contents/MacOS/DungeonSlime
+
+# Déplacer Content dans Resources, comme le veut la convention macOS
+mv bin/Release/DungeonSlime.app/Contents/MacOS/Content \\
+  bin/Release/DungeonSlime.app/Contents/Resources/
+
+# Rendre l’exécutable exécutable
+touch bin/Release/DungeonSlime.app/Contents/MacOS/DungeonSlime
+chmod +x bin/Release/DungeonSlime.app/Contents/MacOS/DungeonSlime`,
+    },
+    {
+      t: 'p',
+      html: 'Crée ensuite <code>bin/Release/DungeonSlime.app/Contents/Info.plist</code> avec ce contenu (adapte le nom, l’identifiant et le copyright) :',
+    },
+    {
+      t: 'code',
+      lang: 'xml',
+      title: 'DungeonSlime.app/Contents/Info.plist',
+      code: `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>en</string>
+    <key>CFBundleExecutable</key>
+    <string>DungeonSlime</string>
+    <key>CFBundleIconFile</key>
+    <string>DungeonSlime</string>
+    <key>CFBundleIdentifier</key>
+    <string>com.yourdomain.dungeonslime</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleName</key>
+    <string>DungeonSlime</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>1.0</string>
+    <key>CFBundleSignature</key>
+    <string>FONV</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>LSApplicationCategoryType</key>
+    <string>public.app-category.games</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>10.15</string>
+    <key>NSHumanReadableCopyright</key>
+    <string>Copyright © 2026</string>
+    <key>NSPrincipalClass</key>
+    <string>NSApplication</string>
+    <key>LSRequiresNativeExecution</key>
+    <true/>
+    <key>LSArchitecturePriority</key>
+    <array>
+        <string>arm64</string>
+    </array>
+</dict>
+</plist>`,
+    },
+    {
+      t: 'p',
+      html: 'Pour l’icône, crée <code>DungeonSlime.icns</code> à partir d’une image PNG avec <code>iconutil</code> et place-le dans <code>Contents/Resources/</code> (le nom doit correspondre à <code>CFBundleIconFile</code>). Signe ensuite le bundle avec <code>codesign --deep --force --sign - bin/Release/DungeonSlime.app</code>, puis notarise-le avec <code>xcrun notarytool submit</code> et <code>xcrun stapler staple</code> pour une distribution publique. Sans notarisation, macOS affiche un avertissement de sécurité. Le chapitre 25 officiel détaille la création de l’icône et la notarisation. Pour un prototype, une archive du dossier <code>publish</code> avec le binaire et <code>Content/</code> suffit.',
     },
     { t: 'h2', text: 'Publier pour Linux' },
     {
@@ -91,7 +175,11 @@ tar -czf DungeonSlime-linux-x64.tar.gz \
         ],
         ['<code>TieredCompilation</code>', 'Compilation JIT progressive', 'Désactivé pour un comportement stable'],
         ['<code>PublishTrimmed</code>', 'Supprime le code inutilisé', 'Risqué avec la réflexion ; tester'],
-        ['<code>PublishSingleFile</code>', 'Un seul exécutable', 'Pratique, mais le Content reste à côté'],
+        [
+          '<code>PublishSingleFile</code>',
+          'Un seul exécutable',
+          'Déconseillé pour un jeu (extraction au démarrage) ; le Content reste externe de toute façon',
+        ],
       ],
     },
     {

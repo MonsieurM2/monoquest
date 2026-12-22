@@ -41,7 +41,24 @@ const lesson: Lesson = {
       alt: 'Motif de fond du donjon, petites chauves-souris sur fond bleu nuit',
       caption: 'Le motif de fond du tutoriel. Image : tutoriel officiel.',
     },
+    {
+      t: 'steps',
+      items: [
+        {
+          title: 'Télécharger le motif',
+          html: 'Enregistre cette image sous <code>Content/images/background-pattern.png</code>. Tu peux aussi télécharger le fichier du tutoriel officiel : <a href="https://raw.githubusercontent.com/MonoGame/MonoGame.Samples/72b2024e752f9a8f19bb46f06a833c5c6cd9e218/Tutorials/learn-monogame-2d/src/18-Texture-Wrapping/DungeonSlime/Content/images/background-pattern.png" target="_blank" rel="noreferrer">background-pattern.png</a>.',
+        },
+        {
+          title: 'Ajouter au projet de contenu',
+          html: 'Dans le MGCB Editor, fais un clic droit sur le dossier <code>images</code>, choisis <em>Add → Existing Item…</em>, sélectionne <code>background-pattern.png</code> et garde le processeur <strong>Texture</strong> par défaut. Sauvegarde.',
+        },
+      ],
+    },
     { t: 'h2', text: 'Dessiner le fond en wrap' },
+    {
+      t: 'p',
+      html: 'Dans <code>TitleScene.cs</code>, ajoute les champs ci-dessous. Dans <code>Initialize</code>, garde le calcul des positions du titre et ajoute l’initialisation de <code>_backgroundOffset</code> et <code>_backgroundDestination</code>. Dans <code>LoadContent</code>, garde les polices et ajoute le chargement de <code>_backgroundPattern</code>. Dans <code>Update</code>, ajoute le défilement. Enfin, dans <code>Draw</code>, utilise <code>SpriteBatch.Begin(samplerState: SamplerState.PointWrap)</code> et dessine le fond avant le texte.',
+    },
     {
       t: 'code',
       lang: 'csharp',
@@ -89,7 +106,7 @@ public override void Draw(GameTime gameTime)
       t: 'callout',
       tone: 'key',
       title: 'Pourquoi le modulo ?',
-      html: 'Sans modulo, l’offset grandit indéfiniment et perd de la précision après quelques minutes. En le ramenant dans la taille de la texture, le défilement est identique visuellement mais reste numériquement stable.',
+      html: 'Le modulo garde l’offset dans les limites de la texture : les coordonnées restent petites et valides, le raccord est sans couture et on évite les artefacts que produiraient des valeurs toujours croissantes. Le défilement est identique visuellement.',
     },
     {
       t: 'p',
@@ -130,13 +147,13 @@ public override void Draw(GameTime gameTime)
       question: 'Pourquoi appliquer un modulo à l’offset ?',
       options: [
         'Pour accélérer le GPU',
-        'Pour éviter la perte de précision quand la valeur grandit',
+        'Pour garder l’offset dans les limites de la texture et un raccord sans couture',
         'Pour changer la couleur',
         'Pour activer les collisions',
       ],
       correct: 1,
       explanation:
-        'En ramenant l’offset dans la taille de la texture, on garde un défilement visuellement continu avec des valeurs stables.',
+        'En ramenant l’offset dans la taille de la texture, on garde des coordonnées valides et un défilement continu, sans artefacts.',
     },
     {
       question: 'Que se passe-t-il si le motif n’est pas tileable ?',
@@ -155,9 +172,9 @@ public override void Draw(GameTime gameTime)
       title: 'Changer la direction',
       level: 'Facile',
       prompt: 'Fais défiler le fond horizontalement vers la droite uniquement, à 80 pixels par seconde.',
-      hint: 'Modifie uniquement _backgroundOffset.X et le signe.',
+      hint: 'Modifie uniquement _backgroundOffset.X et le signe : un signe moins fait défiler le motif vers la droite.',
       solution: `float offset = 80f * (float)gameTime.ElapsedGameTime.TotalSeconds;
-_backgroundOffset.X += offset;
+_backgroundOffset.X -= offset;
 _backgroundOffset.X %= _backgroundPattern.Width;`,
       solutionLang: 'csharp',
     },

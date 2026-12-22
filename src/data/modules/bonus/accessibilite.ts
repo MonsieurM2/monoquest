@@ -39,8 +39,13 @@ const lesson: Lesson = {
       code: `using System.Collections.Generic;
 using Microsoft.Xna.Framework.Input;
 
+namespace DungeonSlime;
+
 public sealed class GameSettings
 {
+    // Instance unique, partagée par les scènes et GameController.
+    public static GameSettings Current { get; } = new();
+
     public Dictionary<string, Keys> Bindings { get; set; } = new()
     {
         ["MoveUp"] = Keys.Up,
@@ -57,7 +62,30 @@ public sealed class GameSettings
     },
     {
       t: 'p',
-      html: 'Dans <code>InputManager</code>, lis les touches depuis <code>Bindings</code> au lieu de coder <code>Keys.Up</code> en dur. Pour le remappage, capture la prochaine touche pressée dans l’écran d’options, remplace l’entrée du dictionnaire, puis sauvegarde.',
+      html: 'Le mapping des actions ne vit pas dans <code>InputManager</code> (qui lit seulement l’état brut du clavier, de la souris et des manettes), mais dans <code>GameController.cs</code>. Remplace les touches codées en dur par <code>GameSettings.Current.Bindings</code> :',
+    },
+    {
+      t: 'code',
+      lang: 'csharp',
+      title: 'GameController.cs — touches remappables',
+      code: `public static bool MoveUp()
+{
+    Keys key = GameSettings.Current.Bindings["MoveUp"];
+    return s_keyboard.WasKeyJustPressed(key) ||
+           s_gamePad.WasButtonJustPressed(Buttons.DPadUp) ||
+           s_gamePad.WasButtonJustPressed(Buttons.LeftThumbstickUp);
+}
+
+public static bool Pause()
+{
+    Keys key = GameSettings.Current.Bindings["Pause"];
+    return s_keyboard.WasKeyJustPressed(key) ||
+           s_gamePad.WasButtonJustPressed(Buttons.Start);
+}`,
+    },
+    {
+      t: 'p',
+      html: 'Attention à <code>Core.ExitOnEscape</code> : <code>Core.Update</code> ferme le jeu quand <code>Keys.Escape</code> est pressée si cette propriété vaut <code>true</code>. Pour un remappage complet, teste la touche « Pause » dans <code>Core.Update</code> à la place de <code>Keys.Escape</code>, ou désactive <code>Core.ExitOnEscape</code> dans les scènes où Échap doit mettre en pause au lieu de quitter.',
     },
     { t: 'h2', text: 'Effets et mouvement' },
     {
@@ -67,8 +95,13 @@ public sealed class GameSettings
     {
       t: 'code',
       lang: 'csharp',
-      title: 'GameScene.cs — secousse conditionnelle',
-      code: `private void ShakeScreen(float strength)
+      title: 'GameScene.cs — secousse conditionnelle (optionnel)',
+      code: `// Champs à ajouter dans GameScene (si ce n’est pas déjà fait).
+private readonly GameSettings _settings = GameSettings.Current;
+private float _shakeTime;
+private float _shakeStrength;
+
+private void ShakeScreen(float strength)
 {
     if (!_settings.ScreenShake || _settings.ReduceMotion)
     {
@@ -76,7 +109,31 @@ public sealed class GameSettings
     }
 
     _shakeStrength = strength;
-}`,
+    _shakeTime = 0.25f;
+}
+
+// Dans Update(GameTime gameTime)
+if (_shakeTime > 0f)
+{
+    _shakeTime -= (float)gameTime.ElapsedGameTime.TotalSeconds;
+}
+
+// Dans Draw(GameTime gameTime), remplace le Begin existant par celui-ci :
+Vector2 shake = Vector2.Zero;
+if (_shakeTime > 0f && _shakeStrength > 0f)
+{
+    shake = new Vector2(
+        (float)(Random.Shared.NextDouble() * 2 - 1),
+        (float)(Random.Shared.NextDouble() * 2 - 1)) * _shakeStrength;
+}
+
+Core.SpriteBatch.Begin(
+    samplerState: SamplerState.PointClamp,
+    transformMatrix: Matrix.CreateTranslation(shake.X, shake.Y, 0f));`,
+    },
+    {
+      t: 'p',
+      html: 'Dungeon Slime n’a pas de secousse d’écran par défaut : ce bloc montre comment en ajouter une proprement, sans déplacer l’interface Gum (le décalage ne s’applique qu’au monde dessiné dans le <code>SpriteBatch</code>).',
     },
     {
       t: 'callout',
@@ -103,31 +160,61 @@ public sealed class GameSettings
     { t: 'h2', text: 'Appliquer et sauvegarder les options' },
     {
       t: 'p',
-      html: 'Les options doivent être chargées au démarrage et appliquées immédiatement quand le joueur les change. Réutilise <code>SaveSystem</code> du chapitre 21 en ajoutant les champs d’options à <code>SaveData</code> :',
+      html: 'Les options doivent être chargées au démarrage et appliquées immédiatement quand le joueur les change. Réutilise <code>SaveSystem</code> du chapitre 21. Ajoute d’abord les <code>using</code> <code>System.Collections.Generic</code> et <code>Microsoft.Xna.Framework.Input</code> en tête de <code>SaveSystem.cs</code>, puis les champs manquants à <code>SaveData</code> (<code>Subtitles</code> existe déjà) :',
     },
     {
       t: 'code',
       lang: 'csharp',
       title: 'Options — application et sauvegarde',
-      code: `// Dans SaveData (chapitre 21), ajoute les options :
+      code: `// Dans SaveSystem.cs — using manquants en tête de fichier :
+// using System.Collections.Generic;
+// using Microsoft.Xna.Framework.Input;
+
+// Dans SaveData (chapitre 21) : Subtitles existe déjà.
 public bool ReduceMotion { get; set; }
-public bool Subtitles { get; set; } = true;
+public bool ScreenShake { get; set; } = true;
 public Dictionary<string, Keys> Bindings { get; set; } = new();
 
-// Au démarrage : charger les options avec la sauvegarde.
-SaveData save = SaveSystem.Load();
-Core.Audio.SongVolume = save.MusicVolume;
-Core.Audio.SoundEffectVolume = save.SoundVolume;
-_settings.ReduceMotion = save.ReduceMotion;
-if (save.Bindings.Count > 0)
+// Dans TitleScene : un seul SaveData partagé et le raccourci vers les réglages.
+private readonly GameSettings _settings = GameSettings.Current;
+private SaveData _save;
+
+public override void LoadContent()
 {
-    _settings.Bindings = save.Bindings;
+    // ... le chargement existant (polices, fond) ...
+    _save = SaveSystem.Load();
+    Core.Audio.SongVolume = _save.MusicVolume;
+    Core.Audio.SoundEffectVolume = _save.SoundVolume;
+    _settings.ReduceMotion = _save.ReduceMotion;
+    _settings.ScreenShake = _save.ScreenShake;
+    _settings.Subtitles = _save.Subtitles;
+    if (_save.Bindings.Count > 0)
+    {
+        _settings.Bindings = _save.Bindings;
+    }
+}
+
+private void PersistSettings()
+{
+    _save.MusicVolume = Core.Audio.SongVolume;
+    _save.SoundVolume = Core.Audio.SoundEffectVolume;
+    _save.ReduceMotion = _settings.ReduceMotion;
+    _save.ScreenShake = _settings.ScreenShake;
+    _save.Subtitles = _settings.Subtitles;
+    _save.Bindings = new Dictionary<string, Keys>(_settings.Bindings);
+    SaveSystem.Save(_save);
 }
 
 // Quand un slider change (ValueChangeCompleted) :
-save.MusicVolume = (float)musicSlider.Value;
-Core.Audio.SongVolume = save.MusicVolume;
-SaveSystem.Save(save);`,
+musicSlider.ValueChangeCompleted += (_, _) =>
+{
+    Core.Audio.SongVolume = (float)musicSlider.Value;
+    PersistSettings();
+};`,
+    },
+    {
+      t: 'p',
+      html: 'Charge la sauvegarde une seule fois et partage la même instance <code>_save</code> entre les scènes (ou recharge juste avant chaque <code>Save</code>) : sinon, une scène qui sauvegarde une ancienne copie peut écraser les options modifiées ailleurs. Dans chaque scène qui lit les options, déclare le raccourci <code>private readonly GameSettings _settings = GameSettings.Current;</code>.',
     },
     {
       t: 'callout',
@@ -195,48 +282,77 @@ SaveSystem.Save(save);`,
       title: 'Réduire les animations',
       level: 'Facile',
       prompt:
-        'Ajoute une option <code>ReduceMotion</code> qui désactive le défilement du fond et les particules. Applique-la dans <code>Draw</code> et dans la mise à jour des particules.',
-      hint: 'Teste le booléen avant de dessiner les particules et avant d’ajouter le décalage de défilement.',
-      solution: `// Dans Draw
-if (!_settings.ReduceMotion)
-{
-    _particles.Draw(Core.SpriteBatch);
-}
+        'Ajoute une option <code>ReduceMotion</code> qui arrête le défilement du fond de l’écran-titre. Si ton jeu ajoute des particules, ne les mets pas à jour et ne les dessine pas quand elle est active.',
+      hint: 'Dans <code>TitleScene.Update</code>, le défilement est calculé avec <code>_scrollSpeed</code> et <code>_backgroundOffset</code> (un <code>Vector2</code>). Mets la vitesse à zéro quand l’option est active.',
+      solution: `// Dans TitleScene : champ
+private readonly GameSettings _settings = GameSettings.Current;
 
-// Dans Update
-float scrollSpeed = _settings.ReduceMotion ? 0f : 20f;
-_backgroundOffset += scrollSpeed * (float)gameTime.ElapsedGameTime.TotalSeconds;`,
+// Dans TitleScene.Update(GameTime gameTime)
+float scrollSpeed = _settings.ReduceMotion ? 0f : _scrollSpeed;
+float offset = scrollSpeed * (float)gameTime.ElapsedGameTime.TotalSeconds;
+_backgroundOffset.X -= offset;
+_backgroundOffset.Y -= offset;
+
+// Si tu ajoutes des particules dans GameScene :
+// ne les mets à jour et ne les dessine que si !_settings.ReduceMotion.`,
       solutionLang: 'csharp',
     },
     {
       title: 'Remapper une action',
       level: 'Intermédiaire',
       prompt:
-        'Dans l’écran d’options, ajoute un bouton « Modifier » pour l’action <code>Pause</code>. Quand on clique, capture la prochaine touche pressée, mets à jour <code>Bindings["Pause"]</code>, puis sauvegarde.',
-      hint: 'Utilise un booléen <code>_waitingForKey</code> et <code>Keyboard.GetState().GetPressedKeys()</code> dans Update.',
-      solution: `private bool _waitingForKey;
+        'Dans l’écran d’options, ajoute un bouton « Modifier » pour l’action <code>Pause</code>. Quand on clique, capture la prochaine nouvelle touche pressée, mets à jour <code>Bindings["Pause"]</code>, puis sauvegarde. Échap annule la capture.',
+      hint: 'Utilise un booléen <code>_waitingForKey</code>, l’état clavier précédent et <code>GetPressedKeys()</code> dans <code>TitleScene.Update</code>. Ajoute <code>using Microsoft.Xna.Framework.Input;</code> et <code>using System.Collections.Generic;</code> dans TitleScene.',
+      solution: `// Dans TitleScene : champs (en plus de _save et _settings vus plus haut)
+private bool _waitingForKey;
+private KeyboardState _previousKeyboard;
 
 private void OnRebindPauseClicked(object sender, EventArgs e)
 {
     _waitingForKey = true;
+    _previousKeyboard = Keyboard.GetState();
+    Core.ExitOnEscape = false; // Échap ne doit pas fermer le jeu pendant la capture.
 }
 
 protected override void Update(GameTime gameTime)
 {
     if (_waitingForKey)
     {
-        Keys[] pressed = Keyboard.GetState().GetPressedKeys();
-        if (pressed.Length > 0)
+        KeyboardState current = Keyboard.GetState();
+        foreach (Keys key in current.GetPressedKeys())
         {
-            _settings.Bindings["Pause"] = pressed[0];
-            _save.Bindings = _settings.Bindings;
-            _waitingForKey = false;
+            // Ignore les touches déjà maintenues (celle qui vient de valider le bouton)
+            // et les modificateurs.
+            if (_previousKeyboard.IsKeyDown(key) || IsModifier(key))
+            {
+                continue;
+            }
+
+            if (key == Keys.Escape)
+            {
+                // Échap annule la capture sans changer le binding.
+                _waitingForKey = false;
+                Core.ExitOnEscape = true;
+                break;
+            }
+
+            _settings.Bindings["Pause"] = key;
+            _save.Bindings = new Dictionary<string, Keys>(_settings.Bindings);
             SaveSystem.Save(_save);
+            _waitingForKey = false;
+            Core.ExitOnEscape = true;
+            break;
         }
+
+        _previousKeyboard = current;
     }
 
-    base.Update(gameTime);
-}`,
+    // ... le reste de TitleScene.Update (défilement du fond, Gum.GumService.Default.Update).
+}
+
+private static bool IsModifier(Keys key) =>
+    key is Keys.LeftShift or Keys.RightShift or Keys.LeftControl or Keys.RightControl
+        or Keys.LeftAlt or Keys.RightAlt;`,
       solutionLang: 'csharp',
     },
     {

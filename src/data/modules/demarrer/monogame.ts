@@ -148,7 +148,7 @@ const lesson: Lesson = {
       options: ['Celeste', 'Stardew Valley', 'Streets of Rage 4', 'Hades'],
       correct: 3,
       explanation:
-        'La version finale de Hades tourne sur le moteur maison de Supergiant Games (The Forge), après un prototype en accès anticipé sous MonoGame. Celeste, Stardew Valley et Streets of Rage 4 sont des jeux MonoGame célèbres.',
+        'La version finale de Hades tourne sur un moteur C++ construit sur le framework The Forge, après un accès anticipé sous MonoGame. Celeste, Stardew Valley et Streets of Rage 4 sont des jeux MonoGame célèbres.',
     },
     {
       question: 'Pourquoi MonoGame ne fournit-il pas d’éditeur de scènes ?',

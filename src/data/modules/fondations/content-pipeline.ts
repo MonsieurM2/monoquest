@@ -78,7 +78,7 @@ dotnet mgcb-editor ./Content/Content.mgcb`,
         },
         {
           title: 'Ajouter le fichier PNG',
-          html: 'Télécharge le logo MonoGame (ou n’importe quelle image PNG), puis fais <em>Add → Existing File…</em> et sélectionne l’image. Elle apparaît sous <code>images/</code>.',
+          html: 'Télécharge le logo officiel MonoGame : <a href="/images/monogame-logo.png" target="_blank" rel="noreferrer">monogame-logo.png</a> (608 × 128 px), et enregistre-le sous le nom <code>logo.png</code>. Dans MGCB, fais <em>Add → Existing Item…</em>, sélectionne l’image, puis réponds <em>Copy the file to the directory</em>. Elle apparaît sous <code>images/logo.png</code>. Utilise bien ce logo : le chapitre 6 découpe ses coordonnées exactes.',
         },
         {
           title: 'Compiler',
@@ -131,7 +131,7 @@ protected override void Draw(GameTime gameTime)
       t: 'callout',
       tone: 'warn',
       title: 'Les erreurs classiques',
-      html: '« <em>Content file not found</em> » : le chemin ou le nom est faux, ou l’asset n’a pas été ajouté au <code>.mgcb</code>. « <em>Could not load asset</em> » : le fichier compilé est absent du dossier de sortie ; nettoie et reconstruis. Ne mets jamais l’extension <code>.png</code> dans <code>Content.Load</code>.',
+      html: '« <em>The content file was not found.</em> », souvent accompagné de « <em>Could not load … asset!</em> » : le chemin ou le nom est faux, ou l’asset n’a pas été ajouté au <code>.mgcb</code>. MonoGame cherche alors <code>images/logo.png.xnb</code> et ne trouve que <code>images/logo.xnb</code>. Vérifie le chemin relatif et retire l’extension : ne mets jamais <code>.png</code> dans <code>Content.Load</code>.',
     },
     { t: 'h2', text: 'Le Content Builder, la méthode recommandée' },
     {
@@ -233,7 +233,7 @@ protected override void Draw(GameTime gameTime)
         'Remplace volontairement le chemin par <code>"images/logo.png"</code>, lance le jeu et lis le message d’erreur. Que t’apprend-il ? Remets ensuite le bon chemin.',
       hint: 'L’exception indique le nom de l’asset recherché et le dossier de contenu.',
       solution:
-        'MonoGame cherche un fichier compilé nommé « logo.png.xnb » ; il ne le trouve pas car le pipeline a produit « logo.xnb ». Le message ContentLoadException t’indique l’asset et la plateforme. C’est le premier réflexe à avoir devant une erreur de contenu : vérifier le chemin relatif et l’absence d’extension.',
+        'MonoGame cherche un fichier compilé nommé « logo.png.xnb » ; il ne le trouve pas car le pipeline a produit « logo.xnb ». Le message ContentLoadException indique l’asset demandé (« Could not load images/logo.png asset! ») et son exception interne nomme le fichier .xnb introuvable ; il ne précise pas la plateforme. C’est le premier réflexe à avoir devant une erreur de contenu : vérifier le chemin relatif et l’absence d’extension.',
     },
   ],
   sources: [

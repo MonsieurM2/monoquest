@@ -1,4 +1,5 @@
 import type { Lesson } from '../../types';
+import { code } from './shared';
 
 const lesson: Lesson = {
   slug: 'audio',
@@ -41,14 +42,24 @@ const lesson: Lesson = {
           html: 'Dans le MGCB Editor, ajoute un dossier <code>audio</code> sous <code>Content</code>.',
         },
         {
-          title: 'Ajouter les fichiers',
-          html: 'Ajoute <code>bounce.wav</code>, <code>collect.wav</code>, <code>ui.wav</code> et <code>theme.ogg</code>. Le pipeline les convertit au format de la plateforme.',
+          title: 'Télécharger les fichiers',
+          html: 'Télécharge les trois fichiers du chapitre 14 officiel et range-les dans <code>Content/audio/</code> : <a href="https://raw.githubusercontent.com/MonoGame/MonoGame.Samples/72b2024e752f9a8f19bb46f06a833c5c6cd9e218/Tutorials/learn-monogame-2d/src/14-SoundEffects-And-Music/DungeonSlime/Content/audio/bounce.wav" target="_blank" rel="noreferrer">bounce.wav</a> (rebond de la chauve-souris), <a href="https://raw.githubusercontent.com/MonoGame/MonoGame.Samples/72b2024e752f9a8f19bb46f06a833c5c6cd9e218/Tutorials/learn-monogame-2d/src/14-SoundEffects-And-Music/DungeonSlime/Content/audio/collect.wav" target="_blank" rel="noreferrer">collect.wav</a> (collecte) et <a href="https://raw.githubusercontent.com/MonoGame/MonoGame.Samples/72b2024e752f9a8f19bb46f06a833c5c6cd9e218/Tutorials/learn-monogame-2d/src/14-SoundEffects-And-Music/DungeonSlime/Content/audio/theme.ogg" target="_blank" rel="noreferrer">theme.ogg</a> (musique de fond). Le fichier <code>ui.wav</code> arrive avec l’interface Gum au chapitre 17.',
+        },
+        {
+          title: 'Ajouter au projet de contenu',
+          html: 'Dans le MGCB Editor, fais un clic droit sur le dossier <code>audio</code>, choisis <em>Add → Existing Item…</em> puis sélectionne les trois fichiers. Vérifie que les fichiers <code>.wav</code> ont le processeur <strong>Sound Effect</strong> et que <code>theme.ogg</code> a le processeur <strong>Song</strong>. Sauvegarde.',
         },
         {
           title: 'Vérifier les propriétés',
-          html: 'Pour la musique, tu peux choisir le mode de chargement et le format de compression. Pour un effet court, garde les valeurs par défaut et teste le rendu.',
+          html: 'Pour la musique (<code>Song</code>), la propriété <em>Quality</em> choisit la qualité de conversion (<code>Best</code>, <code>Medium</code>, <code>Low</code>). Pour un effet court (<code>Sound Effect</code>), garde les valeurs par défaut et teste le rendu.',
         },
       ],
+    },
+    {
+      t: 'callout',
+      tone: 'info',
+      title: 'Crédits des sons',
+      html: '<em>bounce.wav</em> est « Retro Impact Punch 07 » et <em>collect.wav</em> « Retro Jump Classic 08 » de Davit Masia (<a href="https://kronbits.itch.io/retrosfx" target="_blank" rel="noreferrer">kronbits.itch.io/retrosfx</a>). <em>theme.ogg</em> est « Exploration » de Luis Zuno (<a href="https://twitter.com/ansimuz" target="_blank" rel="noreferrer">@ansimuz</a>). Ces fichiers viennent du tutoriel officiel MonoGame.',
     },
     {
       t: 'code',
@@ -71,6 +82,21 @@ private void OnCollect()
       tone: 'info',
       title: 'Formats supportés',
       html: 'Le pipeline gère notamment WAV, MP3 et OGG. Pour un effet court, privilégie le WAV non compressé : la latence est plus faible. Pour une musique longue, l’OGG ou le MP3 économise de la place.',
+    },
+    { t: 'h2', text: 'Brancher les sons dans Game1' },
+    {
+      t: 'p',
+      html: 'Comme dans le tutoriel officiel, on commence par charger directement les ressources dans <code>Game1</code> : les deux effets dans <code>LoadContent</code>, la musique au démarrage, puis un appel à <code>Play()</code> au rebond et à la collecte. Remplace ton <code>Game1.cs</code> par cette version.',
+    },
+    {
+      t: 'code',
+      lang: 'csharp',
+      title: 'DungeonSlime/Game1.cs',
+      code: code.game1_14,
+    },
+    {
+      t: 'p',
+      html: 'Repère les ajouts : les champs <code>_bounceSoundEffect</code> et <code>_collectSoundEffect</code>, les trois chargements dans <code>LoadContent</code>, l’arrêt préalable de <code>MediaPlayer</code> s’il joue déjà, puis <code>_bounceSoundEffect.Play()</code> quand la chauve-souris rebondit et <code>_collectSoundEffect.Play()</code> quand le slime l’attrape.',
     },
     { t: 'h2', text: 'Musique et volume' },
     {
@@ -105,64 +131,14 @@ private void StartMusic()
       html: 'Un <code>AudioController</code> centralise les volumes, le mute, la pause et la libération des instances terminées. Sans lui, chaque scène répète la même logique et oublie de libérer les ressources.',
     },
     {
-      t: 'code',
-      lang: 'csharp',
-      title: 'MonoGameLibrary/Audio/AudioController.cs — API principale',
-      code: `public class AudioController : IDisposable
-{
-    public bool IsMuted { get; private set; }
-    public float SongVolume { get; set; }
-    public float SoundEffectVolume { get; set; }
-
-    public SoundEffectInstance PlaySoundEffect(SoundEffect soundEffect);
-    public SoundEffectInstance PlaySoundEffect(
-        SoundEffect soundEffect,
-        float volume,
-        float pitch,
-        float pan,
-        bool isLooped
-    );
-
-    public void PlaySong(Song song, bool isRepeating = true);
-    public void PauseAudio();
-    public void ResumeAudio();
-    public void MuteAudio();
-    public void UnmuteAudio();
-    public void ToggleMute();
-    public void Update();
-    public void Dispose();
-}`,
+      t: 'p',
+      html: 'Crée <code>MonoGameLibrary/Audio/AudioController.cs</code> et colle la classe complète du tutoriel officiel. Elle garde la liste des instances actives, expose <code>SongVolume</code> et <code>SoundEffectVolume</code> (bornés entre 0 et 1, ignorés quand le son est coupé), gère lecture, pause, reprise, mute et libération.',
     },
     {
       t: 'code',
       lang: 'csharp',
-      title: 'Extrait : jouer une instance et nettoyer',
-      code: `public SoundEffectInstance PlaySoundEffect(SoundEffect soundEffect)
-{
-    SoundEffectInstance instance = soundEffect.CreateInstance();
-    instance.Volume = 1.0f;
-    instance.Pitch = 1.0f;
-    instance.Pan = 0.0f;
-    instance.IsLooped = false;
-    instance.Play();
-
-    _activeSoundEffectInstances.Add(instance);
-    return instance;
-}
-
-public void Update()
-{
-    for (int i = _activeSoundEffectInstances.Count - 1; i >= 0; i--)
-    {
-        SoundEffectInstance instance = _activeSoundEffectInstances[i];
-
-        if (instance.State == SoundState.Stopped)
-        {
-            instance.Dispose();
-            _activeSoundEffectInstances.RemoveAt(i);
-        }
-    }
-}`,
+      title: 'MonoGameLibrary/Audio/AudioController.cs',
+      code: code.audioController,
     },
     {
       t: 'callout',
@@ -172,10 +148,16 @@ public void Update()
     },
     { t: 'h2', text: 'Brancher dans Core' },
     {
+      t: 'p',
+      html: 'Ajoute <code>using MonoGameLibrary.Audio;</code> en tête de <code>Core.cs</code>, puis la propriété statique et les appels dans le cycle de vie :',
+    },
+    {
       t: 'code',
       lang: 'csharp',
       title: 'Extraits de Core.cs',
-      code: `public static AudioController Audio { get; private set; }
+      code: `using MonoGameLibrary.Audio;
+
+public static AudioController Audio { get; private set; }
 
 protected override void Initialize()
 {
@@ -194,6 +176,16 @@ protected override void UnloadContent()
     Audio.Dispose();
     base.UnloadContent();
 }`,
+    },
+    {
+      t: 'p',
+      html: 'Remplace ensuite les appels directs de <code>Game1</code> par le contrôleur et ajoute les touches <kbd>M</kbd> (mute) et <kbd>+</kbd>/<kbd>-</kbd> (volume). La version complète du <code>Game1.cs</code> du chapitre 15 officiel :',
+    },
+    {
+      t: 'code',
+      lang: 'csharp',
+      title: 'DungeonSlime/Game1.cs',
+      code: code.game1_15,
     },
     {
       t: 'p',
@@ -267,8 +259,36 @@ Core.Audio.PlaySoundEffect(_bounceSound, 1.0f, pitch, 0.0f, false);`,
       level: 'Défi',
       prompt:
         'Implémente <code>MuteAudio</code> et <code>UnmuteAudio</code> de façon à restaurer les volumes précédents, sans les écraser si l’utilisateur change le volume pendant le mute.',
-      hint: 'Sauvegarde les volumes avant de les mettre à zéro, puis restaure-les. Ignore les setters de volume pendant le mute.',
-      solution: `public void MuteAudio()
+      hint: 'Sauvegarde les volumes avant de les mettre à zéro, puis restaure-les. Dans les setters de SongVolume et SoundEffectVolume, sors immédiatement avec if (IsMuted) return;.',
+      solution: `public float SongVolume
+{
+    get
+    {
+        if (IsMuted) return 0.0f;
+        return MediaPlayer.Volume;
+    }
+    set
+    {
+        if (IsMuted) return;
+        MediaPlayer.Volume = Math.Clamp(value, 0.0f, 1.0f);
+    }
+}
+
+public float SoundEffectVolume
+{
+    get
+    {
+        if (IsMuted) return 0.0f;
+        return SoundEffect.MasterVolume;
+    }
+    set
+    {
+        if (IsMuted) return;
+        SoundEffect.MasterVolume = Math.Clamp(value, 0.0f, 1.0f);
+    }
+}
+
+public void MuteAudio()
 {
     _previousSongVolume = MediaPlayer.Volume;
     _previousSoundEffectVolume = SoundEffect.MasterVolume;

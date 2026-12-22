@@ -55,7 +55,7 @@ using System.Text.Json;
 
 public sealed class SaveData
 {
-    public int Version { get; set; } = 2;
+    public int Version { get; set; } = 1;
     public int HighScore { get; set; }
     public float MusicVolume { get; set; } = 0.5f;
     public float SoundVolume { get; set; } = 0.8f;
@@ -81,17 +81,24 @@ public static class SaveSystem
         {
             if (!File.Exists(FilePath))
             {
-                return new SaveData();
+                return Upgrade(new SaveData());
             }
 
             string json = File.ReadAllText(FilePath);
             SaveData data = JsonSerializer.Deserialize<SaveData>(json, Options) ?? new SaveData();
-            return Upgrade(data);
+            data = Upgrade(data);
+
+            // Même une sauvegarde à jour peut contenir des valeurs aberrantes
+            // (fichier modifié à la main) : on borne toujours à la lecture.
+            data.HighScore = Math.Max(0, data.HighScore);
+            data.MusicVolume = Math.Clamp(data.MusicVolume, 0f, 1f);
+            data.SoundVolume = Math.Clamp(data.SoundVolume, 0f, 1f);
+            return data;
         }
         catch (Exception)
         {
             // Fichier illisible ou corrompu : on repart des valeurs par défaut.
-            return new SaveData();
+            return Upgrade(new SaveData());
         }
     }
 
@@ -153,18 +160,21 @@ private void GameOver()
       t: 'callout',
       tone: 'warn',
       title: 'Plateformes disponibles',
-      html: 'En 3.8.6, <code>StorageDevice</code> et <code>StorageContainer</code> ne sont disponibles que sur les backends <strong>natifs</strong> : DesktopGL4, DesktopVK, WindowsDX12 et WebGL. Ils ne compilent pas sur DesktopGL ni WindowsDX, les backends classiques utilisés par ce parcours. Garde donc le fichier JSON pour le projet du cours, et utilise <code>StorageContainer</code> dans un projet créé avec le modèle <code>monogame</code> (chapitre 24).',
+      html: 'En 3.8.6, <code>StorageDevice</code> et <code>StorageContainer</code> ne sont disponibles que sur les backends <strong>natifs</strong> : DesktopGL4, DesktopVK, WindowsDX12 et WebGL. Ils ne compilent pas sur DesktopGL ni WindowsDX, les backends classiques utilisés par ce parcours. Garde donc le fichier JSON pour le projet du cours. Pour essayer <code>StorageContainer</code>, crée un projet avec un backend natif : <code>dotnet new monogame -n DungeonSlimeNative --Platforms vk</code> (ou <code>--Platforms dx12</code> sous Windows). Le modèle <code>monogame</code> par défaut (<code>gl</code>) utilise DesktopGL et n’expose pas cette API.',
     },
     {
       t: 'code',
       lang: 'csharp',
       title: 'StorageContainer — d’après le guide officiel « Saving Game Data »',
-      code: `using System.IO;
+      code: `using System;
+using System.Diagnostics;
+using System.IO;
 using Microsoft.Xna.Framework.Storage;
 
+// Dans Game1.cs : c’est lui qui possède le GraphicsDevice, donc le StorageDevice.
 private StorageDevice _storage;
 
-private StorageContainer OpenSaveContainer()
+private StorageContainer? OpenSaveContainer()
 {
     _storage ??= new StorageDevice("DungeonSlime");
 
@@ -174,17 +184,25 @@ private StorageContainer OpenSaveContainer()
 
 private void SaveHighScore(int highScore)
 {
-    using (StorageContainer container = OpenSaveContainer())
+    try
     {
-        if (container == null) return;
-
-        using (Stream stream = container.OpenFile("progress", FileMode.Create))
-        using (BinaryWriter writer = new BinaryWriter(stream))
+        using (StorageContainer? container = OpenSaveContainer())
         {
-            writer.Write(highScore);
-        }
+            if (container == null) return;
 
-        container.Commit(); // écriture atomique de tout le conteneur
+            using (Stream stream = container.OpenFile("progress", FileMode.Create))
+            using (BinaryWriter writer = new BinaryWriter(stream))
+            {
+                writer.Write(highScore);
+            }
+
+            container.Commit(); // écriture atomique de tout le conteneur
+        }
+    }
+    catch (Exception ex)
+    {
+        // Disque plein, conteneur déjà ouvert… : le jeu continue sans planter.
+        Debug.WriteLine($"Sauvegarde impossible : {ex.Message}");
     }
 }
 
@@ -202,7 +220,7 @@ protected override void UnloadContent()
     { t: 'h2', text: 'Versionner le format de sauvegarde' },
     {
       t: 'p',
-      html: 'Le champ <code>Version</code> permet de faire évoluer le format sans casser les anciennes sauvegardes. Quand tu ajoutes un champ, les sauvegardes existantes reçoivent la valeur par défaut. Quand tu changes le sens d’une donnée, écris une migration et appelle-la dans <code>Load</code> juste après la désérialisation :',
+      html: 'Le champ <code>Version</code> permet de faire évoluer le format sans casser les anciennes sauvegardes. Il vaut <code>1</code> par défaut : un ancien fichier qui ne contient pas de champ <code>Version</code> est donc bien reconnu comme version 1. Quand tu ajoutes un champ, les sauvegardes existantes reçoivent la valeur par défaut. Quand tu changes le sens d’une donnée, écris une migration et appelle-la dans <code>Load</code> juste après la désérialisation :',
     },
     {
       t: 'code',
@@ -289,12 +307,9 @@ protected override void UnloadContent()
       title: 'Sauvegarder le meilleur score',
       level: 'Facile',
       prompt:
-        'Ajoute un champ <code>HighScore</code> à <code>SaveData</code>, mets-le à jour dans <code>GameOver()</code> quand le score courant le dépasse, puis sauvegarde. Vérifie qu’un deuxième lancement affiche bien l’ancien record.',
+        'Le champ <code>HighScore</code> existe déjà dans <code>SaveData</code>. Mets-le à jour dans <code>GameOver()</code> quand le score courant le dépasse, puis sauvegarde. Vérifie qu’un deuxième lancement affiche bien l’ancien record.',
       hint: 'Charge la sauvegarde dans <code>LoadContent</code> et garde-la dans un champ de <code>GameScene</code>.',
-      solution: `// Dans SaveData
-public int HighScore { get; set; }
-
-// Dans GameScene
+      solution: `// Dans GameScene
 private SaveData _save;
 
 public override void LoadContent()

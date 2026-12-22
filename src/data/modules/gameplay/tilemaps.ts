@@ -54,42 +54,14 @@ const lesson: Lesson = {
       html: 'La tilemap stocke un tableau d’entiers de taille <code>Columns × Rows</code>. <code>SetTile</code> écrit un indice, <code>GetTile</code> renvoie la région correspondante, et <code>Draw</code> parcourt la grille.',
     },
     {
+      t: 'p',
+      html: 'La classe complète se charge de tout : elle garde la grille, expose <code>SetTile</code>/<code>GetTile</code>, parcourt les cases dans <code>Draw</code> et lit le fichier XML avec <code>Tilemap.FromFile</code>.',
+    },
+    {
       t: 'code',
       lang: 'csharp',
-      title: 'Tilemap.cs — extraits essentiels',
-      code: `public class Tilemap
-{
-    private readonly Tileset _tileset;
-    private readonly int[] _tiles;
-
-    public int Rows { get; }
-    public int Columns { get; }
-    public Vector2 Scale { get; set; } = Vector2.One;
-
-    public float TileWidth => _tileset.TileWidth * Scale.X;
-    public float TileHeight => _tileset.TileHeight * Scale.Y;
-
-    public void SetTile(int column, int row, int tilesetID)
-    {
-        _tiles[ row * Columns + column ] = tilesetID;
-    }
-
-    public TextureRegion GetTile(int column, int row)
-    {
-        return _tileset.GetTile(_tiles[ row * Columns + column ]);
-    }
-
-    public void Draw(SpriteBatch spriteBatch)
-    {
-        for (int i = 0; i < _tiles.Length; i++)
-        {
-            int x = i % Columns;
-            int y = i / Columns;
-            Vector2 position = new Vector2(x * TileWidth, y * TileHeight);
-            GetTile(x, y).Draw(spriteBatch, position, Color.White, 0f, Vector2.Zero, Scale, SpriteEffects.None, 1f);
-        }
-    }
-}`,
+      title: 'MonoGameLibrary/Graphics/Tilemap.cs',
+      code: code.tilemap,
     },
     {
       t: 'callout',
@@ -98,6 +70,27 @@ const lesson: Lesson = {
       html: 'L’indice d’une case vaut <code>row * Columns + column</code>. C’est la convention des tableaux 2D aplatis, utilisée par la carte XML et par le dessin. Une erreur d’un facteur <code>Columns</code> décale toute la carte : vérifie cette formule en premier.',
     },
     { t: 'h2', text: 'Décrire la carte en XML' },
+    {
+      t: 'steps',
+      items: [
+        {
+          title: 'Mettre à jour l’atlas',
+          html: 'L’atlas du chapitre 7 ne contient pas le tileset. Télécharge le nouvel atlas (128 × 128 pixels) et enregistre-le sous <code>Content/images/atlas.png</code> en remplaçant l’ancien : <a href="https://raw.githubusercontent.com/MonoGame/MonoGame.Samples/72b2024e752f9a8f19bb46f06a833c5c6cd9e218/Tutorials/learn-monogame-2d/src/13-Tilemap/DungeonSlime/Content/images/atlas.png" target="_blank" rel="noreferrer">atlas.png (chapitre 13 officiel)</a>. Les sprites du slime et de la chauve-souris ne bougent pas : le fichier <code>atlas-definition.xml</code> reste valide.',
+        },
+        {
+          title: 'Créer le fichier de carte',
+          html: 'Dans le MGCB Editor, fais un clic droit sur le dossier <code>images</code> puis <em>Add → New Item…</em> et choisis <strong>XML Content</strong>. Nomme le fichier <code>tilemap-definition.xml</code>.',
+        },
+        {
+          title: 'Copier le XML sans le compiler',
+          html: 'Dans le panneau Properties, passe <em>Build Action</em> de <code>Build</code> à <strong>Copy</strong>. Le jeu lit ce fichier à l’exécution avec <code>Tilemap.FromFile</code> : il ne doit pas être transformé en <code>.xnb</code>. Sauvegarde le projet de contenu.',
+        },
+        {
+          title: 'Vérifier Content.mgcb',
+          html: 'Le fichier doit contenir une entrée <code>/copy:images/tilemap-definition.xml</code> et une entrée <code>/build:images/atlas.png</code> (l’atlas mis à jour).',
+        },
+      ],
+    },
     {
       t: 'code',
       lang: 'xml',
@@ -119,37 +112,28 @@ const lesson: Lesson = {
     },
     {
       t: 'p',
-      html: 'La tuile 0 est le coin supérieur gauche du tileset, 1 la suivante sur la ligne, etc. Le nombre de lignes et de colonnes est déduit du contenu. Les valeurs sont en hexadécimal ou en décimal selon le parseur ; ici, les indices vont de 00 à 15, donc un tileset de 4 × 4 tuiles.',
+      html: 'La tuile 0 est le coin supérieur gauche du tileset, 1 la suivante sur la ligne, etc. Le nombre de lignes et de colonnes est déduit du contenu. Les indices sont des entiers décimaux (ici de 00 à 15), donc un tileset de 4 × 4 tuiles : <code>Tilemap.FromFile</code> les lit avec <code>int.Parse</code>.',
     },
     { t: 'h2', text: 'Charger et dessiner la carte' },
     {
+      t: 'p',
+      html: 'La carte se dessine à l’échelle 4× : chaque tuile de 20 pixels occupe 80 pixels à l’écran, et la carte de 16 × 9 tuiles remplit la fenêtre de 1280 × 720. <code>Game1</code> charge la carte, calcule les limites de la pièce à partir de l’épaisseur d’une tuile et y contient le slime et la chauve-souris. Remplace ton <code>Game1.cs</code> par la version complète ci-dessous.',
+    },
+    {
       t: 'code',
       lang: 'csharp',
-      title: 'DungeonSlime/Game1.cs — extrait',
-      code: `private Tilemap _tilemap;
-
-protected override void LoadContent()
-{
-    _tilemap = Tilemap.FromFile(Content, "images/tilemap-definition.xml");
-    _tilemap.Scale = new Vector2(4f, 4f);
-}
-
-protected override void Draw(GameTime gameTime)
-{
-    GraphicsDevice.Clear(Color.CornflowerBlue);
-    SpriteBatch.Begin(samplerState: SamplerState.PointClamp);
-    _tilemap.Draw(SpriteBatch);
-    _slime.Draw(SpriteBatch, _slimePosition);
-    _bat.Draw(SpriteBatch, _batPosition);
-    SpriteBatch.End();
-    base.Draw(gameTime);
-}`,
+      title: 'DungeonSlime/Game1.cs',
+      code: code.game1_13,
+    },
+    {
+      t: 'p',
+      html: 'Trois changements comptent : <code>_roomBounds</code> retire une tuile de chaque bord (les murs), le slime démarre au centre de la carte et la chauve-souris touche le coin supérieur gauche de la pièce. Les collisions du chapitre précédent utilisent désormais <code>_roomBounds</code> au lieu de l’écran entier, et la chauve-souris réapparaît entre les colonnes et lignes 1 et <code>Count - 2</code>.',
     },
     {
       t: 'callout',
       tone: 'tip',
-      title: 'Collisions avec les murs',
-      html: 'Le tutoriel garde la carte purement visuelle et utilise une arène rectangulaire. Pour des murs solides, tu peux tester la tuile sous le sprite avec <code>GetTile(column, row)</code> et bloquer le déplacement. Commence simple : un niveau rectangulaire suffit pour apprendre.',
+      title: 'Murs et arène rectangulaire',
+      html: 'Les collisions restent rectangulaires : elles sont calées sur l’épaisseur d’une tuile, pas testées tuile par tuile. Pour un niveau irrégulier, tu peux tester la tuile sous chaque coin du sprite avec <code>GetTile(column, row)</code> et bloquer le déplacement. Commence simple : une pièce rectangulaire suffit pour apprendre.',
     },
     {
       t: 'p',

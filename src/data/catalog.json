@@ -282,7 +282,7 @@
       "module": "bonus",
       "title": "Nouveaux backends et publication multiplateforme",
       "navTitle": "Backends et multiplateforme",
-      "description": "DesktopGL4, Vulkan, DirectX 12, WebGL2 : comprends les backends de MonoGame 3.8.6 et publie un jeu avec le modèle monogame multi-plateformes.",
+      "description": "DesktopGL4, Vulkan, DirectX 12, WebGL2 (preview) : comprends les backends de MonoGame 3.8.6.x et publie un jeu avec le modèle monogame multi-plateformes.",
       "duration": 40,
       "bonus": true,
       "quizCount": 4,

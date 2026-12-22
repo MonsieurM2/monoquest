@@ -143,7 +143,14 @@ if (stick != Vector2.Zero)
     {
       t: 'code',
       lang: 'csharp',
-      code: `private readonly Queue<(Keys Key, TimeSpan Expires)> _buffer = new();
+      title: 'Buffer d’entrées — extrait',
+      code: `// En tête du fichier :
+using System;
+using System.Collections.Generic;
+using Microsoft.Xna.Framework.Input;
+
+// Dans la classe :
+private readonly Queue<(Keys Key, TimeSpan Expires)> _buffer = new();
 
 // Quand une touche vient d'être pressée :
 _buffer.Enqueue((key, gameTime.TotalGameTime + TimeSpan.FromMilliseconds(120)));
@@ -221,10 +228,14 @@ if (_buffer.Count > 0 && canJump)
       title: 'Déplacer le slime au clavier',
       level: 'Facile',
       prompt:
-        'Ajoute un déplacement du slime avec les flèches et WASD, à une vitesse de 5 pixels par frame. Bloque-le aux bords de l’écran.',
-      hint: 'Vérifie les quatre directions, puis borne _slimePosition.X et .Y entre 0 et la taille de la fenêtre moins la taille du sprite.',
-      solution: `KeyboardState keyboard = Keyboard.GetState();
-float speed = 5f;
+        'Ajoute un déplacement du slime avec les flèches et WASD, à une vitesse de 300 pixels par seconde (indépendante du framerate). Bloque-le aux bords de l’écran.',
+      hint: 'Déclare le champ private Vector2 _slimePosition = Vector2.One; puis déplace-le dans Update avec la vitesse multipliée par (float)gameTime.ElapsedGameTime.TotalSeconds. Dessine ensuite _slime.Draw(SpriteBatch, _slimePosition) dans Draw. Borne X et Y entre 0 et la taille de la fenêtre moins la taille du sprite.',
+      solution: `// Champ de Game1 (valeur initiale identique à Vector2.One du chapitre 8) :
+private Vector2 _slimePosition = Vector2.One;
+
+// Dans Update :
+KeyboardState keyboard = Keyboard.GetState();
+float speed = 300f * (float)gameTime.ElapsedGameTime.TotalSeconds;
 
 if (keyboard.IsKeyDown(Keys.Left) || keyboard.IsKeyDown(Keys.A))
     _slimePosition.X -= speed;
@@ -236,14 +247,17 @@ if (keyboard.IsKeyDown(Keys.Down) || keyboard.IsKeyDown(Keys.S))
     _slimePosition.Y += speed;
 
 _slimePosition.X = MathHelper.Clamp(_slimePosition.X, 0, GraphicsDevice.PresentationParameters.BackBufferWidth - _slime.Width);
-_slimePosition.Y = MathHelper.Clamp(_slimePosition.Y, 0, GraphicsDevice.PresentationParameters.BackBufferHeight - _slime.Height);`,
+_slimePosition.Y = MathHelper.Clamp(_slimePosition.Y, 0, GraphicsDevice.PresentationParameters.BackBufferHeight - _slime.Height);
+
+// Dans Draw, à la place de _slime.Draw(SpriteBatch, Vector2.One) :
+_slime.Draw(SpriteBatch, _slimePosition);`,
       solutionLang: 'csharp',
     },
     {
       title: 'Détecter un appui unique',
       level: 'Intermédiaire',
       prompt: 'Fais en sorte qu’appuyer sur Espace change la couleur du slime une seule fois, pas à chaque frame.',
-      hint: 'Ajoute un champ KeyboardState _previousKeyboard et compare Current/Previous.',
+      hint: 'Ajoute un champ private KeyboardState _previousKeyboard; et compare l’état courant à _previousKeyboard.',
       solution: `private KeyboardState _previousKeyboard;
 private Color _slimeColor = Color.White;
 

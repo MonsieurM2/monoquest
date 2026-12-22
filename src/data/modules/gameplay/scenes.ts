@@ -57,95 +57,52 @@ const lesson: Lesson = {
       wide: true,
     },
     {
+      t: 'p',
+      html: 'Remplace <code>MonoGameLibrary/Core.cs</code> par la version complète ci-dessous. Elle ajoute <code>using MonoGameLibrary.Scenes;</code>, les champs <code>s_activeScene</code>/<code>s_nextScene</code>, remplace <code>Update</code> et <code>Draw</code> pour déléguer à la scène active, et ajoute <code>ChangeScene</code> et <code>TransitionScene</code>.',
+    },
+    {
       t: 'code',
       lang: 'csharp',
-      title: 'Core.cs — extraits',
-      code: `private static Scene s_activeScene;
-private static Scene s_nextScene;
-
-protected override void Update(GameTime gameTime)
-{
-    Input.Update(gameTime);
-    Audio.Update();
-
-    if (s_nextScene != null)
-    {
-        TransitionScene();
-    }
-
-    s_activeScene?.Update(gameTime);
-    base.Update(gameTime);
-}
-
-protected override void Draw(GameTime gameTime)
-{
-    s_activeScene?.Draw(gameTime);
-    base.Draw(gameTime);
-}
-
-public static void ChangeScene(Scene next)
-{
-    if (s_activeScene != next)
-    {
-        s_nextScene = next;
-    }
-}
-
-private static void TransitionScene()
-{
-    s_activeScene?.Dispose();
-    GC.Collect();
-
-    s_activeScene = s_nextScene;
-    s_nextScene = null;
-    s_activeScene?.Initialize();
-}`,
+      title: 'MonoGameLibrary/Core.cs',
+      code: code.core_17,
     },
     {
       t: 'callout',
       tone: 'warn',
       title: 'GC.Collect explicite : un choix du tutoriel',
-      html: 'Le tutoriel force la collecte après la destruction d’une scène pour rendre la libération déterministe sur toutes les plateformes. En production, tu préféreras souvent laisser le GC travailler et t’assurer que <code>Dispose</code> libère bien les ressources non managées. Les deux approches se défendent ; comprends le compromis.',
+      html: 'Le tutoriel force la collecte après la destruction d’une scène pour récupérer la mémoire des objets libérés. En production, tu préféreras souvent laisser le GC travailler et t’assurer que <code>Dispose</code> libère bien les ressources non managées. Les deux approches se défendent ; comprends le compromis.',
     },
-    { t: 'h2', text: 'Une scène de titre' },
+    { t: 'h2', text: 'Une scène de titre et une scène de jeu' },
+    {
+      t: 'steps',
+      items: [
+        {
+          title: 'Créer le dossier Scenes',
+          html: 'Dans le projet <code>DungeonSlime</code>, crée un dossier <code>Scenes</code>. Toutes les scènes du jeu y vivront.',
+        },
+        {
+          title: 'Créer TitleScene.cs',
+          html: 'Ajoute <code>Scenes/TitleScene.cs</code> et colle la classe ci-dessous : elle affiche « Dungeon » et « Slime » avec la police <code>04B_30_5x</code>, « Press Enter To Start » avec <code>04B_30</code>, puis démarre <code>GameScene</code> quand on appuie sur Entrée.',
+        },
+        {
+          title: 'Créer GameScene.cs',
+          html: 'Ajoute <code>Scenes/GameScene.cs</code> et colle la classe complète du tutoriel officiel ci-dessous. Tout le code de jeu de <code>Game1</code> (slime, chauve-souris, tilemap, sons, score) y est déplacé. Échap y est désactivé comme sortie du jeu : <code>Core.ExitOnEscape = false</code>.',
+        },
+      ],
+    },
     {
       t: 'code',
       lang: 'csharp',
-      title: 'TitleScene.cs — extrait',
-      code: `public class TitleScene : Scene
-{
-    private SpriteFont _font;
-    private Texture2D _backgroundPattern;
-
-    public override void Initialize()
-    {
-        base.Initialize();
-        Core.ExitOnEscape = true;
-    }
-
-    public override void LoadContent()
-    {
-        _font = Content.Load<SpriteFont>("fonts/04B_30");
-        _backgroundPattern = Content.Load<Texture2D>("images/background-pattern");
-    }
-
-    public override void Update(GameTime gameTime)
-    {
-        if (Core.Input.Keyboard.WasKeyJustPressed(Keys.Enter))
-        {
-            Core.ChangeScene(new GameScene());
-        }
-    }
-
-    public override void Draw(GameTime gameTime)
-    {
-        Core.GraphicsDevice.Clear(new Color(32, 40, 78));
-        Core.SpriteBatch.Begin(samplerState: SamplerState.PointClamp);
-        Core.SpriteBatch.DrawString(_font, "PRESS ENTER", new Vector2(560, 600), Color.White);
-        Core.SpriteBatch.End();
-    }
-}`,
+      title: 'DungeonSlime/Scenes/TitleScene.cs',
+      code: code.titleScene17,
     },
+    {
+      t: 'code',
+      lang: 'csharp',
+      title: 'DungeonSlime/Scenes/GameScene.cs',
+      code: code.gameScene17,
+    },
+    { t: 'h2', text: 'Un Game1 tout léger' },
     {
       t: 'p',
       html: 'Dans <code>Game1</code>, il ne reste presque plus rien : charger la musique, initialiser Gum (plus tard), puis démarrer la première scène.',

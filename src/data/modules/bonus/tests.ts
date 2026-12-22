@@ -30,14 +30,16 @@ const lesson: Lesson = {
       t: 'code',
       lang: 'csharp',
       title: 'MonoGameLibrary/ScoreKeeper.cs',
-      code: `public sealed class ScoreKeeper
+      code: `namespace MonoGameLibrary;
+
+public sealed class ScoreKeeper
 {
     public int Score { get; private set; }
     public int HighScore { get; private set; }
 
     public void AddBat()
     {
-        Score += 10;
+        Score += 100;
         if (Score > HighScore)
         {
             HighScore = Score;
@@ -58,20 +60,21 @@ const lesson: Lesson = {
     {
       t: 'code',
       lang: 'bash',
-      title: 'Terminal, depuis le dossier du projet DungeonSlime',
+      title: 'Terminal, depuis la racine de la solution',
       code: `dotnet new xunit -n DungeonSlime.Tests
-dotnet add DungeonSlime.Tests/DungeonSlime.Tests.csproj reference DungeonSlime.csproj
+dotnet add DungeonSlime.Tests/DungeonSlime.Tests.csproj reference DungeonSlime/DungeonSlime.csproj
 dotnet test DungeonSlime.Tests`,
     },
     {
       t: 'p',
-      html: 'Ces commandes se lancent depuis le dossier du projet <code>DungeonSlime</code>, celui qui contient <code>DungeonSlime.csproj</code>. Avec le SDK .NET 10, le modèle <code>xunit</code> crée un projet qui cible <code>net10.0</code>, qui peut référencer ton projet <code>net9.0</code> sans problème. Si tu préfères tester uniquement <code>MonoGameLibrary</code>, référence <code>../MonoGameLibrary/MonoGameLibrary.csproj</code> à la place : les tests seront encore plus rapides.',
+      html: 'Ces commandes se lancent depuis la racine de la solution, le dossier qui contient <code>DungeonSlime/</code> et <code>MonoGameLibrary/</code>. Ne crée pas <code>DungeonSlime.Tests</code> dans le dossier <code>DungeonSlime/</code> : le SDK compilerait ses fichiers <code>.cs</code> dans le projet de jeu et le build échouerait. Avec le SDK .NET 10, le modèle <code>xunit</code> crée un projet qui cible <code>net10.0</code>, qui peut référencer ton projet <code>net9.0</code> sans problème. Si tu préfères tester uniquement <code>MonoGameLibrary</code>, référence <code>MonoGameLibrary/MonoGameLibrary.csproj</code> à la place : les tests seront encore plus rapides.',
     },
     {
       t: 'code',
       lang: 'csharp',
       title: 'DungeonSlime.Tests/ScoreKeeperTests.cs',
-      code: `using Xunit;
+      code: `using MonoGameLibrary;
+using Xunit;
 
 public class ScoreKeeperTests
 {
@@ -82,8 +85,8 @@ public class ScoreKeeperTests
 
         keeper.AddBat();
 
-        Assert.Equal(10, keeper.Score);
-        Assert.Equal(10, keeper.HighScore);
+        Assert.Equal(100, keeper.Score);
+        Assert.Equal(100, keeper.HighScore);
     }
 
     [Fact]
@@ -95,7 +98,7 @@ public class ScoreKeeperTests
         keeper.Reset();
 
         Assert.Equal(0, keeper.Score);
-        Assert.Equal(10, keeper.HighScore);
+        Assert.Equal(100, keeper.HighScore);
     }
 }`,
     },
@@ -228,7 +231,7 @@ public class MovementTests
       title: 'Tester le score',
       level: 'Facile',
       prompt:
-        'Ajoute un test qui vérifie que deux chauves-souris mangées donnent un score de 20, et que <code>Reset()</code> remet le score à zéro sans effacer le record.',
+        'Ajoute un test qui vérifie que deux chauves-souris mangées donnent un score de 200, et que <code>Reset()</code> remet le score à zéro sans effacer le record.',
       hint: 'Appelle <code>AddBat()</code> deux fois, puis <code>Reset()</code>.',
       solution: `[Fact]
 public void TwoBats_ThenReset_KeepsHighScore()
@@ -237,11 +240,11 @@ public void TwoBats_ThenReset_KeepsHighScore()
 
     keeper.AddBat();
     keeper.AddBat();
-    Assert.Equal(20, keeper.Score);
+    Assert.Equal(200, keeper.Score);
 
     keeper.Reset();
     Assert.Equal(0, keeper.Score);
-    Assert.Equal(20, keeper.HighScore);
+    Assert.Equal(200, keeper.HighScore);
 }`,
       solutionLang: 'csharp',
     },
@@ -249,9 +252,12 @@ public void TwoBats_ThenReset_KeepsHighScore()
       title: 'Tester une collision',
       level: 'Intermédiaire',
       prompt:
-        'Écris une méthode pure <code>Circle.Intersects(Vector2 a, float radiusA, Vector2 b, float radiusB)</code> et deux tests : deux cercles qui se touchent, deux cercles éloignés.',
-      hint: 'Deux cercles se touchent quand la distance entre leurs centres est inférieure ou égale à la somme des rayons. Compare les carrés des distances pour éviter une racine carrée.',
-      solution: `public static class Circle
+        'Écris une méthode pure <code>CollisionMath.Intersects(Vector2 a, float radiusA, Vector2 b, float radiusB)</code> et deux tests : deux cercles qui se touchent, deux cercles éloignés.',
+      hint: 'Deux cercles se touchent quand la distance entre leurs centres est inférieure ou égale à la somme des rayons. Compare les carrés des distances pour éviter une racine carrée. Utilise <code>System.Numerics.Vector2</code> (comme <code>Movement</code>) ou <code>Microsoft.Xna.Framework.Vector2</code> : ne crée pas une deuxième classe <code>Circle</code>, le cours en a déjà une dans <code>MonoGameLibrary</code>.',
+      solution: `using System.Numerics;
+using Xunit;
+
+public static class CollisionMath
 {
     public static bool Intersects(Vector2 a, float radiusA, Vector2 b, float radiusB)
     {
@@ -262,16 +268,19 @@ public void TwoBats_ThenReset_KeepsHighScore()
     }
 }
 
-[Fact]
-public void Intersects_WhenCirclesTouch_ReturnsTrue()
+public class CollisionMathTests
 {
-    Assert.True(Circle.Intersects(new Vector2(0, 0), 10f, new Vector2(15, 0), 10f));
-}
+    [Fact]
+    public void Intersects_WhenCirclesTouch_ReturnsTrue()
+    {
+        Assert.True(CollisionMath.Intersects(new Vector2(0, 0), 10f, new Vector2(15, 0), 10f));
+    }
 
-[Fact]
-public void Intersects_WhenCirclesAreFarApart_ReturnsFalse()
-{
-    Assert.False(Circle.Intersects(new Vector2(0, 0), 10f, new Vector2(100, 0), 10f));
+    [Fact]
+    public void Intersects_WhenCirclesAreFarApart_ReturnsFalse()
+    {
+        Assert.False(CollisionMath.Intersects(new Vector2(0, 0), 10f, new Vector2(100, 0), 10f));
+    }
 }`,
       solutionLang: 'csharp',
     },

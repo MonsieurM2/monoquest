@@ -1,4 +1,5 @@
 import type { Lesson } from '../../types';
+import { code } from './shared';
 
 const lesson: Lesson = {
   slug: 'texte',
@@ -22,8 +23,21 @@ const lesson: Lesson = {
     },
     { t: 'h2', text: 'Créer la description de police' },
     {
-      t: 'p',
-      html: 'Dans le MGCB Editor, ajoute un dossier <code>fonts</code>, puis <em>Add → New File…</em> et choisis <strong>SpriteFont Description</strong>. Nomme-le <code>04B_30.spritefont</code> et place le fichier <code>04B_30.ttf</code> à côté.',
+      t: 'steps',
+      items: [
+        {
+          title: 'Récupérer la police',
+          html: 'Télécharge <a href="https://raw.githubusercontent.com/MonoGame/MonoGame.Samples/72b2024e752f9a8f19bb46f06a833c5c6cd9e218/Tutorials/learn-monogame-2d/src/16-Working-With-SpriteFonts/DungeonSlime/Content/fonts/04B_30.ttf" target="_blank" rel="noreferrer">04B_30.ttf</a> (police du tutoriel officiel) et place-le dans <code>Content/fonts/</code>.',
+        },
+        {
+          title: 'Créer la description',
+          html: 'Dans le MGCB Editor, ajoute un dossier <code>fonts</code>, fais un clic droit dessus, choisis <em>Add → New Item…</em> puis <strong>SpriteFont Description</strong>. Nomme le fichier <code>04B_30.spritefont</code>.',
+        },
+        {
+          title: 'Régler la taille',
+          html: 'Ouvre le fichier <code>.spritefont</code> dans ton éditeur de code et remplace son contenu par le XML ci-dessous (taille 17,5, plage ASCII 32–126).',
+        },
+      ],
     },
     {
       t: 'code',
@@ -50,11 +64,11 @@ const lesson: Lesson = {
       t: 'callout',
       tone: 'info',
       title: 'Les CharacterRegions',
-      html: 'La plage 32–126 couvre l’ASCII imprimable. Si tu affiches des accents français, ajoute les plages Unicode nécessaires (par exemple 160–255) ou une région par caractère. Sans cela, les lettres accentuées seront remplacées par un caractère manquant.',
+      html: 'La plage 32–126 couvre l’ASCII imprimable. Attention : le fichier <code>04B_30.ttf</code> ne contient que des glyphes ASCII (pas de <code>é</code>, <code>à</code> ou <code>ç</code>). Ajouter la plage 160–255 ne créera pas ces lettres. Pour afficher des accents français, il faut une police qui les contient (par exemple Roboto, utilisée par le tutoriel officiel) avec les plages 32–126 et 160–255.',
     },
     {
       t: 'p',
-      html: 'Le pipeline génère une texture et un fichier <code>.xnb</code>. Pour un rendu pixel art net, désactive le lissage dans les propriétés de la police ou utilise <code>SamplerState.PointClamp</code> au dessin.',
+      html: 'Le pipeline génère une texture et un fichier <code>.xnb</code>. Le lissage ne se règle pas dans le fichier <code>.spritefont</code> : pour un rendu pixel art net, utilise <code>SamplerState.PointClamp</code> dans <code>SpriteBatch.Begin</code> au moment du dessin (les <code>.spritefont</code> ne proposent que <em>PremultiplyAlpha</em> et <em>TextureFormat</em>).',
     },
     { t: 'h2', text: 'Charger et dessiner' },
     {
@@ -102,10 +116,46 @@ SpriteBatch.DrawString(_font, "Dungeon Slime", position, Color.White);`,
       title: 'Un texte net en pixel art',
       html: 'Utilise une taille de police alignée sur la grille de pixels (multiples de 8 ou de la taille native), et <code>PointClamp</code>. Un texte flou vient presque toujours d’un échantillonnage linéaire ou d’une taille non entière.',
     },
+    { t: 'h2', text: 'Afficher le score dans Game1' },
+    {
+      t: 'p',
+      html: 'Pour que le texte serve vraiment dans le jeu, ajoute la police, le score et son élément d’affichage à <code>Game1</code>, comme dans le chapitre 16 officiel. Le score augmente de 100 à chaque chauve-bat collectée, est positionné au bord gauche de la pièce et dessiné après les sprites.',
+    },
+    {
+      t: 'code',
+      lang: 'csharp',
+      title: 'DungeonSlime/Game1.cs',
+      code: code.game1_16,
+    },
+    {
+      t: 'p',
+      html: 'Les ajouts tiennent en quatre blocs : les champs <code>_font</code>, <code>_score</code>, <code>_scoreTextPosition</code> et <code>_scoreTextOrigin</code> ; le chargement <code>_font = Content.Load&lt;SpriteFont&gt;("fonts/04B_30")</code> dans <code>LoadContent</code> ; le calcul de la position et de l’origine dans <code>Initialize</code> ; puis <code>_score += 100</code> à la collecte et le <code>SpriteBatch.DrawString</code> dans <code>Draw</code>.',
+    },
     { t: 'h2', text: 'Un titre en deux polices' },
     {
       t: 'p',
-      html: 'Le tutoriel crée deux descriptions : <code>04B_30.spritefont</code> pour le texte courant et <code>04B_30_5x.spritefont</code> pour le titre, avec une taille cinq fois plus grande. Deux assets, deux styles, un seul rendu SpriteBatch.',
+      html: 'Le tutoriel crée deux descriptions : <code>04B_30.spritefont</code> pour le texte courant et <code>04B_30_5x.spritefont</code> pour le grand titre de l’écran-titre (taille 87,5, soit cinq fois 17,5). Crée le second fichier dans le MGCB Editor (<em>Add → New Item… → SpriteFont Description</em>, nom <code>04B_30_5x.spritefont</code>) et remplace son contenu par le même XML avec <code>&lt;Size&gt;87.5&lt;/Size&gt;</code> et la même plage 32–126. Deux assets, deux styles, un seul rendu SpriteBatch.',
+    },
+    {
+      t: 'code',
+      lang: 'xml',
+      title: 'Content/fonts/04B_30_5x.spritefont',
+      code: `<?xml version="1.0" encoding="utf-8"?>
+<XnaContent xmlns:Graphics="Microsoft.Xna.Framework.Content.Pipeline.Graphics">
+  <Asset Type="Graphics:FontDescription">
+    <FontName>04B_30.ttf</FontName>
+    <Size>87.5</Size>
+    <Spacing>0</Spacing>
+    <UseKerning>true</UseKerning>
+    <Style>Regular</Style>
+    <CharacterRegions>
+      <CharacterRegion>
+        <Start>&#32;</Start>
+        <End>&#126;</End>
+      </CharacterRegion>
+    </CharacterRegions>
+  </Asset>
+</XnaContent>`,
     },
     {
       t: 'p',

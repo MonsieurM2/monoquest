@@ -1,4 +1,8 @@
+import circle from '../../../content/code/Circle.cs?raw';
+import { clean } from '../../../content/code/clean';
 import type { Lesson } from '../../types';
+
+const circleCode = clean(circle);
 
 const lesson: Lesson = {
   slug: 'collisions',
@@ -32,49 +36,29 @@ const lesson: Lesson = {
     },
     {
       t: 'p',
-      html: 'Le slime et la chauve-souris sont globalement ronds : un cercle suffit et reste très rapide. Un cercle épouse mieux leur silhouette qu’un rectangle, sans le coût du pixel-perfect.',
+      html: 'Le slime et la chauve-souris sont globalement ronds : un cercle suffit et reste très rapide. Un cercle épouse mieux leur silhouette qu’un rectangle, sans le coût du pixel-perfect. Ajoute <code>Circle.cs</code> à la racine de <code>MonoGameLibrary</code> :',
     },
     {
       t: 'code',
       lang: 'csharp',
-      title: 'MonoGameLibrary/Circle.cs — extrait',
-      code: `public readonly struct Circle : IEquatable<Circle>
-{
-    public readonly int X;
-    public readonly int Y;
-    public readonly int Radius;
-
-    public Point Location => new Point(X, Y);
-    public int Left => X - Radius;
-    public int Right => X + Radius;
-    public int Top => Y - Radius;
-    public int Bottom => Y + Radius;
-
-    public bool Intersects(Circle other)
-    {
-        int radiiSquared = (Radius + other.Radius) * (Radius + other.Radius);
-        float distanceSquared = Vector2.DistanceSquared(
-            Location.ToVector2(),
-            other.Location.ToVector2()
-        );
-        return distanceSquared < radiiSquared;
-    }
-}`,
+      title: 'MonoGameLibrary/Circle.cs',
+      code: circleCode,
     },
     {
       t: 'callout',
       tone: 'key',
-      title: 'Pourquoi distancer au carré ?',
+      title: 'Pourquoi comparer les distances au carré ?',
       html: 'La condition « distance < rayons additionnés » est équivalente à « distance² < (rayons additionnés)² ». Comparer les carrés évite une racine carrée par vérification. Sur des milliers de tests par frame, cela compte.',
     },
     { t: 'h2', text: 'Construire les bounds d’un sprite' },
     {
       t: 'p',
-      html: 'La position d’un sprite est son coin supérieur gauche. Le cercle de collision se calcule à partir du centre et de la moitié de la taille réelle (qui tient déjà compte de l’échelle).',
+      html: 'Par défaut (origine en 0,0), la position d’un sprite est son coin supérieur gauche. Le cercle de collision se calcule à partir du centre et de la moitié de la taille réelle (qui tient déjà compte de l’échelle). Une fois que ton <code>Game1</code> a des champs <code>_slimePosition</code> et <code>_batPosition</code> (voir les exercices), le test s’écrit :',
     },
     {
       t: 'code',
       lang: 'csharp',
+      title: 'Calculer et tester deux cercles',
       code: `Circle GetBounds(Vector2 position, Sprite sprite)
 {
     return new Circle(
@@ -84,20 +68,20 @@ const lesson: Lesson = {
     );
 }
 
+// Dans Update, avec les champs _slimePosition et _batPosition :
 Circle slimeBounds = GetBounds(_slimePosition, _slime);
 Circle batBounds = GetBounds(_batPosition, _bat);
 
 if (slimeBounds.Intersects(batBounds))
 {
-    _score += 100;
-    PositionBatAwayFromSlime();
+    // Réponse à définir : collecter la chauve-souris (voir l’exercice 2).
 }`,
     },
     {
       t: 'callout',
       tone: 'warn',
       title: 'Utiliser la taille réelle',
-      html: 'Si tu utilises <code>_slime.Width / 2</code> sans tenir compte de l’échelle, ton cercle sera trop petit. La propriété <code>Width</code> de <code>Sprite</code> inclut déjà le facteur d’échelle ; c’est justement pour cela qu’elle existe.',
+      html: 'Si tu prends la taille de la région source (<code>_slime.Region.Width / 2</code>) sans tenir compte de l’échelle, ton cercle sera trop petit : 10 px de rayon au lieu de 40 px avec une échelle de 4. Les propriétés <code>Width</code> et <code>Height</code> de <code>Sprite</code> incluent déjà <code>Scale</code> ; utilise-les.',
     },
     { t: 'h2', text: 'Contenir le slime dans l’arène' },
     {
@@ -148,17 +132,29 @@ else if (bounds.Bottom > room.Bottom)
 
 if (batBounds.Left < room.Left)
 {
-    normal = Vector2.UnitX;
+    normal.X = Vector2.UnitX.X;
     newBatPosition.X = room.Left;
 }
 else if (batBounds.Right > room.Right)
 {
-    normal = -Vector2.UnitX;
+    normal.X = -Vector2.UnitX.X;
     newBatPosition.X = room.Right - _bat.Width;
+}
+
+if (batBounds.Top < room.Top)
+{
+    normal.Y = Vector2.UnitY.Y;
+    newBatPosition.Y = room.Top;
+}
+else if (batBounds.Bottom > room.Bottom)
+{
+    normal.Y = -Vector2.UnitY.Y;
+    newBatPosition.Y = room.Bottom - _bat.Height;
 }
 
 if (normal != Vector2.Zero)
 {
+    normal.Normalize();
     _batVelocity = Vector2.Reflect(_batVelocity, normal);
 }`,
     },
@@ -171,7 +167,7 @@ if (normal != Vector2.Zero)
     { t: 'h2', text: 'Performance : ne teste pas tout' },
     {
       t: 'p',
-      html: 'Avec 10 000 objets, tester toutes les paires coûte 50 millions de vérifications. En pratique, on limite les tests aux objets proches grâce à une grille spatiale ou à un quad tree. Pour notre jeu, une poignée d’objets suffit : la simplicité prime.',
+      html: 'Avec 10 000 objets, tester toutes les paires coûte 50 millions de vérifications. En pratique, on limite les tests aux objets proches grâce à une grille spatiale ou à un quadtree. Pour notre jeu, une poignée d’objets suffit : la simplicité prime.',
     },
     {
       t: 'p',
@@ -232,7 +228,7 @@ if (normal != Vector2.Zero)
       title: 'Tester deux cercles',
       level: 'Facile',
       prompt:
-        'Écris une fonction qui prend deux cercles (x, y, rayon) et retourne vrai s’ils se touchent. Utilise les carrés des distances.',
+        'Écris une fonction qui prend deux cercles (x, y, rayon) et retourne vrai s’ils se chevauchent (distance strictement inférieure à la somme des rayons). Utilise les carrés des distances.',
       hint: 'dx = x1 - x2 ; dy = y1 - y2 ; compare dx² + dy² à (r1 + r2)².',
       solution: `public static bool CirclesIntersect(float x1, float y1, float r1, float x2, float y2, float r2)
 {
@@ -247,20 +243,35 @@ if (normal != Vector2.Zero)
       title: 'Collecter la chauve-souris',
       level: 'Intermédiaire',
       prompt:
-        'Quand le slime touche la chauve-souris, augmente le score de 100 et replace la chauve-souris à une position aléatoire dans l’arène, sans qu’elle réapparaisse sur le slime.',
-      hint: 'Utilise Random.Shared.Next pour choisir une colonne et une ligne, puis vérifie la distance avec le slime.',
-      solution: `if (slimeBounds.Intersects(batBounds))
+        'Quand le slime touche la chauve-souris, augmente le score de 100 et replace la chauve-souris à une position aléatoire dans l’arène, sans qu’elle réapparaisse sur le slime. Déclare les champs nécessaires (<code>_score</code>, <code>_slimePosition</code>, <code>_batPosition</code>) et utilise les dimensions de l’écran : la tilemap n’arrive qu’au chapitre suivant.',
+      hint: 'Découpe l’écran en colonnes et en lignes de la taille de la chauve-souris, choisis une colonne et une ligne avec Random.Shared.Next, puis recalcule les bounds de la chauve-souris dans une boucle tant que les cercles s’intersectent. Ajoute using System; pour Random.',
+      solution: `// Champs de Game1 (valeur initiale du slime identique au chapitre 9) :
+private int _score;
+private Vector2 _slimePosition = Vector2.One;
+private Vector2 _batPosition; // initialisé dans LoadContent, par exemple à new Vector2(_slime.Width + 10, 0)
+
+// Dans Update, après avoir déplacé le slime :
+Circle slimeBounds = GetBounds(_slimePosition, _slime);
+Circle batBounds = GetBounds(_batPosition, _bat);
+
+if (slimeBounds.Intersects(batBounds))
 {
     _score += 100;
 
+    int totalColumns = GraphicsDevice.PresentationParameters.BackBufferWidth / (int)_bat.Width;
+    int totalRows = GraphicsDevice.PresentationParameters.BackBufferHeight / (int)_bat.Height;
+
     do
     {
-        int column = Random.Shared.Next(1, _tilemap.Columns - 1);
-        int row = Random.Shared.Next(1, _tilemap.Rows - 1);
+        int column = Random.Shared.Next(0, totalColumns);
+        int row = Random.Shared.Next(0, totalRows);
         _batPosition = new Vector2(column * _bat.Width, row * _bat.Height);
+        batBounds = GetBounds(_batPosition, _bat);
     }
-    while (Vector2.Distance(_batPosition, _slimePosition) < 100f);
-}`,
+    while (slimeBounds.Intersects(batBounds));
+}
+
+// GetBounds est la fonction vue plus haut.`,
       solutionLang: 'csharp',
     },
     {

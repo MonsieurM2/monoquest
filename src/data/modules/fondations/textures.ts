@@ -33,7 +33,7 @@ const lesson: Lesson = {
     origin,              // Vector2 : pivot local
     scale,               // Vector2 ou float
     effects,             // SpriteEffects.None / FlipHorizontally / FlipVertically
-    layerDepth           // float : 0 (devant) à 1 (derrière)
+    layerDepth           // float : profondeur (avec FrontToBack, une valeur plus haute passe devant)
 );`,
     },
     { t: 'h2', text: 'La rotation et l’origine' },
@@ -84,7 +84,7 @@ SpriteBatch.Draw(
       items: [
         '<strong>Échelle</strong> : <code>1f</code> = taille originale, <code>2f</code> = deux fois plus grand. Un <code>Vector2</code> permet d’étirer horizontalement et verticalement différemment.',
         '<strong>Miroir</strong> : <code>SpriteEffects.FlipHorizontally</code> ou <code>FlipVertically</code>. Les deux se combinent avec l’opérateur <code>|</code>.',
-        '<strong>Profondeur</strong> : <code>layerDepth</code> n’a d’effet qu’avec <code>SpriteSortMode.FrontToBack</code> (ou <code>BackToFront</code>) dans <code>Begin</code>. Sinon, l’ordre des appels décide.',
+        '<strong>Profondeur</strong> : <code>layerDepth</code> n’a d’effet qu’avec <code>SpriteSortMode.FrontToBack</code> ou <code>BackToFront</code> dans <code>Begin</code>. Avec <code>FrontToBack</code>, une valeur plus haute est dessinée devant ; avec <code>BackToFront</code>, c’est l’inverse. Sans mode de tri, l’ordre des appels décide.',
       ],
     },
     {
@@ -125,7 +125,7 @@ Color halfTransparent = Color.White * 0.5f;
 // Teinte verte
 SpriteBatch.Draw(_logo, new Vector2(100, 100), Color.LightGreen);
 
-// Dégradé de rouge vers transparent (fade out)
+// Fondu d’opaque à transparent, répété chaque seconde
 float alpha = 1.0f - (float)gameTime.TotalGameTime.TotalSeconds % 1.0f;
 SpriteBatch.Draw(_logo, new Vector2(100, 300), Color.White * alpha);`,
     },
@@ -262,8 +262,8 @@ SpriteBatch.Draw(
       level: 'Intermédiaire',
       prompt:
         'Dessine le logo retourné horizontalement, avec une échelle qui oscille entre 0,8 et 1,2 en utilisant le temps de jeu.',
-      hint: 'Math.Sin(gameTime.TotalGameTime.TotalSeconds) oscille entre -1 et 1. Pense à ajouter 1 puis à diviser par 2 pour obtenir 0..1.',
-      solution: `float pulse = 1.0f + 0.2f * (float)Math.Sin(gameTime.TotalGameTime.TotalSeconds);
+      hint: 'System.Math.Sin(gameTime.TotalGameTime.TotalSeconds) oscille entre -1 et 1. 1 + 0,2 × sin donne donc une échelle entre 0,8 et 1,2. Game1.cs n’a pas de using System : écris System.Math.Sin (ou ajoute using System;).',
+      solution: `float pulse = 1.0f + 0.2f * (float)System.Math.Sin(gameTime.TotalGameTime.TotalSeconds);
 
 SpriteBatch.Draw(
     _logo,

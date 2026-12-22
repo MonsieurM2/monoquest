@@ -30,19 +30,28 @@ const lesson: Lesson = {
     { t: 'h2', text: 'Créer la bibliothèque' },
     {
       t: 'p',
-      html: 'MonoGame fournit le modèle <strong>MonoGame Game Library</strong>, déjà configuré avec la bonne référence de framework. Depuis la racine de la solution :',
+      html: 'MonoGame fournit le modèle <strong>MonoGame Game Library</strong>, déjà configuré avec la bonne référence de framework. Place-toi dans le dossier parent de <code>DungeonSlime</code> (celui qui contient le dossier <code>DungeonSlime/</code> créé au chapitre 2). La bibliothèque se crée à côté du jeu, pas dedans :',
     },
     {
       t: 'code',
       lang: 'bash',
-      title: 'Terminal, à la racine de DungeonSlime',
+      title: 'Terminal, dans le dossier parent de DungeonSlime',
       code: `dotnet new mglib -n MonoGameLibrary
-dotnet sln DungeonSlime.sln add ./MonoGameLibrary/MonoGameLibrary.csproj
-dotnet add ./DungeonSlime.csproj reference ../MonoGameLibrary/MonoGameLibrary.csproj`,
+dotnet new sln -n DungeonSlime --format sln
+dotnet sln DungeonSlime.sln add DungeonSlime/DungeonSlime.csproj MonoGameLibrary/MonoGameLibrary.csproj
+dotnet add DungeonSlime/DungeonSlime.csproj reference MonoGameLibrary/MonoGameLibrary.csproj
+
+dotnet build DungeonSlime.sln`,
+    },
+    {
+      t: 'callout',
+      tone: 'info',
+      title: 'Pourquoi `dotnet new sln` ?',
+      html: 'Le modèle <code>mgdesktopgl</code> crée le projet, pas de fichier solution. Avec le SDK .NET 10, <code>dotnet new sln</code> produit par défaut une solution <code>.slnx</code> ; l’option <code>--format sln</code> génère le <code>DungeonSlime.sln</code> classique, comme dans le tutoriel officiel. Si tu as créé le projet depuis VS Code avec C# Dev Kit, une solution existe déjà : saute <code>dotnet new sln</code> et utilise son nom (<code>DungeonSlime.sln</code> ou <code>DungeonSlime.slnx</code>) dans la commande <code>dotnet sln</code>.',
     },
     {
       t: 'p',
-      html: 'Le modèle génère aussi un <code>Game1.cs</code>, un dossier <code>Content</code> et un dossier <code>.config</code> dans la bibliothèque. Supprime-les : une bibliothèque n’est pas un jeu exécutable. Elle n’a besoin ni de point d’entrée, ni de contenu propre.',
+      html: 'Tu obtiens deux dossiers côte à côte, <code>DungeonSlime/</code> et <code>MonoGameLibrary/</code>, réunis par la solution. <code>dotnet build DungeonSlime.sln</code> doit réussir sans erreur. Le modèle génère aussi un <code>Game1.cs</code>, un dossier <code>Content</code> et un dossier <code>.config</code> dans la bibliothèque. Supprime-les : une bibliothèque n’est pas un jeu exécutable. Elle n’a besoin ni de point d’entrée, ni de contenu propre.',
     },
     { t: 'h2', text: 'La classe Core' },
     {

@@ -41,7 +41,7 @@ const lesson: Lesson = {
     { t: 'h2', text: 'Animation : frames et délai' },
     {
       t: 'p',
-      html: 'Une animation est une liste ordonnée de régions et un délai entre chaque frame. Le délai est un <code>TimeSpan</code>, ce qui permet de l’exprimer en millisecondes.',
+      html: 'Une animation est une liste ordonnée de régions et un délai entre chaque frame. Le délai est un <code>TimeSpan</code>, ce qui permet de l’exprimer en millisecondes. Ajoute <code>Animation.cs</code> et <code>AnimatedSprite.cs</code> dans le dossier <code>Graphics</code> de <code>MonoGameLibrary</code>.',
     },
     {
       t: 'code',
@@ -61,9 +61,13 @@ const lesson: Lesson = {
     },
     { t: 'h2', text: 'Définir les animations dans l’atlas' },
     {
+      t: 'p',
+      html: '<strong>Remplace</strong> le contenu de <code>Content/images/atlas-definition.xml</code> par ce XML (ne le complète pas) : les régions <code>slime</code> et <code>bat</code> du chapitre 7 disparaissent au profit des régions numérotées, et une section <code>&lt;Animations&gt;</code> est ajoutée.',
+    },
+    {
       t: 'code',
       lang: 'xml',
-      title: 'atlas-definition.xml — régions et animations',
+      title: 'Content/images/atlas-definition.xml — régions et animations',
       code: `<TextureAtlas>
     <Texture>images/atlas</Texture>
     <Regions>
@@ -93,11 +97,26 @@ const lesson: Lesson = {
       alt: 'Animation de la chauve-souris du tutoriel MonoGame',
       caption: 'La chauve-souris : quatre frames, un délai de 200 ms. Image : tutoriel officiel.',
     },
+    { t: 'h2', text: 'Mettre à jour TextureAtlas' },
+    {
+      t: 'p',
+      html: 'La classe <code>TextureAtlas</code> doit maintenant lire la section <code>&lt;Animations&gt;</code> et savoir créer des sprites. Elle stocke les animations dans un dictionnaire (<code>AddAnimation</code>, <code>GetAnimation</code>, <code>RemoveAnimation</code>) et expose deux méthodes pratiques : <code>CreateSprite(name)</code> et <code>CreateAnimatedSprite(name)</code>.',
+    },
+    {
+      t: 'p',
+      html: '<strong>Remplace entièrement</strong> ta version du chapitre 7 par celle-ci :',
+    },
+    {
+      t: 'code',
+      lang: 'csharp',
+      title: 'MonoGameLibrary/Graphics/TextureAtlas.cs — version mise à jour',
+      code: code.textureAtlas09,
+    },
     { t: 'h2', text: 'Utiliser les classes dans le jeu' },
     {
       t: 'code',
       lang: 'csharp',
-      title: 'DungeonSlime/Game1.cs — extrait',
+      title: 'DungeonSlime/Game1.cs — version du chapitre 8',
       code: code.game1_09,
     },
     {
@@ -167,7 +186,7 @@ const lesson: Lesson = {
       level: 'Facile',
       prompt:
         'Charge la région <code>slime-1</code> depuis l’atlas, crée un <code>Sprite</code>, place-le au centre de l’écran et dessine-le à l’échelle 4.',
-      hint: 'TextureAtlas.CreateSprite("slime-1") ou new Sprite(atlas.GetRegion("slime-1")).',
+      hint: 'atlas.CreateSprite("slime-1") (atlas est l’instance retournée par TextureAtlas.FromFile) ou new Sprite(atlas.GetRegion("slime-1")).',
       solution: `Sprite slime = atlas.CreateSprite("slime-1");
 slime.Scale = new Vector2(4f, 4f);
 slime.Position = new Vector2(
@@ -187,7 +206,8 @@ SpriteBatch.End();`,
       prompt: 'Modifie le délai de l’animation du slime pour qu’elle tourne deux fois plus vite, sans changer le XML.',
       hint: 'Animation.Delay est une propriété publique en lecture/écriture.',
       solution: `AnimatedSprite slime = atlas.CreateAnimatedSprite("slime-animation");
-slime.Animation.Delay = TimeSpan.FromMilliseconds(100);`,
+slime.Animation.Delay = System.TimeSpan.FromMilliseconds(100);
+// ou ajoute « using System; » en tête de Game1.cs et écris TimeSpan.FromMilliseconds(100).`,
       solutionLang: 'csharp',
     },
     {

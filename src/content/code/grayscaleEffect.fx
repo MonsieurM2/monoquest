@@ -1,4 +1,4 @@
-﻿#if OPENGL
+#if OPENGL
     #define SV_POSITION POSITION
     #define VS_SHADERMODEL vs_3_0
     #define PS_SHADERMODEL ps_3_0
@@ -10,7 +10,7 @@
 Texture2D SpriteTexture;
 
 // A value between 0 and 1 that controls the intensity of the grayscale effect.
-// 0 = full color, 1 = full grayscale.
+// 0 = full grayscale, 1 = full color.
 float Saturation = 1.0;
 
 sampler2D SpriteTextureSampler = sampler_state
@@ -36,9 +36,9 @@ float4 MainPS(VertexShaderOutput input) : COLOR
     // create a grayscale color vector (same value for R, G, and B)
     float3 grayscaleColor = float3(grayscale, grayscale, grayscale);
 
-    // Linear interpolation between he grayscale color and the original color's
+    // Linear interpolation between the grayscale color and the original color's
     // rgb values based on the saturation parameter.
-    float3 finalColor = lerp(grayscale, color.rgb, Saturation);
+    float3 finalColor = lerp(grayscaleColor, color.rgb, Saturation);
 
     // Return the final color with the original alpha value
     return float4(finalColor, color.a);

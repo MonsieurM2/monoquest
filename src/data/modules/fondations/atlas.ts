@@ -29,7 +29,8 @@ const lesson: Lesson = {
       t: 'image',
       src: '/images/atlas.png',
       alt: 'Atlas de textures contenant les sprites du slime et de la chauve-souris',
-      caption: 'L’atlas du tutoriel : slime et chauve-souris dans une seule texture de 60 × 40 pixels.',
+      caption:
+        'L’atlas du tutoriel : slime et chauve-souris dans une seule texture de 64 × 64 pixels (les zones utiles occupent 60 × 40 pixels).',
       wide: false,
     },
     {
@@ -45,6 +46,32 @@ const lesson: Lesson = {
       caption:
         'Un atlas, plusieurs sprites : le rectangle source choisit la région à dessiner. Schéma original MonoQuest. <a href="/images/atlas-de-textures.svg" target="_blank" rel="noreferrer">Ouvrir le schéma en grand</a>.',
       wide: true,
+    },
+    { t: 'h2', text: 'Ajouter l’atlas au projet' },
+    {
+      t: 'p',
+      html: 'L’atlas et sa définition XML sont deux fichiers distincts. L’image doit être <strong>compilée</strong> par le pipeline ; le XML doit seulement être <strong>copié</strong> à côté, car le jeu le lit directement avec <code>TitleContainer.OpenStream</code> et <code>XDocument.Load</code>.',
+    },
+    {
+      t: 'steps',
+      items: [
+        {
+          title: 'Télécharger l’atlas',
+          html: 'Enregistre l’image de ce chapitre (<a href="/images/atlas.png" target="_blank" rel="noreferrer">atlas.png</a>, 64 × 64 px) sous <code>Content/images/atlas.png</code>.',
+        },
+        {
+          title: 'L’ajouter au Content.mgcb',
+          html: 'Dans l’éditeur MGCB, clic droit sur le dossier <code>images</code> → <em>Add → Existing Item…</em>, choisis <code>atlas.png</code> et réponds <em>Copy the file to the directory</em>. Laisse l’action <em>Build</em> : le pipeline produit <code>images/atlas.xnb</code>.',
+        },
+        {
+          title: 'Créer la définition XML',
+          html: 'Dans <code>Content/images</code>, crée <code>atlas-definition.xml</code> avec <em>Add → New Item… → XML Content</em> (ou crée le fichier dans VS Code) et colle le XML ci-dessous. Dans l’éditeur MGCB, sélectionne ce fichier et règle <em>Build Action</em> sur <em>Copy</em> (et non <em>Build</em>) : le XML sera copié tel quel dans le dossier de sortie.',
+        },
+        {
+          title: 'Enregistrer',
+          html: 'Sauvegarde le projet de contenu (<kbd>Ctrl</kbd>+<kbd>S</kbd>). Le fichier <code>Content.mgcb</code> doit alors contenir <code>/build:images/atlas.png</code> et <code>/copy:images/atlas-definition.xml</code>.',
+        },
+      ],
     },
     { t: 'h2', text: 'Décrire les régions en XML' },
     {
@@ -88,23 +115,13 @@ const lesson: Lesson = {
     { t: 'h2', text: 'La classe TextureAtlas' },
     {
       t: 'p',
-      html: 'Le chargeur lit le XML, charge la texture une seule fois, puis construit les régions et les animations. Il expose <code>GetRegion(name)</code>, <code>CreateSprite(name)</code> et <code>CreateAnimatedSprite(name)</code>.',
+      html: 'Le chargeur lit le XML, charge la texture une seule fois, puis construit un dictionnaire de régions. Il expose <code>GetRegion(name)</code> ; les sprites et les animations seront ajoutés à cette classe au chapitre suivant. Ajoute <code>TextureAtlas.cs</code> dans le dossier <code>Graphics</code> de <code>MonoGameLibrary</code>.',
     },
     {
       t: 'code',
       lang: 'csharp',
-      title: 'Extrait de TextureAtlas.cs',
-      code: `public static TextureAtlas FromFile(ContentManager content, string fileName)
-{
-    // Charge le XML et la texture référencée.
-    // Construit un dictionnaire de TextureRegion.
-    // Construit un dictionnaire d'Animation.
-}
-
-public TextureRegion GetRegion(string name)
-{
-    return _regions[name];
-}`,
+      title: 'MonoGameLibrary/Graphics/TextureAtlas.cs',
+      code: code.textureAtlas,
     },
     {
       t: 'p',

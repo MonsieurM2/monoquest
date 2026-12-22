@@ -30,15 +30,15 @@ const lesson: Lesson = {
       t: 'code',
       lang: 'text',
       title: 'Exemple de trace d’appel',
-      code: `Unhandled exception. System.IO.FileNotFoundException:
-Could not find file '.../Content/images/slime.png'.
+      code: `Unhandled exception. Microsoft.Xna.Framework.Content.ContentLoadException: The content file was not found.
+ ---> System.IO.FileNotFoundException: Could not find file '...\\Content\\images\\slime.xnb'.
    at Microsoft.Xna.Framework.Content.ContentManager.Load[T](String assetName)
-   at DungeonSlime.GameScene.LoadContent() in GameScene.cs:line 42
+   at DungeonSlime.Scenes.GameScene.LoadContent() in GameScene.cs:line 42
    at DungeonSlime.Core.TransitionScene() in Core.cs:line 118`,
     },
     {
       t: 'p',
-      html: 'Ici, la cause est un asset introuvable et la ligne fautive est <code>GameScene.cs:42</code>. Vérifie le chemin passé à <code>Content.Load</code> : il s’écrit sans extension et sans le dossier <code>Content</code> (par exemple <code>"images/slime"</code>).',
+      html: 'Ici, MonoGame ne trouve pas le fichier compilé <code>Content/images/slime.xnb</code> : la <code>ContentLoadException</code> enveloppe une <code>FileNotFoundException</code> (l’exception interne). La ligne fautive est <code>GameScene.cs:42</code>. Vérifie le chemin passé à <code>Content.Load</code> : il s’écrit sans extension et sans le dossier <code>Content</code> (par exemple <code>"images/slime"</code>), et l’asset doit avoir été ajouté au <code>Content.mgcb</code> puis compilé.',
     },
     {
       t: 'callout',
@@ -57,7 +57,7 @@ Could not find file '.../Content/images/slime.png'.
         'Un <strong>point d’arrêt conditionnel</strong> ne s’arrête que si une expression est vraie, par exemple <code>_score &gt; 100</code>.',
         'Un <strong>espion</strong> (watch) affiche la valeur d’une expression à chaque pause.',
         '<code>Debug.Assert(_slime != null, "Le slime doit être créé avant Draw");</code> signale une hypothèse fausse pendant le développement.',
-        '<code>Debug.WriteLine</code> écrit dans la console de débogage sans casser l’exécution.',
+        '<code>Debug.WriteLine</code> écrit dans la console de débogage sans casser l’exécution. Ces deux membres viennent de <code>System.Diagnostics</code> : ajoute <code>using System.Diagnostics;</code> en haut du fichier.',
       ],
     },
     { t: 'h2', text: 'Mesurer avant d’optimiser' },
@@ -203,15 +203,27 @@ Core.SpriteBatch.DrawString(_font, _scoreText, _scorePosition, Color.White);`,
       title: 'Afficher les FPS à l’écran',
       level: 'Facile',
       prompt:
-        'Reprends le compteur <code>Stopwatch</code> du chapitre et affiche les FPS dans le coin de l’écran avec <code>SpriteBatch.DrawString</code>, uniquement quand le jeu tourne en Debug.',
-      hint: 'Utilise <code>#if DEBUG</code> pour ne pas embarquer le compteur dans la version publiée.',
-      solution: `private SpriteFont _font; // chargée dans LoadContent : Content.Load<SpriteFont>("fonts/04B_30")
+        'Reprends le compteur de FPS du chapitre (celui qui utilise <code>GameTime</code>) et affiche les FPS dans le coin de l’écran avec <code>SpriteBatch.DrawString</code>, uniquement quand le jeu tourne en Debug.',
+      hint: 'Utilise <code>#if DEBUG</code> pour ne pas embarquer le compteur dans la version publiée. Dans <code>Game1</code>, dessine le compteur après <code>base.Draw(gameTime)</code> : la scène efface l’écran à chaque image.',
+      solution: `// Dans Game1.cs : ajoute
+// using Microsoft.Xna.Framework;
+// using Microsoft.Xna.Framework.Graphics;
+
+private SpriteFont _font;
 
 #if DEBUG
 private int _frames;
 private double _elapsed;
 private string _fpsText = "";
 #endif
+
+protected override void LoadContent()
+{
+    _themeSong = Content.Load<Song>("audio/theme");
+#if DEBUG
+    _font = Content.Load<SpriteFont>("fonts/04B_30");
+#endif
+}
 
 protected override void Update(GameTime gameTime)
 {
@@ -230,14 +242,18 @@ protected override void Update(GameTime gameTime)
 
 protected override void Draw(GameTime gameTime)
 {
-    GraphicsDevice.Clear(Color.CornflowerBlue);
+    // La scène dessine et efface l’écran : on ajoute le compteur APRÈS
+    // base.Draw(gameTime) pour qu’il ne soit pas effacé.
+    base.Draw(gameTime);
 #if DEBUG
     Core.SpriteBatch.Begin();
     Core.SpriteBatch.DrawString(_font, _fpsText, new Vector2(10, 10), Color.White);
     Core.SpriteBatch.End();
 #endif
-    base.Draw(gameTime);
-}`,
+}
+
+// Autre possibilité : dessiner le compteur à la fin de GameScene.Draw,
+// juste après _ui.Draw().`,
       solutionLang: 'csharp',
     },
     {

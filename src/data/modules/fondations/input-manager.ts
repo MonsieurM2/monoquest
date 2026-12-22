@@ -25,12 +25,60 @@ const lesson: Lesson = {
     {
       t: 'list',
       items: [
-        '<code>KeyboardInfo</code> : états courant/précédent, méthodes <code>IsKeyDown</code>, <code>WasKeyJustPressed</code>, <code>WasKeyJustReleased</code>.',
-        '<code>MouseInfo</code> : position, boutons, molette, avec le même suivi d’état.',
-        '<code>GamePadInfo</code> : boutons, sticks, gâchettes, vibration, avec une deadzone.',
+        '<code>KeyboardInfo</code> : états courant/précédent, méthodes <code>IsKeyDown</code>, <code>IsKeyUp</code>, <code>WasKeyJustPressed</code>, <code>WasKeyJustReleased</code>.',
+        '<code>MouseButton</code> et <code>MouseInfo</code> : un enum pour les boutons, puis position, boutons et molette avec le même suivi d’état.',
+        '<code>GamePadInfo</code> : boutons, sticks, gâchettes et vibration. La deadzone par défaut de MonoGame s’applique dans <code>GamePad.GetState</code> ; la classe ne la recalcule pas.',
         '<code>InputManager</code> : un keyboard, un mouse, un tableau de quatre gamepads, et une méthode <code>Update</code>.',
-        '<code>GameController</code> (chapitre 22 du tutoriel officiel) : traduit les entrées en actions du jeu (<code>MoveUp</code>, <code>Pause</code>…).',
+        '<code>GameController</code> (chapitre 18 de ce parcours) : traduit les entrées en actions du jeu (<code>MoveUp</code>, <code>Pause</code>…).',
       ],
+    },
+    {
+      t: 'p',
+      html: 'Crée un dossier <code>Input</code> dans <code>MonoGameLibrary</code>, puis ajoute les cinq fichiers ci-dessous, dans cet ordre.',
+    },
+    {
+      t: 'p',
+      html: '<strong>KeyboardInfo.cs</strong> — mémorise l’état précédent et l’état courant du clavier, puis expose les tests de touche et d’impulsion :',
+    },
+    {
+      t: 'code',
+      lang: 'csharp',
+      title: 'MonoGameLibrary/Input/KeyboardInfo.cs',
+      code: code.keyboardInfo,
+    },
+    {
+      t: 'p',
+      html: '<strong>MouseButton.cs</strong> — un enum pour désigner les boutons de la souris avec une API proche de celle du clavier :',
+    },
+    {
+      t: 'code',
+      lang: 'csharp',
+      title: 'MonoGameLibrary/Input/MouseButton.cs',
+      code: code.mouseButton,
+    },
+    {
+      t: 'p',
+      html: '<strong>MouseInfo.cs</strong> — même principe pour la souris : position, molette, état des boutons et déplacement forcé du curseur :',
+    },
+    {
+      t: 'code',
+      lang: 'csharp',
+      title: 'MonoGameLibrary/Input/MouseInfo.cs',
+      code: code.mouseInfo,
+    },
+    {
+      t: 'p',
+      html: '<strong>GamePadInfo.cs</strong> — représente une manette : connexion, sticks, gâchettes, boutons, vibration temporisée et suivi des états précédent/courant :',
+    },
+    {
+      t: 'code',
+      lang: 'csharp',
+      title: 'MonoGameLibrary/Input/GamePadInfo.cs',
+      code: code.gamePadInfo,
+    },
+    {
+      t: 'p',
+      html: '<strong>InputManager.cs</strong> — regroupe le clavier, la souris et quatre manettes, et met tout le monde à jour à chaque frame :',
     },
     {
       t: 'code',
@@ -41,35 +89,7 @@ const lesson: Lesson = {
     { t: 'h2', text: 'Le suivi des états' },
     {
       t: 'p',
-      html: 'Le cœur du système tient dans deux lignes de <code>KeyboardInfo.Update</code> : l’état courant devient l’état précédent, puis on lit le nouvel état. Toutes les détections d’impulsion en découlent.',
-    },
-    {
-      t: 'code',
-      lang: 'csharp',
-      title: 'Extrait de KeyboardInfo.cs',
-      code: `public KeyboardState PreviousState { get; private set; }
-public KeyboardState CurrentState { get; private set; }
-
-public void Update()
-{
-    PreviousState = CurrentState;
-    CurrentState = Keyboard.GetState();
-}
-
-public bool IsKeyDown(Keys key)
-{
-    return CurrentState.IsKeyDown(key);
-}
-
-public bool WasKeyJustPressed(Keys key)
-{
-    return CurrentState.IsKeyDown(key) && PreviousState.IsKeyUp(key);
-}
-
-public bool WasKeyJustReleased(Keys key)
-{
-    return CurrentState.IsKeyUp(key) && PreviousState.IsKeyDown(key);
-}`,
+      html: 'Le cœur du système tient dans deux lignes de <code>KeyboardInfo.Update</code> : <code>PreviousState = CurrentState;</code> puis <code>CurrentState = Keyboard.GetState();</code>. Toutes les détections d’impulsion en découlent : <code>WasKeyJustPressed</code> vérifie que la touche est enfoncée maintenant et ne l’était pas avant.',
     },
     {
       t: 'callout',
@@ -86,7 +106,11 @@ public bool WasKeyJustReleased(Keys key)
       t: 'code',
       lang: 'csharp',
       title: 'Extraits de Core.cs',
-      code: `public static InputManager Input { get; private set; }
+      code: `// Ajoute en tête de Core.cs :
+using MonoGameLibrary.Input;
+
+// Dans la classe Core :
+public static InputManager Input { get; private set; }
 
 protected override void Initialize()
 {
@@ -104,18 +128,32 @@ protected override void Update(GameTime gameTime)
     },
     {
       t: 'p',
-      html: 'Dans le jeu, tu peux maintenant écrire <code>Core.Input.Keyboard.WasKeyJustPressed(Keys.Space)</code>. C’est déjà mieux, mais les scènes ne devraient pas connaître les touches : elles devraient connaître les <strong>actions</strong>. C’est le rôle de <code>GameController</code> :',
+      html: 'Dans le jeu, tu peux maintenant écrire <code>Core.Input.Keyboard.WasKeyJustPressed(Keys.Space)</code>. C’est déjà mieux, mais les scènes ne devraient pas connaître les touches : elles devraient connaître les <strong>actions</strong>. Ce sera le rôle de <code>GameController</code>, que tu écriras au chapitre 18. En voici un aperçu pour comprendre l’idée ; tu n’as pas besoin de créer la classe maintenant :',
     },
     {
       t: 'code',
       lang: 'csharp',
-      title: 'DungeonSlime/GameController.cs — extrait',
-      code: `public static bool MoveUp()
+      title: 'DungeonSlime/GameController.cs — aperçu (chapitre 18)',
+      code: `using Microsoft.Xna.Framework.Input;
+using MonoGameLibrary;
+using MonoGameLibrary.Input;
+
+namespace DungeonSlime;
+
+public static class GameController
 {
-    return s_keyboard.WasKeyJustPressed(Keys.Up) ||
-           s_keyboard.WasKeyJustPressed(Keys.W) ||
-           s_gamePad.WasButtonJustPressed(Buttons.DPadUp) ||
-           s_gamePad.WasButtonJustPressed(Buttons.LeftThumbstickUp);
+    private static KeyboardInfo s_keyboard => Core.Input.Keyboard;
+    private static GamePadInfo s_gamePad => Core.Input.GamePads[(int)PlayerIndex.One];
+
+    public static bool MoveUp()
+    {
+        return s_keyboard.WasKeyJustPressed(Keys.Up) ||
+               s_keyboard.WasKeyJustPressed(Keys.W) ||
+               s_gamePad.WasButtonJustPressed(Buttons.DPadUp) ||
+               s_gamePad.WasButtonJustPressed(Buttons.LeftThumbstickUp);
+    }
+
+    // MoveDown, MoveLeft et MoveRight suivent le même modèle.
 }`,
     },
     {
@@ -177,20 +215,33 @@ protected override void Update(GameTime gameTime)
       title: 'Ajouter le mouvement souris',
       level: 'Facile',
       prompt:
-        'Ajoute à InputManager un accès direct à la position de la souris et utilise-la pour placer le slime au centre du curseur.',
-      hint: 'Input.Mouse.Position renvoie déjà un Point.',
-      solution: `// Dans la scène :
+        'Utilise <code>Core.Input.Mouse.Position</code> pour placer le centre du slime sous le curseur de la souris, puis borne sa position dans la fenêtre.',
+      hint: 'Mouse.Position renvoie déjà un Point. Déclare private Vector2 _slimePosition = Vector2.One; (comme au chapitre 9), soustrais la moitié de la largeur et de la hauteur du slime (déjà mises à l’échelle), puis dessine _slime.Draw(SpriteBatch, _slimePosition).',
+      solution: `// Champ de Game1 :
+private Vector2 _slimePosition = Vector2.One;
+
+// Dans Update :
 Point mouse = Core.Input.Mouse.Position;
-_slimePosition = new Vector2(mouse.X, mouse.Y);`,
+_slimePosition = new Vector2(
+    mouse.X - _slime.Width / 2f,
+    mouse.Y - _slime.Height / 2f
+);
+
+_slimePosition.X = MathHelper.Clamp(_slimePosition.X, 0, GraphicsDevice.PresentationParameters.BackBufferWidth - _slime.Width);
+_slimePosition.Y = MathHelper.Clamp(_slimePosition.Y, 0, GraphicsDevice.PresentationParameters.BackBufferHeight - _slime.Height);
+
+// Dans Draw :
+_slime.Draw(SpriteBatch, _slimePosition);`,
       solutionLang: 'csharp',
     },
     {
       title: 'Créer l’action Pause',
       level: 'Intermédiaire',
       prompt:
-        'Ajoute une méthode <code>Pause()</code> dans GameController qui réagit à Échap et au bouton Start de la manette.',
+        'Dans le <code>GameController</code> présenté plus haut (ou dans un fichier <code>GameController.cs</code> minimal qui reprend ses champs <code>s_keyboard</code> et <code>s_gamePad</code>), ajoute une méthode <code>Pause()</code> qui réagit à Échap et au bouton Start de la manette.',
       hint: 'GamePadInfo possède WasButtonJustPressed(Buttons.Start).',
-      solution: `public static bool Pause()
+      solution: `// Avec les champs s_keyboard et s_gamePad de l’aperçu :
+public static bool Pause()
 {
     return s_keyboard.WasKeyJustPressed(Keys.Escape) ||
            s_gamePad.WasButtonJustPressed(Buttons.Start);

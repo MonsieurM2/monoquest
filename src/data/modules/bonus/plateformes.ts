@@ -1,4 +1,5 @@
 import type { Lesson } from '../../types';
+import { MONOGAME_VERSION } from '../../version';
 
 const lesson: Lesson = {
   slug: 'plateformes',
@@ -8,7 +9,7 @@ const lesson: Lesson = {
   title: 'Nouveaux backends et publication multiplateforme',
   navTitle: 'Backends et multiplateforme',
   description:
-    'DesktopGL4, Vulkan, DirectX 12, WebGL2 : comprends les backends de MonoGame 3.8.6 et publie un jeu avec le modèle monogame multi-plateformes.',
+    'DesktopGL4, Vulkan, DirectX 12, WebGL2 (preview) : comprends les backends de MonoGame 3.8.6.x et publie un jeu avec le modèle monogame multi-plateformes.',
   duration: 40,
   objectives: [
     'Distinguer les backends DesktopGL, DesktopGL4, DesktopVK et WindowsDX12',
@@ -19,9 +20,9 @@ const lesson: Lesson = {
   blocks: [
     {
       t: 'p',
-      html: 'Jusqu’ici, tu as construit Dungeon Slime avec le modèle classique <code>mgdesktopgl</code> : un seul projet, OpenGL, compatible Windows, macOS et Linux. MonoGame 3.8.6 ajoute de nouveaux backends et un modèle <code>monogame</code> qui regroupe plusieurs plateformes dans une seule solution. Voici comment t’y retrouver.',
+      html: `Jusqu’ici, tu as construit Dungeon Slime avec le modèle classique <code>mgdesktopgl</code> : un seul projet, OpenGL, compatible Windows, macOS et Linux. Depuis MonoGame 3.8.6.x, de nouveaux backends sont arrivés — DesktopVK et WindowsDX12 en 3.8.5, DesktopGL4 en 3.8.6 — ainsi que le modèle <code>monogame</code> (${MONOGAME_VERSION}), qui regroupe plusieurs plateformes dans une seule solution. Voici comment t’y retrouver.`,
     },
-    { t: 'h2', text: 'Les backends de MonoGame 3.8.6' },
+    { t: 'h2', text: 'Les backends de MonoGame 3.8.6.x' },
     {
       t: 'table',
       head: ['Backend', 'Systèmes', 'À retenir'],
@@ -34,7 +35,7 @@ const lesson: Lesson = {
         [
           '<strong>DesktopGL4</strong>',
           'Windows, macOS, Linux',
-          'Nouveau backend OpenGL natif (OpenGL 4.1, repli 3.1). Inclus dans le modèle <code>monogame</code>.',
+          `Nouveau backend OpenGL natif (OpenGL 4.1, repli 3.1). Disponible via les paquets natifs ${MONOGAME_VERSION}, mais pas encore proposé par le modèle <code>monogame</code> ${MONOGAME_VERSION} : son modèle arrive avec la preview 3.8.7.`,
         ],
         [
           '<strong>DesktopVK</strong>',
@@ -63,14 +64,14 @@ const lesson: Lesson = {
     { t: 'h2', text: 'Créer une solution multi-plateformes' },
     {
       t: 'p',
-      html: 'Le modèle <code>monogame</code> (alias <code>mg-emptygame</code>) crée une solution avec un dossier <code>Source/</code> partagé, un projet de contenu <code>Content/</code> basé sur le Content Builder, et un projet par plateforme dans <code>Platforms/</code>. Les valeurs de <code>--Platforms</code> se séparent par des espaces. Indique-les toujours explicitement : sans option, le modèle ne crée qu’un seul backend, et le README du modèle (<code>gl4</code>) et le guide Getting Started (<code>DesktopGL</code>) ne disent pas encore la même chose.',
+      html: `Le modèle <code>monogame</code> (alias <code>mg-emptygame</code>) crée une solution avec un dossier <code>Source/</code> partagé, un projet de contenu <code>Content/</code> basé sur le Content Builder, et un projet par plateforme dans <code>Platforms/</code>. Les valeurs de <code>--Platforms</code> se séparent par des espaces. Sans option, le modèle crée uniquement DesktopGL (<code>gl</code>). Avec les modèles ${MONOGAME_VERSION}, les choix acceptés sont <code>android</code>, <code>dx</code>, <code>dx12</code>, <code>gl</code>, <code>ios</code> et <code>vk</code> : <code>gl4</code> est refusé (le README GitHub des modèles le cite, mais il n’est accepté qu’à partir de la preview 3.8.7).`,
     },
     {
       t: 'code',
       lang: 'bash',
       title: 'Terminal',
       code: `dotnet new install MonoGame.Templates.CSharp
-dotnet new monogame -n DungeonSlime --Platforms gl gl4 vk dx12
+dotnet new monogame -n DungeonSlime --Platforms gl vk dx12
 cd DungeonSlime
 dotnet build
 dotnet run --project Platforms/DesktopGL`,
@@ -83,23 +84,26 @@ dotnet run --project Platforms/DesktopGL`,
     },
     {
       t: 'p',
-      html: 'Chaque dossier de <code>Platforms/</code> ne contient que le point d’entrée et la configuration propre à la plateforme. Tout le code du jeu vit une seule fois dans <code>Source/</code>, et les assets dans <code>Content/Assets/</code> (déclarés dans <code>Content/Builder/Builder.cs</code>). Le nom du jeu, l’icône et l’identifiant d’application se règlent dans <code>Resources/Identity.props</code>.',
+      html: 'Chaque dossier de <code>Platforms/</code> ne contient que le point d’entrée et la configuration propre à la plateforme. Tout le code du jeu vit une seule fois dans <code>Source/</code>, et les assets dans <code>Content/Assets/</code> (déclarés dans <code>Content/Builder/Builder.cs</code>). Le nom du jeu et l’identifiant d’application se règlent dans <code>Resources/Identity.props</code> ; les icônes sont les fichiers de <code>Resources/</code> (<code>Icon.ico</code>, <code>Icon.bmp</code>, <code>Icon.png</code>, dossiers par plateforme) : remplace-les sur place.',
     },
     {
       t: 'list',
       items: [
         '<code>gl</code> : OpenGL desktop (Windows, macOS, Linux)',
-        '<code>gl4</code> : OpenGL 4 desktop (Windows, macOS, Linux)',
         '<code>vk</code> : Vulkan desktop (Windows, macOS, Linux)',
         '<code>dx</code> : DirectX 11 (Windows)',
         '<code>dx12</code> : DirectX 12 (Windows)',
         '<code>android</code> et <code>ios</code> : mobile',
       ],
     },
+    {
+      t: 'p',
+      html: `DesktopGL4 n’apparaît pas dans cette liste : en ${MONOGAME_VERSION}, le backend existe dans les paquets natifs, mais le modèle stable ne sait pas le générer. Il faudra attendre les modèles de la preview 3.8.7 pour créer un projet <code>gl4</code> en une commande.`,
+    },
     { t: 'h2', text: 'Publier une version par plateforme' },
     {
       t: 'p',
-      html: 'Pour distribuer le jeu, publie en mode <code>Release</code> avec un identifiant de runtime (<code>win-x64</code>, <code>linux-x64</code>, <code>osx-arm64</code>…). L’option <code>--self-contained</code> embarque le runtime .NET : le joueur n’a pas besoin d’installer le SDK.',
+      html: 'Pour distribuer le jeu, publie en mode <code>Release</code> avec un identifiant de runtime (<code>win-x64</code>, <code>linux-x64</code>, <code>osx-arm64</code>…). L’option <code>--self-contained</code> embarque le runtime .NET : le joueur n’a pas besoin d’installer le runtime .NET.',
     },
     {
       t: 'code',
@@ -128,7 +132,7 @@ dotnet publish Platforms/DesktopGL -c Release -r osx-arm64 --self-contained`,
       t: 'callout',
       tone: 'key',
       title: 'À retenir',
-      html: 'Un seul code source, plusieurs projets de plateforme. Commence par DesktopGL ou DesktopGL4, ajoute Vulkan ou DirectX 12 quand tout fonctionne, et publie une archive par système cible.',
+      html: 'Un seul code source, plusieurs projets de plateforme. Commence par DesktopGL (ou DesktopVK), ajoute Vulkan ou DirectX 12 quand tout fonctionne, et publie une archive par système cible.',
     },
     {
       t: 'p',
@@ -152,8 +156,7 @@ dotnet publish Platforms/DesktopGL -c Release -r osx-arm64 --self-contained`,
         'dotnet new monogame -n DungeonSlime --AllPlatforms',
       ],
       correct: 0,
-      explanation:
-        'Le modèle monogame accepte --Platforms avec des valeurs séparées par des espaces : gl, gl4, vk, dx, dx12, android, ios.',
+      explanation: `Le modèle monogame accepte --Platforms avec des valeurs séparées par des espaces : gl, vk, dx, dx12, android, ios. Dans les modèles ${MONOGAME_VERSION}, gl4 n’est pas accepté.`,
     },
     {
       question: 'Quel backend ne fonctionne pas sur macOS ?',
@@ -174,10 +177,10 @@ dotnet publish Platforms/DesktopGL -c Release -r osx-arm64 --self-contained`,
       title: 'Créer un projet multi-plateformes',
       level: 'Facile',
       prompt:
-        'Crée un projet <code>DungeonSlimeMulti</code> avec les plateformes <code>gl</code>, <code>gl4</code> et <code>vk</code>, compile la solution, puis lance la version DesktopGL. Repère les dossiers <code>Source</code>, <code>Content</code> et <code>Platforms</code>.',
+        'Crée un projet <code>DungeonSlimeMulti</code> avec les plateformes <code>gl</code> et <code>vk</code>, compile la solution, puis lance la version DesktopGL. Repère les dossiers <code>Source</code>, <code>Content</code> et <code>Platforms</code>.',
       hint: 'N’oublie pas <code>dotnet build</code> à la racine avant <code>dotnet run --project Platforms/DesktopGL</code>.',
       solution: `dotnet new install MonoGame.Templates.CSharp
-dotnet new monogame -n DungeonSlimeMulti --Platforms gl gl4 vk
+dotnet new monogame -n DungeonSlimeMulti --Platforms gl vk
 cd DungeonSlimeMulti
 dotnet build
 dotnet run --project Platforms/DesktopGL`,
@@ -208,7 +211,8 @@ dotnet run --project Platforms/DesktopGL`,
         'Pour chacun de ces besoins, choisis un backend et justifie en une phrase : (1) jeu pixel art à publier sur Windows, macOS et Linux sans dépendance récente ; (2) jeu Windows uniquement qui veut DirectX 12 ; (3) prototype jouable dans un navigateur.',
       hint: 'Relis le tableau des backends et le statut de WebGL2.',
       solution: `1. DesktopGL : c’est le backend historique le plus compatible, avec OpenGL 2.0/3.0 minimum.
-   DesktopGL4 convient aussi si tu acceptes OpenGL 4.1 (repli 3.1).
+   DesktopGL4 convient aussi techniquement (OpenGL 4.1, repli 3.1), mais il n’est
+   pas sélectionnable dans le modèle ${MONOGAME_VERSION}.
 
 2. WindowsDX12 : DirectX 12 natif, disponible uniquement sur Windows.
 

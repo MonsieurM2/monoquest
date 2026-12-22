@@ -47,14 +47,28 @@ const lesson: Lesson = {
     },
     { t: 'h2', text: 'La structure d’un fichier .fx' },
     {
+      t: 'p',
+      html: 'Crée le dossier <code>Content/effects</code> et le fichier <code>grayscaleEffect.fx</code> dans l’éditeur MGCB : clic droit sur <code>Content</code> → <em>Add &gt; New Folder…</em>, nomme le dossier <code>effects</code> ; clic droit sur <code>effects</code> → <em>Add &gt; New Item…</em> → <strong>Sprite Effect (.fx)</strong>, nomme-le <code>grayscaleEffect</code>. Remplace ensuite son contenu par le code ci-dessous, puis sauvegarde. L’éditeur ajoute cette entrée à <code>Content.mgcb</code> :',
+    },
+    {
+      t: 'code',
+      lang: 'ini',
+      title: 'Content/Content.mgcb',
+      code: `#begin effects/grayscaleEffect.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/processorParam:DebugMode=Auto
+/build:effects/grayscaleEffect.fx`,
+    },
+    {
       t: 'code',
       lang: 'glsl',
-      title: 'Content/effects/grayscale.fx',
-      code: code.grayscale,
+      title: 'Content/effects/grayscaleEffect.fx',
+      code: code.grayscaleEffect,
     },
     {
       t: 'p',
-      html: 'Le fichier déclare une texture, un sampler, un paramètre <code>Saturation</code>, une structure de sortie de vertex shader, puis une fonction <code>MainPS</code>. La <code>technique</code> indique quel pixel shader compiler pour la passe <code>P0</code>. MonoGame ne se sert que du pixel shader ici : le vertex shader par défaut de SpriteBatch fait le reste.',
+      html: 'Le fichier déclare une texture, un sampler, un paramètre <code>Saturation</code>, une structure de sortie de vertex shader, puis une fonction <code>MainPS</code>. Avec <code>Saturation = 1</code>, l’image garde ses couleurs ; avec <code>0</code>, elle est entièrement en niveaux de gris. La <code>technique</code> indique quel pixel shader compiler pour la passe <code>P0</code>. MonoGame ne se sert que du pixel shader ici : le vertex shader par défaut de SpriteBatch fait le reste.',
     },
     {
       t: 'callout',
@@ -64,52 +78,170 @@ const lesson: Lesson = {
     },
     { t: 'h2', text: 'Charger et appliquer l’effet' },
     {
+      t: 'p',
+      html: 'Ajoute d’abord ces champs dans <code>GameScene</code>, juste après <code>private GameState _state;</code> :',
+    },
+    {
       t: 'code',
       lang: 'csharp',
-      title: 'GameScene.cs — extrait',
-      code: `private Effect _grayscaleEffect;
+      title: 'GameScene.cs — champs à ajouter',
+      code: `// The grayscale shader effect.
+private Effect _grayscaleEffect;
+
+// The amount of saturation to provide the grayscale shader effect.
 private float _saturation = 1.0f;
 
-public override void LoadContent()
+// The speed of the fade to grayscale effect.
+private const float FADE_SPEED = 0.02f;`,
+    },
+    {
+      t: 'p',
+      html: 'Dans <code>LoadContent</code>, ajoute le chargement de l’effet à la fin de la méthode (ne remplace pas le reste de <code>LoadContent</code>) :',
+    },
+    {
+      t: 'code',
+      lang: 'csharp',
+      title: 'GameScene.cs — dans LoadContent',
+      code: `// Load the grayscale effect.
+_grayscaleEffect = Content.Load<Effect>("effects/grayscaleEffect");`,
+    },
+    {
+      t: 'p',
+      html: 'Remplace ensuite <code>Update</code> par la version complète : elle diminue <code>_saturation</code> à chaque frame quand la partie est en pause ou en game over, tout en continuant à mettre à jour l’UI. Sans cette décroissance, le paramètre resterait à 1 et l’écran ne deviendrait jamais gris.',
+    },
+    {
+      t: 'code',
+      lang: 'csharp',
+      title: 'GameScene.cs — Update',
+      code: `public override void Update(GameTime gameTime)
 {
-    _grayscaleEffect = Content.Load<Effect>("effects/grayscaleEffect");
+    // Ensure the UI is always updated.
+    _ui.Update(gameTime);
+
+    if (_state != GameState.Playing)
+    {
+        // The game is in either a paused or game over state, so
+        // gradually decrease the saturation to create the fading grayscale.
+        _saturation = Math.Max(0.0f, _saturation - FADE_SPEED);
+
+        // If its just a game over state, return back.
+        if (_state == GameState.GameOver)
+        {
+            return;
+        }
+    }
+
+    // If the pause button is pressed, toggle the pause state.
+    if (GameController.Pause())
+    {
+        TogglePause();
+    }
+
+    // At this point, if the game is paused, just return back early.
+    if (_state == GameState.Paused)
+    {
+        return;
+    }
+
+    // Update the slime.
+    _slime.Update(gameTime);
+
+    // Update the bat.
+    _bat.Update(gameTime);
+
+    // Perform collision checks.
+    CollisionChecks();
+}`,
+    },
+    {
+      t: 'p',
+      html: 'Pour que le jeu réapparaisse en couleurs après une reprise ou une nouvelle partie, remets <code>_saturation</code> à <code>1.0f</code> dans <code>TogglePause</code> (branche pause) et dans <code>GameOver</code> :',
+    },
+    {
+      t: 'code',
+      lang: 'csharp',
+      title: 'GameScene.cs — TogglePause et GameOver',
+      code: `private void TogglePause()
+{
+    if (_state == GameState.Paused)
+    {
+        // We're now unpausing the game, so hide the pause panel.
+        _ui.HidePausePanel();
+
+        // And set the state back to playing.
+        _state = GameState.Playing;
+    }
+    else
+    {
+        // We're now pausing the game, so show the pause panel.
+        _ui.ShowPausePanel();
+
+        // And set the state to paused.
+        _state = GameState.Paused;
+
+        // Set the grayscale effect saturation to 1.0f.
+        _saturation = 1.0f;
+    }
 }
 
 private void GameOver()
 {
+    // Show the game over panel.
     _ui.ShowGameOverPanel();
-    _state = GameState.GameOver;
-    _saturation = 1.0f;
-}
 
-public override void Draw(GameTime gameTime)
+    // Set the game state to game over.
+    _state = GameState.GameOver;
+
+    // Set the grayscale effect saturation to 1.0f.
+    _saturation = 1.0f;
+}`,
+    },
+    {
+      t: 'p',
+      html: 'Enfin, remplace <code>Draw</code> pour passer l’effet au <code>SpriteBatch</code> quand la partie n’est pas en cours de jeu :',
+    },
+    {
+      t: 'code',
+      lang: 'csharp',
+      title: 'GameScene.cs — Draw',
+      code: `public override void Draw(GameTime gameTime)
 {
+    // Clear the back buffer.
     Core.GraphicsDevice.Clear(Color.CornflowerBlue);
 
     if (_state != GameState.Playing)
     {
+        // We are in a game over state, so apply the saturation parameter.
         _grayscaleEffect.Parameters["Saturation"].SetValue(_saturation);
-        Core.SpriteBatch.Begin(
-            samplerState: SamplerState.PointClamp,
-            effect: _grayscaleEffect
-        );
+
+        // And begin the sprite batch using the grayscale effect.
+        Core.SpriteBatch.Begin(samplerState: SamplerState.PointClamp, effect: _grayscaleEffect);
     }
     else
     {
+        // Otherwise, just begin the sprite batch as normal.
         Core.SpriteBatch.Begin(samplerState: SamplerState.PointClamp);
     }
 
+    // Draw the tilemap.
     _tilemap.Draw(Core.SpriteBatch);
+
+    // Draw the slime.
     _slime.Draw();
+
+    // Draw the bat.
     _bat.Draw();
+
+    // Always end the sprite batch when finished.
     Core.SpriteBatch.End();
 
+    // Draw the UI.
     _ui.Draw();
 }`,
     },
     {
       t: 'p',
-      html: 'Le paramètre <code>Saturation</code> vaut 1 en jeu normal et descend vers 0 pour désaturer l’écran. L’effet est appliqué à tout ce que dessine le SpriteBatch entre <code>Begin</code> et <code>End</code>, sauf l’UI dessinée après, avec un autre batch.',
+      html: 'Le paramètre <code>Saturation</code> vaut 1 en jeu normal et descend vers 0 pour désaturer l’écran. L’effet est appliqué à tout ce que dessine le <code>SpriteBatch</code> entre <code>Begin</code> et <code>End</code>, sauf l’UI dessinée après, avec un autre batch.',
     },
     {
       t: 'callout',
@@ -182,14 +314,20 @@ public override void Draw(GameTime gameTime)
       level: 'Facile',
       prompt:
         'Renomme <code>Saturation</code> en <code>Intensity</code> dans le shader et le C#, puis fais varier la valeur de 1 à 0 sur 0,5 seconde au game over.',
-      hint: 'Utilise _saturation -= deltaTime * 2 dans Update lorsque l’état est GameOver.',
+      hint: 'Renomme le champ _intensity en _saturation dans GameScene, puis diminue _intensity avec le delta time dans le bloc if (_state != GameState.Playing) de Update, avant le return du GameOver.',
       solution: `// Shader :
 float Intensity = 1.0f;
 float3 finalColor = lerp(grayscale, color.rgb, Intensity);
 
-// C# :
+// C# dans GameScene : renommer le champ _saturation en _intensity.
+// Dans Update, dans le bloc if (_state != GameState.Playing), avant le return GameOver :
+_intensity = MathHelper.Max(0f, _intensity - (float)gameTime.ElapsedGameTime.TotalSeconds * 2f);
+
+// Dans Draw :
 _grayscaleEffect.Parameters["Intensity"].SetValue(_intensity);
-_intensity = MathHelper.Max(0f, _intensity - (float)gameTime.ElapsedGameTime.TotalSeconds * 2f);`,
+
+// Dans TogglePause (branche pause) et GameOver :
+_intensity = 1f;`,
       solutionLang: 'csharp',
     },
     {
