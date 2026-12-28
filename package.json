@@ -39,14 +39,14 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@biomejs/biome": "^2.6.11",
-    "@lhci/cli": "^0.17.0",
-    "@playwright/test": "^1.66.0",
+    "@biomejs/biome": "^2.6.12",
+    "@lhci/cli": "^0.18.0",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "jsdom": "^31.3.0",
     "sharp": "^0.35.6",
     "typescript": "^5.9.0",
-    "vite": "^8.3.5",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
   }
 }
